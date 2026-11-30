@@ -14054,6 +14054,14 @@
             "type": "string",
             "title": "Type"
           },
+          "sessionType": {
+            "type": "string",
+            "title": "Sessiontype"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
           "topic": {
             "type": "string",
             "title": "Topic"
@@ -14086,6 +14094,8 @@
         "required": [
           "id",
           "type",
+          "sessionType",
+          "status",
           "topic",
           "date",
           "duration",

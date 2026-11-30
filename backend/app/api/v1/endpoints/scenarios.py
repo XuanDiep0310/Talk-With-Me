@@ -4,7 +4,7 @@ API endpoints for Scenario Lessons, Reflex Drills, Roleplays, Evaluations, and C
 
 import uuid
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user, get_db
@@ -196,10 +196,12 @@ async def end_roleplay_session(
 )
 async def get_roleplay_evaluation(
     id: uuid.UUID,
+    response: Response,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> RoleplayEvaluationResponse:
     """Retrieve PASS/FAIL milestones, chunk usage, strengths, improvements, and next practice."""
+    response.headers["Cache-Control"] = "private, no-store"
     service = ScenarioService(db)
     return await service.get_roleplay_evaluation(session_id=id, user_id=current_user.id)
 

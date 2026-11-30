@@ -1,3 +1,5 @@
+import type { components } from '../api/openapi';
+
 export interface DailyMissionItem {
   id: string;
   missionKey: string;
@@ -56,49 +58,12 @@ export interface DashboardResponse {
   motivationalCard: MotivationalCard;
 }
 
-export interface ProgressSummaryResponse {
-  overallScore: number | null;
-  scoreChange30d: number | null;
-  totalSessions: number;
-  totalPracticeMinutes: number;
-  totalScenariosCompleted: number;
-  currentStreak: number;
-  totalXp: number;
-  currentLevel: string;
-}
+export type ProgressSummaryResponse = components['schemas']['ProgressSummaryResponse'];
+export type ProgressSkillItem = components['schemas']['SkillDetailItem'];
+export type ProgressSkillsResponse = components['schemas']['ProgressSkillsResponse'];
 
-export interface ProgressSkillItem {
-  key: string;
-  label: string;
-  desc: string;
-  current: number | null;
-  prev: number | null;
-  diff: number | null;
-  status: 'Tốt' | 'Đang phát triển' | 'Cần cải thiện';
-  color: string;
-  isReference: boolean;
-}
-
-export interface ProgressSkillsResponse {
-  skills: ProgressSkillItem[];
-  formulaVersion: string;
-}
-
-export interface ProgressHistoryItem {
-  id: string;
-  type: string;
-  topic: string;
-  date: string;
-  durationDisplay: string;
-  score: number | null;
-  status: string;
-}
-
-export interface ProgressHistoryResponse {
-  items: ProgressHistoryItem[];
-  nextCursor: string | null;
-  hasMore: boolean;
-}
+export type ProgressHistoryItem = components['schemas']['SessionHistoryItem'];
+export type ProgressHistoryResponse = components['schemas']['ProgressHistoryResponse'];
 
 export interface LevelAdvancementCondition {
   type: string;

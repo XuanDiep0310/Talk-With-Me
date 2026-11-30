@@ -760,8 +760,8 @@ class ScenarioService:
     async def get_roleplay_evaluation(
         self, session_id: uuid.UUID, user_id: uuid.UUID
     ) -> RoleplayEvaluationResponse:
-        session = await self.session_repo.get_by_id(session_id)
-        if not session or session.user_id != user_id:
+        session = await self.session_repo.get_by_id_and_user(session_id, user_id)
+        if not session or session.type != "ROLEPLAY":
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Roleplay session not found or access denied",

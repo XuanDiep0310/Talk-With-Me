@@ -7,7 +7,7 @@ import {
   OnInit,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CoachService, CoachTopic, CoachTopicGroup } from '../../core/services/coach.service';
 import { ToastService } from '../../core/services/toast.service';
 import { AppStateService } from '../../core/services/app-state.service';
@@ -347,6 +347,7 @@ export class AiCoachComponent implements OnInit {
   readonly appState = inject(AppStateService);
   private readonly coachService = inject(CoachService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly toastService = inject(ToastService);
 
   readonly search = signal('');
@@ -388,9 +389,10 @@ export class AiCoachComponent implements OnInit {
         this.recommendedTopics.set(res.recommended || []);
         this.groups.set(res.groups || []);
         this.isLoading.set(false);
-        if (res.recommended && res.recommended.length > 0 && !this.selected()) {
-          this.selected.set(res.recommended[0]);
-        }
+        const topicId = this.route.snapshot.queryParamMap.get('topic');
+        const requestedTopic = [...this.recommendedTopics(), ...this.groups().flatMap(g => g.topics)]
+          .find(topic => topic.id === topicId);
+        this.selected.set(requestedTopic ?? this.selected() ?? this.recommendedTopics()[0] ?? null);
       },
       error: (err) => {
         console.error('Failed to load topics:', err);

@@ -4499,6 +4499,10 @@ export interface components {
             id: string;
             /** Type */
             type: string;
+            /** Sessiontype */
+            sessionType: string;
+            /** Status */
+            status: string;
             /** Topic */
             topic: string;
             /** Date */
