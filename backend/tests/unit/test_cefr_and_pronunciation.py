@@ -11,6 +11,7 @@ import pytest
 from app.core.exceptions import ProviderUnavailableError
 from app.core.providers.speech_assessment_provider import (
     AzureSpeechRestProvider,
+    AzureSpeechSdkProvider,
     CompositeAzureSpeechProvider,
     parse_azure_json_segments,
     to_pcm16_16k_mono,
@@ -27,6 +28,12 @@ from tests.fakes import make_azure_json_payload, make_test_wav
 
 
 class TestIpaAndSyllableMapping:
+    def test_transcript_retains_azure_lexical_fillers(self) -> None:
+        payload = make_azure_json_payload(transcript="I was thinking.")
+        payload["NBest"][0]["Lexical"] = "um i was uh thinking"
+        result = parse_azure_json_segments([payload], provider_name="azure_sdk")
+        assert result.transcript == "um i was uh thinking"
+
     def test_cmudict_ipa_conversion(self) -> None:
         ipa_word = word_to_ipa("working")
         assert "w" in ipa_word
@@ -62,6 +69,30 @@ class TestIpaAndSyllableMapping:
 
 
 class TestAzureProviderRealFailureSemantics:
+    @pytest.mark.asyncio
+    async def test_coach_short_utterance_uses_sdk_to_keep_every_phrase(self) -> None:
+        sdk = AzureSpeechSdkProvider(key="test-key", region="eastasia")
+        rest = AzureSpeechRestProvider(key="test-key", region="eastasia")
+        provider = CompositeAzureSpeechProvider(sdk, rest, prefer_rest=True)
+        result = parse_azure_json_segments(
+            [
+                make_azure_json_payload(transcript="First phrase."),
+                make_azure_json_payload(transcript="Second phrase."),
+            ],
+            provider_name="azure_sdk",
+        )
+        wav = make_test_wav()
+        with (
+            patch.object(sdk, "assess", return_value=result) as sdk_assess,
+            patch.object(rest, "assess") as rest_assess,
+        ):
+            response = await provider.assess(wav, continuous=True)
+        assert response.transcript == "First phrase. Second phrase."
+        sdk_assess.assert_awaited_once_with(
+            wav, reference_text="", mime_type="audio/wav", language="en-US", continuous=True
+        )
+        rest_assess.assert_not_awaited()
+
     @pytest.mark.asyncio
     async def test_azure_rest_parses_response_without_fake_fallback(self) -> None:
         provider = AzureSpeechRestProvider(key="real-test-key", region="eastasia")

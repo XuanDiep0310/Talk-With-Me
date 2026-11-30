@@ -44,6 +44,7 @@ class FakeSpeechAssessmentProvider:
         reference_text: str = "",
         mime_type: str = "audio/wav",
         language: str = "en-US",
+        continuous: bool = False,
     ) -> SpeechAssessmentResult:
         self.calls.append(
             {
@@ -51,6 +52,7 @@ class FakeSpeechAssessmentProvider:
                 "reference_text": reference_text,
                 "mime_type": mime_type,
                 "language": language,
+                "continuous": continuous,
             }
         )
         text = reference_text.strip() if reference_text.strip() else self.transcript

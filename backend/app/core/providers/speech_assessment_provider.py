@@ -12,8 +12,10 @@ import base64
 import io
 import json
 import logging
+import re
 import wave
 import weakref
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -25,6 +27,25 @@ from app.core.exceptions import ProviderUnavailableError
 logger = logging.getLogger(__name__)
 
 _TICK_TO_MS = 10_000
+_DISFLUENCIES = re.compile(r"\b(?:um+|uh+|erm+|er+|ah+|hmm+)\b", re.IGNORECASE)
+
+
+def _spoken_text(payload: dict[str, Any], fallback: str = "") -> str:
+    best = (payload.get("NBest") or [{}])[0]
+    display = str(best.get("Display") or payload.get("DisplayText") or fallback).strip()
+    lexical = str(best.get("Lexical") or payload.get("Lexical") or "").strip()
+    if not lexical:
+        lexical = " ".join(
+            word["Word"]
+            for word in best.get("Words") or []
+            if isinstance(word.get("Word"), str)
+        )
+    if lexical and (
+        not display or len(_DISFLUENCIES.findall(lexical)) > len(_DISFLUENCIES.findall(display))
+    ):
+        return lexical
+    return display
+
 
 _ORIGINAL_SPEECH_ASYNC_CLIENT = httpx.AsyncClient
 _SPEECH_CLIENTS: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, httpx.AsyncClient] = (
@@ -111,6 +132,7 @@ class SpeechAssessmentProvider(Protocol):
         reference_text: str = "",
         mime_type: str = "audio/wav",
         language: str = "en-US",
+        continuous: bool = False,
     ) -> SpeechAssessmentResult: ...
 
 
@@ -182,13 +204,13 @@ def parse_azure_json_segments(
     for payload in payloads:
         nbest = payload.get("NBest") or []
         if not nbest:
-            display_only = str(payload.get("DisplayText", "")).strip()
+            display_only = _spoken_text(payload)
             if display_only:
                 transcript_parts.append(display_only)
             continue
 
         top = nbest[0]
-        seg_text = str(top.get("Display") or payload.get("DisplayText") or "").strip()
+        seg_text = _spoken_text(payload)
         if seg_text:
             transcript_parts.append(seg_text)
 
@@ -306,9 +328,7 @@ class AzureSpeechSdkProvider:
         self.region = region
         self.language = language
 
-    def _assess_sync(
-        self, pcm_bytes: bytes, reference_text: str, language: str
-    ) -> SpeechAssessmentResult:
+    def _configure(self, reference_text: str, language: str) -> tuple[Any, Any]:
         import azure.cognitiveservices.speech as speechsdk
 
         speech_config = speechsdk.SpeechConfig(subscription=self.key, region=self.region)
@@ -340,11 +360,19 @@ class AzureSpeechSdkProvider:
             speech_config=speech_config, audio_config=audio_config
         )
         pa_config.apply_to(recognizer)
+        return recognizer, push_stream
+
+    def _assess_sync(
+        self, pcm_bytes: bytes, reference_text: str, language: str, continuous: bool
+    ) -> SpeechAssessmentResult:
+        import azure.cognitiveservices.speech as speechsdk
+
+        recognizer, push_stream = self._configure(reference_text, language)
 
         duration_sec = len(pcm_bytes) / (16000 * 2)
         payloads: list[dict[str, Any]] = []
 
-        if duration_sec <= 14.0:
+        if not continuous and duration_sec <= 14.0:
             push_stream.write(pcm_bytes)
             push_stream.close()
             result = recognizer.recognize_once_async().get()
@@ -388,10 +416,12 @@ class AzureSpeechSdkProvider:
             for i in range(0, len(pcm_bytes), chunk_size):
                 push_stream.write(pcm_bytes[i : i + chunk_size])
             push_stream.close()
-            done.wait(timeout=max(15.0, duration_sec + 10.0))
+            completed = done.wait(timeout=max(15.0, duration_sec + 10.0))
             recognizer.stop_continuous_recognition_async().get()
 
-            if error_msg and not payloads:
+            if continuous and not completed:
+                raise TimeoutError("Azure continuous recognition did not finish")
+            if error_msg and (continuous or not payloads):
                 raise RuntimeError("; ".join(error_msg))
 
         return parse_azure_json_segments(payloads, provider_name="azure_sdk")
@@ -403,6 +433,7 @@ class AzureSpeechSdkProvider:
         reference_text: str = "",
         mime_type: str = "audio/wav",
         language: str = "en-US",
+        continuous: bool = False,
     ) -> SpeechAssessmentResult:
         pcm_bytes = await asyncio.to_thread(to_pcm16_16k_mono, audio_bytes, mime_type)
         if not pcm_bytes:
@@ -414,8 +445,86 @@ class AzureSpeechSdkProvider:
                 provider="azure_sdk",
             )
         return await asyncio.to_thread(
-            self._assess_sync, pcm_bytes, reference_text, language or self.language
+            self._assess_sync, pcm_bytes, reference_text, language or self.language, continuous
         )
+
+    def start_live(self, on_partial: Callable[[str], None]) -> AzureLiveAssessment:
+        recognizer, push_stream = self._configure("", self.language)
+        return AzureLiveAssessment(recognizer, push_stream, on_partial)
+
+
+class AzureLiveAssessment:
+    """One push stream for a Coach utterance, including its provisional and final results."""
+
+    def __init__(
+        self, recognizer: Any, push_stream: Any, on_partial: Callable[[str], None]
+    ) -> None:
+        import azure.cognitiveservices.speech as speechsdk
+
+        self._recognizer = recognizer
+        self._push_stream = push_stream
+        self._loop = asyncio.get_running_loop()
+        self._done = asyncio.Event()
+        self._payloads: list[dict[str, Any]] = []
+        self._failure: str | None = None
+        self._closed = False
+
+        def receive(result: Any, final: bool) -> None:
+            if self._done.is_set():
+                return
+            if final:
+                self._payloads.append(result)
+                provisional = ""
+            else:
+                provisional = _spoken_text(result)
+            parts = [_spoken_text(payload) for payload in self._payloads]
+            on_partial(" ".join(part for part in (*parts, provisional) if part))
+
+        def recognized(evt: Any, final: bool) -> None:
+            try:
+                raw = evt.result.properties.get(
+                    speechsdk.PropertyId.SpeechServiceResponse_JsonResult
+                )
+                payload = json.loads(raw) if raw else {}
+                if not final or evt.result.reason == speechsdk.ResultReason.RecognizedSpeech:
+                    payload.setdefault("DisplayText", evt.result.text)
+                    self._loop.call_soon_threadsafe(receive, payload, final)
+            except (ValueError, RuntimeError):
+                logger.debug("Ignoring invalid Azure recognition event")
+
+        def end(error: str | None = None) -> None:
+            self._failure = error
+            self._done.set()
+
+        def canceled(evt: Any) -> None:
+            failure = (
+                str(evt.error_code) if evt.reason == speechsdk.CancellationReason.Error else None
+            )
+            self._loop.call_soon_threadsafe(end, failure)
+
+        recognizer.recognizing.connect(lambda evt: recognized(evt, False))
+        recognizer.recognized.connect(lambda evt: recognized(evt, True))
+        recognizer.canceled.connect(canceled)
+        recognizer.session_stopped.connect(
+            lambda _evt: self._loop.call_soon_threadsafe(self._done.set)
+        )
+        self._start = recognizer.start_continuous_recognition_async()
+
+    def write(self, pcm: bytes) -> None:
+        if not self._closed and not self._done.is_set():
+            self._push_stream.write(pcm)
+
+    def close(self) -> None:
+        if not self._closed:
+            self._closed = True
+            self._push_stream.close()
+
+    async def finish(self) -> SpeechAssessmentResult:
+        self.close()
+        await asyncio.wait_for(self._done.wait(), timeout=5)
+        if self._failure is not None:
+            raise RuntimeError(f"Azure continuous recognition failed: {self._failure}")
+        return parse_azure_json_segments(self._payloads, provider_name="azure_sdk")
 
 
 class AzureSpeechRestProvider:
@@ -546,6 +655,9 @@ class CompositeAzureSpeechProvider:
             return len(audio_bytes) <= 460_000
         return len(audio_bytes) <= 240_000
 
+    def start_live(self, on_partial: Callable[[str], None]) -> AzureLiveAssessment:
+        return self.sdk_provider.start_live(on_partial)
+
     async def transcribe_fast(
         self,
         audio_bytes: bytes,
@@ -565,7 +677,24 @@ class CompositeAzureSpeechProvider:
         reference_text: str = "",
         mime_type: str = "audio/wav",
         language: str = "en-US",
+        continuous: bool = False,
     ) -> SpeechAssessmentResult:
+        if continuous:
+            try:
+                return await self.sdk_provider.assess(
+                    audio_bytes,
+                    reference_text=reference_text,
+                    mime_type=mime_type,
+                    language=language,
+                    continuous=True,
+                )
+            except Exception as exc:
+                logger.warning("Azure continuous speech assessment failed (%s)", type(exc).__name__)
+                raise ProviderUnavailableError(
+                    code="SPEECH_ASSESSMENT_UNAVAILABLE",
+                    message="Dịch vụ đánh giá giọng nói Azure tạm thời không khả dụng.",
+                ) from exc
+
         use_rest_first = self.prefer_rest or self._is_short_utterance(audio_bytes, mime_type)
         if use_rest_first:
             try:

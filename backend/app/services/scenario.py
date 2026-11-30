@@ -337,10 +337,7 @@ class ScenarioService:
         await self.session_repo.create(session)
 
         # Generate in-character opening greeting from AI role
-        opening_text = (
-            f"Hello! I am the {scenario.ai_role}. Welcome to our conversation for '{scenario.title_en}'. "
-            f"How can I help you today?"
-        )
+        opening_text = "Hello! Welcome. How can I help you today?"
         if scenario.slug == "restaurant-reservation":
             opening_text = (
                 "Good evening! Welcome to The Garden Restaurant. How can I help you tonight?"
