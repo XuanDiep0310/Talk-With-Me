@@ -98,6 +98,27 @@ class ScenarioDetailResponse(BaseScenarioSchema):
     requirements: list[ScenarioRequirementSchema] = Field(default_factory=list)
     chunks: list[ScenarioChunkSchema] = Field(default_factory=list)
     practiced_chunks: list[str] = Field(default_factory=list)
+    current_stage: str = "overview"
+    current_chunk_index: int = 0
+    current_phase: str = "mcq_vi_to_en"
+
+
+class UpdateScenarioProgressRequest(BaseScenarioSchema):
+    stage: str = Field(..., pattern="^(overview|interactive_drill|summary_ready)$")
+    chunk_index: int = Field(0, ge=0)
+    phase: str = Field(
+        "mcq_vi_to_en",
+        pattern="^(mcq_vi_to_en|pronounce_chunk|mcq_en_to_vi|listen_repeat|fill_blank)$",
+    )
+
+
+class ScenarioProgressStateResponse(BaseScenarioSchema):
+    scenario_id: uuid.UUID
+    status: str
+    current_stage: str
+    current_chunk_index: int
+    current_phase: str
+    practiced_chunks: list[str] = Field(default_factory=list)
 
 
 class ScenarioChunksResponse(BaseScenarioSchema):

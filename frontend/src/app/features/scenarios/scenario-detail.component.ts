@@ -154,13 +154,53 @@ function buildMcqOptions(correct: string, distractors: string[]): { text: string
 
               <!-- Start Button -->
               <div class="pt-4 pb-8">
-                <button
-                  type="button"
-                  class="w-full py-4 rounded-2xl text-white font-extrabold text-base bg-[#286FB4] hover:bg-[#1d5a94] active:scale-[0.99] shadow-lg shadow-[#286FB4]/25 transition cursor-pointer"
-                  (click)="startDrillFlow()" [disabled]="!!previewLesson()"
-                >
-                  Bắt đầu nạp cụm
-                </button>
+                @if (s.currentStage === 'summary_ready') {
+                  <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button
+                      type="button"
+                      class="flex-1 py-4 rounded-2xl text-white font-extrabold text-base bg-[#286FB4] hover:bg-[#1d5a94] active:scale-[0.99] shadow-lg shadow-[#286FB4]/25 transition cursor-pointer"
+                      (click)="resumeDrillFlow()" [disabled]="!!previewLesson()"
+                    >
+                      Tiếp tục vào Roleplay
+                    </button>
+                    <button
+                      type="button"
+                      class="px-5 py-4 rounded-2xl text-slate-700 font-bold text-sm bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+                      (click)="startDrillFlow()" [disabled]="!!previewLesson()"
+                    >
+                      Học lại từ đầu
+                    </button>
+                  </div>
+                } @else if (
+                  s.currentStage === 'interactive_drill' ||
+                  (s.currentChunkIndex ?? 0) > 0 ||
+                  (s.currentPhase && s.currentPhase !== 'mcq_vi_to_en')
+                ) {
+                  <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button
+                      type="button"
+                      class="flex-1 py-4 rounded-2xl text-white font-extrabold text-base bg-[#286FB4] hover:bg-[#1d5a94] active:scale-[0.99] shadow-lg shadow-[#286FB4]/25 transition cursor-pointer"
+                      (click)="resumeDrillFlow()" [disabled]="!!previewLesson()"
+                    >
+                      Tiếp tục học (Cụm {{ (s.currentChunkIndex ?? 0) + 1 }}/{{ s.chunks.length }})
+                    </button>
+                    <button
+                      type="button"
+                      class="px-5 py-4 rounded-2xl text-slate-700 font-bold text-sm bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+                      (click)="startDrillFlow()" [disabled]="!!previewLesson()"
+                    >
+                      Học lại từ đầu
+                    </button>
+                  </div>
+                } @else {
+                  <button
+                    type="button"
+                    class="w-full py-4 rounded-2xl text-white font-extrabold text-base bg-[#286FB4] hover:bg-[#1d5a94] active:scale-[0.99] shadow-lg shadow-[#286FB4]/25 transition cursor-pointer"
+                    (click)="startDrillFlow()" [disabled]="!!previewLesson()"
+                  >
+                    Bắt đầu nạp cụm
+                  </button>
+                }
               </div>
             </div>
           }
@@ -177,7 +217,7 @@ function buildMcqOptions(correct: string, distractors: string[]): { text: string
                   type="button"
                   aria-label="Thoát"
                   class="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer text-lg font-bold"
-                  (click)="stage.set('overview')"
+                  (click)="pauseToOverview()"
                 >
                   ✕
                 </button>
@@ -280,7 +320,7 @@ function buildMcqOptions(correct: string, distractors: string[]): { text: string
                                   class="inline-flex items-baseline rounded-lg px-1 transition cursor-pointer border-0 bg-transparent hover:bg-slate-100"
                                   [class.ring-2]="selectedWord() === w"
                                   [class.ring-sky-300]="selectedWord() === w"
-                                  [title]="'Điểm âm tiết: ' + w.accuracyScore + '/100 (Nhấn để xem âm vị)'"
+                                  [title]="w.accuracyScore === null ? 'Chưa có điểm từ' : ('Điểm từ: ' + w.accuracyScore + '/100')"
                                   (click)="selectAssessedWord(w)"
                                 >
                                   @if (w.syllables.length > 0) {
@@ -322,7 +362,7 @@ function buildMcqOptions(correct: string, distractors: string[]): { text: string
                           <div class="mt-2 pt-2.5 border-t border-slate-100 text-left space-y-1.5">
                             <div class="flex items-center justify-between text-xs">
                               <span class="font-semibold text-slate-700">"{{ sw.word }}" <span class="ipa-phonetic text-slate-500 font-normal">/{{ sw.ipa }}/</span></span>
-                              <span class="font-bold text-[#286FB4]">{{ sw.accuracyScore }}/100</span>
+                              <span class="font-bold text-[#286FB4]">{{ sw.accuracyScore === null ? 'Chưa có điểm từ' : (sw.accuracyScore + '/100') }}</span>
                             </div>
                             @if (sw.phonemes.length > 0) {
                               <div class="flex flex-wrap gap-1.5">
@@ -830,7 +870,7 @@ function buildMcqOptions(correct: string, distractors: string[]): { text: string
                 <button
                   type="button"
                   class="w-full py-3 text-xs text-slate-500 hover:text-slate-700 font-semibold cursor-pointer"
-                  (click)="stage.set('overview')"
+                  (click)="pauseToOverview()"
                 >
                   Xem lại danh sách cụm
                 </button>
@@ -985,6 +1025,10 @@ export class ScenarioDetailComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    const curStage = this.stage();
+    if (curStage !== 'overview' && !this.previewLesson()) {
+      this.persistProgress(curStage, this.drillChunkIdx(), this.currentPhase());
+    }
     this.audioCapture.release();
     if (this.userAudioUrl()) {
       URL.revokeObjectURL(this.userAudioUrl()!);
@@ -1001,6 +1045,20 @@ export class ScenarioDetailComponent implements OnInit, OnDestroy {
         if (data.practicedChunks) {
           this.practicedChunkIds.set(new Set(data.practicedChunks));
         }
+        if (data.status !== 'COMPLETED') {
+          if (data.currentStage === 'summary_ready') {
+            this.stage.set('summary_ready');
+          } else if (data.currentStage === 'interactive_drill') {
+            const maxIdx = Math.max(0, data.chunks.length - 1);
+            const savedIdx = Math.max(0, Math.min(data.currentChunkIndex ?? 0, maxIdx));
+            const savedPhase = data.currentPhase ?? 'mcq_vi_to_en';
+            this.drillChunkIdx.set(savedIdx);
+            this.currentPhase.set(savedPhase);
+            this.resetPhaseState();
+            this.stage.set('interactive_drill');
+            this.buildMcqOptions();
+          }
+        }
         this.isLoading.set(false);
       },
       error: () => {
@@ -1016,6 +1074,51 @@ export class ScenarioDetailComponent implements OnInit, OnDestroy {
     this.resetPhaseState();
     this.stage.set('interactive_drill');
     this.buildMcqOptions();
+    this.persistProgress('interactive_drill', 0, 'mcq_vi_to_en');
+  }
+
+  resumeDrillFlow(): void {
+    const s = this.scenario();
+    if (!s) return;
+    if (s.currentStage === 'summary_ready') {
+      this.stage.set('summary_ready');
+      this.persistProgress('summary_ready', Math.max(0, s.chunks.length - 1), 'fill_blank');
+      return;
+    }
+    const maxIdx = Math.max(0, s.chunks.length - 1);
+    const savedIdx = Math.max(0, Math.min(s.currentChunkIndex ?? 0, maxIdx));
+    const savedPhase = s.currentPhase ?? 'mcq_vi_to_en';
+    this.drillChunkIdx.set(savedIdx);
+    this.currentPhase.set(savedPhase);
+    this.resetPhaseState();
+    this.stage.set('interactive_drill');
+    this.buildMcqOptions();
+    this.persistProgress('interactive_drill', savedIdx, savedPhase);
+  }
+
+  pauseToOverview(): void {
+    const curStage = this.stage();
+    if (curStage !== 'overview') {
+      this.persistProgress(curStage, this.drillChunkIdx(), this.currentPhase());
+    }
+    this.stage.set('overview');
+  }
+
+  private persistProgress(
+    stage: 'overview' | 'interactive_drill' | 'summary_ready',
+    chunkIndex: number,
+    phase: 'mcq_vi_to_en' | 'pronounce_chunk' | 'mcq_en_to_vi' | 'listen_repeat' | 'fill_blank'
+  ): void {
+    const s = this.scenario();
+    if (!s || this.previewLesson()) return;
+    this.scenario.update((cur) =>
+      cur ? { ...cur, currentStage: stage, currentChunkIndex: chunkIndex, currentPhase: phase } : cur
+    );
+    this.scenarioService.saveScenarioProgress(s.id, { stage, chunkIndex, phase }).subscribe({
+      error: () => {
+        // Non-blocking background sync
+      },
+    });
   }
 
   private resetPhaseState(): void {
@@ -1075,6 +1178,7 @@ export class ScenarioDetailComponent implements OnInit, OnDestroy {
       this.currentPhase.set(nextPhase);
       this.resetPhaseState();
       this.buildMcqOptions();
+      this.persistProgress('interactive_drill', this.drillChunkIdx(), nextPhase);
 
       // Auto play audio once on listen_repeat or pronounce
       if (nextPhase === 'pronounce_chunk') {
@@ -1115,12 +1219,15 @@ export class ScenarioDetailComponent implements OnInit, OnDestroy {
       this.lastChunkAssessment.set(null);
 
       if (this.drillChunkIdx() < (s?.chunks.length ?? 0) - 1) {
-        this.drillChunkIdx.update((i) => i + 1);
+        const nextIdx = this.drillChunkIdx() + 1;
+        this.drillChunkIdx.set(nextIdx);
         this.currentPhase.set('mcq_vi_to_en');
         this.resetPhaseState();
         this.buildMcqOptions();
+        this.persistProgress('interactive_drill', nextIdx, 'mcq_vi_to_en');
       } else {
         this.stage.set('summary_ready');
+        this.persistProgress('summary_ready', this.drillChunkIdx(), 'fill_blank');
       }
     }
   }

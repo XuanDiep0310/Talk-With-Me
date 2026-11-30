@@ -109,6 +109,24 @@ describe('CoachVoiceService (Continuous Hands-Free & Push-to-Talk)', () => {
     expect(speakSpy).toHaveBeenCalledWith('Nice to meet you!', 'ai-turn-2', 'SUQzMg==');
   });
 
+  it('autoplays the roleplay opening exactly once from the WebSocket', () => {
+    const internal = service as unknown as {
+      activeSessionId: string;
+      handleControlMessage: (msg: Record<string, unknown>) => void;
+      speakAiResponse: (text: string, segId?: string, audioB64?: string) => Promise<void>;
+    };
+    const speakSpy = spyOn(internal, 'speakAiResponse').and.resolveTo();
+    internal.activeSessionId = 'roleplay-session';
+    internal.handleControlMessage({type: 'session.state', interactionMode: 'push_to_talk'});
+    const opening = {
+      type: 'transcript.final', speaker: 'AI', segmentId: 'opening', seq: 1,
+      text: 'Welcome! How can I help?', audioB64: 'SUQz', isOpening: true,
+    };
+    internal.handleControlMessage(opening);
+    internal.handleControlMessage(opening);
+    expect(speakSpy).toHaveBeenCalledOnceWith(opening.text, opening.segmentId, opening.audioB64);
+  });
+
   it('updates live user partial transcripts and ignores stale partials after final', () => {
     const internal = service as unknown as {
       handleControlMessage: (msg: Record<string, unknown>) => void;
@@ -144,5 +162,29 @@ describe('CoachVoiceService (Continuous Hands-Free & Push-to-Talk)', () => {
     });
     expect(service.liveTranscripts()[0].text).toBe('Hello Alex, how are you?');
     expect(service.liveTranscripts()[0].isPartial).toBeFalse();
+  });
+
+  it('ignores a reply to the previous segment when the learner resumes speaking', () => {
+    const internal = service as unknown as {
+      currentTurnSegmentId: string;
+      handleControlMessage: (msg: Record<string, unknown>) => void;
+      speakAiResponse: (text: string, segId?: string, audioB64?: string) => Promise<void>;
+    };
+    const speakSpy = spyOn(internal, 'speakAiResponse').and.resolveTo();
+    service.interactionMode.set('continuous');
+    internal.currentTurnSegmentId = 'continuation';
+
+    internal.handleControlMessage({
+      type: 'ai.message', segmentId: 'stale-reply', replyToSegmentId: 'first-fragment', seq: 2,
+      text: 'A reply to the first fragment.',
+    });
+    expect(service.liveTranscripts()).toEqual([]);
+    expect(speakSpy).not.toHaveBeenCalled();
+
+    internal.handleControlMessage({
+      type: 'ai.message', segmentId: 'current-reply', replyToSegmentId: 'continuation', seq: 4,
+      text: 'A reply with the complete context.',
+    });
+    expect(speakSpy).toHaveBeenCalledOnceWith('A reply with the complete context.', 'current-reply', undefined);
   });
 });

@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subscription, interval } from 'rxjs';
+import { Subject, Subscription, combineLatest, distinctUntilChanged, interval, map, takeUntil } from 'rxjs';
 import { AppStateService } from '../../core/services/app-state.service';
 import { CoachService, SessionFeedback, CoachSession } from '../../core/services/coach.service';
 import { GamificationService } from '../../core/services/gamification.service';
@@ -30,452 +30,333 @@ interface SkillDisplay {
   imports: [CommonModule, SkillRadarChartComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main class="p-5 md:p-8 max-w-4xl mx-auto space-y-6">
-      <!-- Header Navigation -->
-      <header class="flex items-center justify-between flex-wrap gap-4 pb-2 border-b border-slate-200/80">
-        <div class="flex items-center gap-3">
+    <main class="p-4 sm:p-6 md:p-8 max-w-4xl mx-auto space-y-6">
+      <!-- Top Header & Breadcrumb -->
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="space-y-1.5">
           <button
             type="button"
-            class="btn-secondary cursor-pointer flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl"
+            class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition cursor-pointer"
             (click)="navigateCoach()"
           >
-            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <polyline points="15 18 9 12 15 6" />
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
             <span>AI Coach</span>
           </button>
-          <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
-              Kết quả & Phản hồi buổi nói
-            </h1>
-            <p class="text-xs text-slate-500 mt-0.5">
-              Chủ đề: <span class="font-bold text-slate-700">{{ topicTitle() }}</span>
-            </p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2.5">
-          <button
-            type="button"
-            class="btn-secondary text-xs sm:text-sm px-3.5 py-2 cursor-pointer rounded-xl font-semibold"
-            (click)="navigateDashboard()"
-          >
-            Dashboard
-          </button>
-          <button
-            type="button"
-            class="btn-primary text-xs sm:text-sm px-4 py-2 cursor-pointer rounded-xl font-bold flex items-center gap-2 shadow-sm"
-            (click)="navigateCoach()"
-          >
-            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-            </svg>
-            <span>Luyện tập tiếp</span>
-          </button>
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900">Báo cáo sau phiên luyện nói</h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            {{ topicTitle() }} · Trình độ {{ sessionLevel() }} · Thời lượng {{ sessionDuration() }}s · Thời gian nói {{ spokenDuration() }}s
+          </p>
         </div>
       </header>
 
-      <!-- 1. LOADING / PENDING STATE -->
-      @if (feedbackStatus() === 'PENDING') {
-        <section class="card p-10 text-center space-y-4 my-8 rounded-3xl">
-          <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
-            <svg class="animate-spin h-7 w-7" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-            </svg>
-          </div>
-          <div>
-            <h2 class="text-lg font-bold text-slate-900 tracking-tight">
-              AI đang phân tích cuộc hội thoại...
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1 leading-relaxed">
-              Đang tính toán 5 chỉ số giao tiếp theo chuẩn CEFR (Phát âm, Độ lưu loát, Từ vựng, Ngữ pháp, Tương tác) và tổng hợp nhận xét cá nhân hóa.
-            </p>
-          </div>
-          <div class="w-48 h-2 bg-slate-100 rounded-full mx-auto overflow-hidden">
-            <div class="h-full bg-blue-600 rounded-full animate-pulse w-3/4"></div>
-          </div>
+      @if (isLoading()) {
+        <section class="bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-3">
+          <div class="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p class="text-sm font-semibold text-slate-800">Đang tải kết quả đánh giá...</p>
+          <p class="text-xs text-slate-500">Hệ thống đang tổng hợp chi tiết 5 kỹ năng từ phiên hội thoại.</p>
         </section>
-      }
-
-      <!-- 2. INSUFFICIENT DATA STATE -->
-      @else if (feedbackStatus() === 'INSUFFICIENT_DATA') {
-        <section class="card p-8 border-2 border-amber-200 bg-amber-50/40 rounded-3xl text-center space-y-4">
-          <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
-            <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z" />
-              <line x1="12" y1="9" x2="12" y2="13" />
-              <line x1="12" y1="17" x2="12.01" y2="17" />
-            </svg>
-          </div>
-          <div>
-            <h2 class="text-lg font-extrabold text-amber-900 tracking-tight">
-              Chưa đủ dữ liệu để tính điểm giao tiếp
-            </h2>
-            <p class="text-xs sm:text-sm text-amber-800 max-w-xl mx-auto mt-2 leading-relaxed">
-              Phiên nói chuyện quá ngắn hoặc chưa có đủ lượt thoại của bạn (tiêu chuẩn tối thiểu: 5 từ, 1 lượt thoại hoàn chỉnh, và 5 giây nói). Hệ thống tuân thủ nguyên tắc <strong>Communication-First</strong>: tuyệt đối không tạo điểm ảo khi thiếu dữ liệu thực tế.
-            </p>
-          </div>
-
-          <!-- Empty Skill Bars with N/A -->
-          <div class="card p-5 bg-white max-w-xl mx-auto text-left shadow-2xs rounded-2xl">
-            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Chỉ số giao tiếp (N/A)</h3>
-            <div class="space-y-3">
-              @for (s of skillsList(); track s.name) {
-                <div class="flex items-center justify-between text-xs text-slate-500">
-                  <span class="font-medium">{{ s.label }}</span>
-                  <span class="font-bold text-slate-400">N/A (Chưa đủ dữ liệu)</span>
-                </div>
-              }
-            </div>
-          </div>
-
-          <div class="pt-2">
+      } @else if (feedbackStatus() === 'EMPTY') {
+        <section class="bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-4">
+          <p class="text-base font-semibold text-slate-900">Không tìm thấy báo cáo cho phiên này</p>
+          <p class="text-sm text-slate-500 max-w-md mx-auto">
+            Phiên hội thoại có thể chưa kết thúc hoặc chưa có dữ liệu phản hồi.
+          </p>
+          <div class="flex items-center justify-center gap-3 pt-2">
             <button
               type="button"
-              class="btn-primary px-6 py-2.5 text-sm cursor-pointer shadow-md rounded-xl font-bold"
+              class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition cursor-pointer"
+              (click)="navigateDashboard()"
+            >
+              Về Tổng quan
+            </button>
+            <button
+              type="button"
+              class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition cursor-pointer"
               (click)="navigateCoach()"
             >
               Bắt đầu phiên nói mới
             </button>
           </div>
         </section>
-      }
-
-      <!-- 3. FAILED STATE -->
-      @else if (feedbackStatus() === 'FAILED') {
-        <section class="card p-8 border-2 border-rose-200 bg-rose-50/40 rounded-3xl text-center space-y-4">
-          <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center">
-            <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="15" y1="9" x2="9" y2="15" />
-              <line x1="9" y1="9" x2="15" y2="15" />
-            </svg>
-          </div>
-          <div>
-            <h2 class="text-lg font-extrabold text-rose-900 tracking-tight">
-              Không thể hoàn thành phân tích phản hồi
-            </h2>
-            <p class="text-xs sm:text-sm text-rose-800 max-w-md mx-auto mt-1 leading-relaxed">
-              {{ errorMessage() || 'Hệ thống đánh giá gặp gián đoạn tạm thời khi phân tích ngôn ngữ.' }}
+      } @else if (feedbackStatus() === 'PENDING') {
+        <section class="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3">
+          <div class="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <h2 class="text-base font-semibold text-slate-900">Đang phân tích bài nói của bạn</h2>
+          <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+            Hệ thống đang tổng hợp từ vựng, ngữ pháp và độ lưu loát. Trang sẽ tự động cập nhật sau giây lát.
+          </p>
+        </section>
+      } @else if (feedbackStatus() === 'INSUFFICIENT_DATA') {
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5">
+          <div class="space-y-1.5">
+            <span class="inline-block px-2.5 py-0.5 text-xs font-medium rounded-md bg-amber-50 text-amber-800 border border-amber-200">
+              Chưa đủ dữ liệu
+            </span>
+            <h2 class="text-lg font-semibold text-slate-900">Chưa thể chấm điểm phiên hội thoại này</h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              {{ errorMessage() || 'Thời lượng nói hoặc số lượt hội thoại chưa đủ để đánh giá chính xác 5 tiêu chí. Bạn cần nói tối thiểu vài câu trọn vẹn để hệ thống phân tích.' }}
             </p>
           </div>
-          <div class="flex items-center justify-center gap-3 pt-2">
+
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl divide-y divide-slate-200/70">
+            @for (s of skillsList(); track s.name) {
+              <div class="px-4 py-2.5 flex items-center justify-between text-xs">
+                <span class="font-medium text-slate-700">{{ s.label }}</span>
+                <span class="font-medium text-slate-400">N/A · Chưa đủ dữ liệu</span>
+              </div>
+            }
+          </div>
+
+          <div>
+            <button
+              type="button"
+              class="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition cursor-pointer"
+              (click)="navigateCoach()"
+            >
+              Bắt đầu phiên nói mới
+            </button>
+          </div>
+        </section>
+      } @else if (feedbackStatus() === 'FAILED') {
+        <section class="bg-white border border-rose-200 rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="space-y-1">
+            <span class="inline-block px-2.5 py-0.5 text-xs font-medium rounded-md bg-rose-50 text-rose-700 border border-rose-200">
+              Quá trình phân tích gián đoạn
+            </span>
+            <h2 class="text-lg font-semibold text-slate-900">Chưa thể hoàn tất đánh giá</h2>
+            <p class="text-sm text-slate-600">
+              {{ errorMessage() || 'Kết nối phân tích tạm thời bị gián đoạn. Dữ liệu hội thoại của bạn vẫn được giữ an toàn.' }}
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-3 pt-1">
             @if (isRetryable()) {
               <button
                 type="button"
-                class="btn-primary bg-rose-600! hover:bg-rose-700! border-rose-700! text-white text-xs sm:text-sm px-5 py-2.5 cursor-pointer shadow-md rounded-xl font-bold"
+                class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer disabled:opacity-50"
                 [disabled]="isRetrying()"
                 (click)="onRetryFeedback()"
               >
-                @if (isRetrying()) {
-                  <span>Đang thử lại...</span>
-                } @else {
-                  <span>Thử lại phân tích</span>
-                }
+                {{ isRetrying() ? 'Đang thử lại...' : 'Thử chấm lại' }}
               </button>
             }
             <button
               type="button"
-              class="btn-secondary text-xs sm:text-sm px-4 py-2.5 cursor-pointer rounded-xl font-semibold"
+              class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition cursor-pointer"
               (click)="navigateCoach()"
             >
               Quay lại AI Coach
             </button>
           </div>
         </section>
-      }
-
-      <!-- 4. FEEDBACK_READY STATE -->
-      @else if (feedbackStatus() === 'FEEDBACK_READY') {
-        <!-- XP Reward Banner -->
-        <div class="px-5 py-4 rounded-2xl flex items-center justify-between gap-4 border border-amber-200 bg-amber-50/70 shadow-2xs">
-          <div class="flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-              <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-              </svg>
-            </div>
+      } @else {
+        <!-- Bento Overview Row -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between">
             <div>
-              <p class="text-sm font-bold text-amber-900">
-                Chúc mừng! Bạn đã nhận <span class="text-amber-700 font-extrabold">+100 XP</span> cho buổi luyện tập này
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Điểm giao tiếp tổng thể
+                </span>
+                @if (isPartial()) {
+                  <span class="px-2 py-0.5 text-[11px] font-medium rounded-md bg-amber-50 text-amber-800 border border-amber-200">
+                    Đánh giá từng phần
+                  </span>
+                } @else {
+                  <span class="px-2 py-0.5 text-[11px] font-medium rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Hoàn tất
+                  </span>
+                }
+              </div>
+
+              <div class="flex items-baseline gap-1.5 mb-4">
+                <span class="text-5xl font-bold tracking-tight text-slate-900 tabular-nums">
+                  {{ overallScore() !== null ? overallScore() : 'N/A' }}
+                </span>
+                @if (overallScore() !== null) {
+                  <span class="text-lg font-medium text-slate-400">/100</span>
+                }
+              </div>
+
+              <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden mb-3">
+                <div
+                  class="h-full rounded-full bg-blue-600 transition-all duration-500"
+                  [style.width.%]="overallScore() ?? 0"
+                ></div>
+              </div>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                Tổng hợp từ 5 chỉ số: Phát âm, Độ lưu loát, Từ vựng, Ngữ pháp và Tương tác hội thoại.
               </p>
-              <p class="text-xs text-amber-700/90 mt-0.5">
-                Điểm thưởng và chuỗi Streak đã được ghi nhận an toàn vào sổ cái học tập của bạn.
-              </p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 border-t border-slate-100 pt-4 mt-5">
+              <div>
+                <div class="text-[11px] text-slate-400">Chủ đề</div>
+                <div class="text-xs font-semibold text-slate-800 truncate mt-0.5">{{ topicTitle() }}</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-400">Thời lượng</div>
+                <div class="text-xs font-semibold text-slate-800 tabular-nums mt-0.5">{{ sessionDuration() }}s</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-400">Thời gian nói</div>
+                <div class="text-xs font-semibold text-slate-800 tabular-nums mt-0.5">{{ spokenDuration() }}s</div>
+              </div>
             </div>
           </div>
-          <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-500 text-white shadow-xs shrink-0">
-            +100 XP Đã cộng
-          </span>
-        </div>
 
-        <!-- Overall Score Card -->
-        <section
-          class="p-6 md:p-8 text-white rounded-3xl shadow-xl shadow-blue-500/10 relative overflow-hidden bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600"
-        >
-          <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
-
-          <div class="relative z-10 flex flex-wrap items-center justify-between gap-6">
-            <div>
-              <div class="flex items-center gap-2">
-                <p class="text-xs uppercase tracking-wider font-bold text-blue-200">
-                  Điểm tổng giao tiếp CEFR
-                </p>
-                @if (isPartial()) {
-                  <span class="text-[10px] bg-amber-400 text-slate-950 font-bold px-2 py-0.5 rounded-full">
-                    Ước tính (D-10)
-                  </span>
-                }
-              </div>
-              <div class="flex items-baseline gap-2 mt-1">
-                @if (overallScore() !== null) {
-                  <span class="text-5xl md:text-6xl font-black tracking-tight">
-                    {{ overallScore() }}
-                  </span>
-                  <span class="text-xl text-blue-200 font-bold">/100</span>
-                } @else {
-                  <span class="text-4xl md:text-5xl font-extrabold text-slate-300">N/A</span>
-                }
-              </div>
-              @if (isPartial()) {
-                <p class="text-xs text-blue-100/90 mt-1.5">
-                  * Điểm tổng được tính lại trọng số trên các chỉ số có đủ dữ liệu thực tế.
-                </p>
-              }
+          <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 flex flex-col items-center justify-center">
+            <div class="w-full flex items-center justify-between mb-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Hồ sơ 5 kỹ năng</span>
+              <span class="text-[11px] text-slate-400">Thang 0–100</span>
             </div>
-
-            <!-- Session Stats -->
-            <div class="flex items-center gap-4 sm:gap-6 border-t sm:border-t-0 sm:border-l border-white/20 pt-4 sm:pt-0 sm:pl-6">
-              <div>
-                <p class="text-xs text-blue-200 font-medium">Thời lượng phiên</p>
-                <p class="text-lg md:text-xl font-bold mt-0.5">
-                  {{ sessionDuration() }}s
-                </p>
-              </div>
-              <div>
-                <p class="text-xs text-blue-200 font-medium">Thời gian bạn nói</p>
-                <p class="text-lg md:text-xl font-bold mt-0.5">
-                  {{ spokenDuration() }}s
-                </p>
-              </div>
-              <div>
-                <p class="text-xs text-blue-200 font-medium">Cấp độ</p>
-                <p class="text-lg md:text-xl font-bold text-amber-300 mt-0.5">
-                  Level {{ sessionLevel() }}
-                </p>
-              </div>
-              <div>
-                <p class="text-xs text-blue-200 font-medium">Thưởng XP</p>
-                <p class="text-lg md:text-xl font-extrabold text-amber-300 mt-0.5">
-                  +100 XP
-                </p>
-              </div>
-            </div>
+            <app-skill-radar-chart [scores]="radarScores()" [size]="200" />
           </div>
         </section>
 
-        <!-- 5 Communication Skills Breakdown + Radar -->
-        <section class="card p-6 md:p-8 rounded-3xl space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 class="font-bold text-base md:text-lg text-slate-900 tracking-tight">
-                Chi tiết 5 kỹ năng giao tiếp cốt lõi
-              </h2>
-              <p class="text-xs text-slate-500 mt-0.5">
-                Đánh giá đa chiều (Azure Speech Acoustic + Gemini Semantic · v{{ formulaVersion() }})
-              </p>
-            </div>
-            <div class="shrink-0 flex justify-center">
-              <app-skill-radar-chart [scores]="radarScores()" [size]="155" />
-            </div>
+        <!-- 5-Skill Breakdown -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold text-slate-900">Chi tiết từng tiêu chí</h2>
+            <span class="text-xs text-slate-400">Dữ liệu phiên hiện tại</span>
           </div>
 
-          <div class="space-y-4">
+          <div class="divide-y divide-slate-100">
             @for (s of skillsList(); track s.name) {
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
+              <div class="py-3.5 first:pt-1 last:pb-1 space-y-2">
+                <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <span class="text-sm font-semibold text-slate-800">
-                      {{ s.label }}
-                    </span>
+                    <span class="text-sm font-medium text-slate-800">{{ s.label }}</span>
                     @if (s.isReference) {
-                      <span class="text-[10px] bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded-full border border-slate-200" title="Chỉ số tham khảo từ Azure Speech">
+                      <span
+                        class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200"
+                        title="Chỉ số tham khảo từ nhận dạng giọng nói"
+                      >
                         Tham khảo
                       </span>
                     }
                   </div>
-
-                  <div>
-                    @if (s.score !== null) {
-                      <span class="text-sm font-extrabold" [style.color]="s.color">
-                        {{ s.score }}/100
-                      </span>
-                    } @else {
-                      <span class="text-xs font-bold text-slate-400" title="{{ s.naReason || 'Không đủ dữ liệu' }}">
-                        N/A ({{ s.naReason || 'Chưa đủ dữ liệu' }})
-                      </span>
-                    }
-                  </div>
+                  @if (s.score !== null) {
+                    <span class="text-sm font-semibold text-slate-900 tabular-nums">
+                      {{ s.score }}<span class="text-xs font-normal text-slate-400">/100</span>
+                    </span>
+                  } @else {
+                    <span class="text-xs font-medium text-slate-400" [title]="s.naReason || 'Chưa đủ dữ liệu'">
+                      N/A ({{ s.naReason || 'Chưa đủ dữ liệu' }})
+                    </span>
+                  }
                 </div>
 
-                <div class="progress-bar h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
                   @if (s.score !== null) {
                     <div
-                      class="progress-bar-fill h-2.5 rounded-full transition-all duration-500"
+                      class="h-full rounded-full transition-all duration-500"
                       [style.width.%]="s.score"
-                      [style.background]="s.color"
+                      [style.background]="s.score >= 75 ? '#059669' : s.score >= 55 ? '#2563EB' : '#D97706'"
                     ></div>
-                  } @else {
-                    <div class="h-2.5 bg-slate-200 rounded-full w-0"></div>
                   }
                 </div>
               </div>
             }
           </div>
-
-          @if (grammarErrors().length > 0) {
-            <div class="pt-4 border-t border-slate-100 space-y-2">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Gợi ý sửa ngữ pháp tiêu biểu</h3>
-              <div class="space-y-2">
-                @for (ge of grammarErrors(); track $index) {
-                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-                    <div>
-                      <span class="line-through text-rose-500 mr-2">{{ ge.original }}</span>
-                      <span class="font-bold text-emerald-700">→ {{ ge.correction }}</span>
-                    </div>
-                    <div class="text-slate-600">{{ ge.explanationVi }}</div>
-                  </div>
-                }
-              </div>
-            </div>
-          }
         </section>
 
-        <!-- Strengths & Improvements Grid -->
-        <div class="grid md:grid-cols-2 gap-5 sm:gap-6">
-          <!-- Strengths -->
-          <section class="card p-6 rounded-3xl border border-emerald-200 bg-emerald-50/20">
-            <div class="flex items-center gap-2.5 mb-4">
-              <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-              </div>
-              <h3 class="text-base font-bold text-emerald-950 tracking-tight">
-                Điểm mạnh nổi bật
-              </h3>
+        <!-- Grammar Corrections -->
+        @if (grammarErrors().length > 0) {
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-semibold text-slate-900">Điểm ngữ pháp cần lưu ý</h2>
+              <span class="text-xs font-medium text-slate-500 tabular-nums">{{ grammarErrors().length }} mẫu câu</span>
             </div>
-            @if (strengths().length > 0) {
-              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
-                @for (item of strengths(); track item) {
-                  <li class="flex items-start gap-2.5">
-                    <span class="text-emerald-600 font-bold shrink-0 mt-0.5">•</span>
-                    <span class="leading-relaxed">{{ item }}</span>
-                  </li>
-                }
-              </ul>
-            } @else {
-              <p class="text-xs sm:text-sm text-slate-500 italic">Chưa ghi nhận điểm mạnh cụ thể.</p>
-            }
-          </section>
-
-          <!-- Improvements -->
-          <section class="card p-6 rounded-3xl border border-amber-200 bg-amber-50/20">
-            <div class="flex items-center gap-2.5 mb-4">
-              <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                  <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-7 7c0 2.38 1.19 4.47 3 5.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26c1.81-1.27 3-3.36 3-5.74a7 7 0 0 0-7-7z" />
-                </svg>
-              </div>
-              <h3 class="text-base font-bold text-amber-950 tracking-tight">
-                Điểm cần cải thiện
-              </h3>
-            </div>
-            @if (improvements().length > 0) {
-              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
-                @for (item of improvements(); track item) {
-                  <li class="flex items-start gap-2.5">
-                    <span class="text-amber-600 font-bold shrink-0 mt-0.5">→</span>
-                    <span class="leading-relaxed">{{ item }}</span>
-                  </li>
-                }
-              </ul>
-            } @else {
-              <p class="text-xs sm:text-sm text-slate-500 italic">Không có lỗi cần khắc phục lớn.</p>
-            }
-          </section>
-        </div>
-
-        <!-- Next Practice Recommendation -->
-        @if (nextPractice()) {
-          <section class="card p-6 rounded-3xl border border-blue-100 bg-blue-50/40">
-            <div class="flex items-start gap-3.5">
-              <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
-                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                  <circle cx="12" cy="12" r="10" />
-                  <circle cx="12" cy="12" r="6" />
-                  <circle cx="12" cy="12" r="2" />
-                </svg>
-              </div>
-              <div>
-                <h3 class="text-xs font-bold text-blue-950 uppercase tracking-wider">
-                  Gợi ý luyện tập tiếp theo
-                </h3>
-                <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
-                  {{ nextPractice() }}
-                </p>
-              </div>
+            <div class="divide-y divide-slate-100">
+              @for (ge of grammarErrors(); track $index) {
+                <div class="py-3 first:pt-0 last:pb-0 space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
+                    <span class="line-through text-rose-600">{{ ge.original }}</span>
+                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+                    </svg>
+                    <span class="font-medium text-emerald-700">{{ ge.correction }}</span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">{{ ge.explanationVi }}</p>
+                </div>
+              }
             </div>
           </section>
         }
-      }
 
-      <!-- Fallback / No Session State -->
-      @else {
-        <section class="card p-10 text-center space-y-3 rounded-3xl">
-          <div class="w-12 h-12 mx-auto rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-2">
-            <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-            </svg>
+        <!-- Strengths & Improvements -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+              <h3 class="text-sm font-semibold text-slate-900">Điểm làm tốt</h3>
+            </div>
+            @if (strengths().length > 0) {
+              <ul class="space-y-2.5">
+                @for (str of strengths(); track str) {
+                  <li class="flex items-start gap-2.5 text-sm text-slate-700 leading-relaxed">
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="text-emerald-600 shrink-0 mt-0.5">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span>{{ str }}</span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="text-xs text-slate-400">Chưa có ghi nhận chi tiết cho phiên này.</p>
+            }
           </div>
-          <h2 class="text-base font-bold text-slate-900">Chưa có phiên luyện nói nào</h2>
-          <p class="text-xs text-slate-500 max-w-sm mx-auto">
-            Hãy bắt đầu một cuộc hội thoại với AI Coach để nhận báo cáo kỹ năng chi tiết.
-          </p>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-600"></span>
+              <h3 class="text-sm font-semibold text-slate-900">Ưu tiên cải thiện</h3>
+            </div>
+            @if (improvements().length > 0) {
+              <ul class="space-y-2.5">
+                @for (imp of improvements(); track imp) {
+                  <li class="flex items-start gap-2.5 text-sm text-slate-700 leading-relaxed">
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="text-amber-600 shrink-0 mt-0.5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+                    </svg>
+                    <span>{{ imp }}</span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="text-xs text-slate-400">Chưa có đề xuất chỉnh sửa cho phiên này.</p>
+            }
+          </div>
+        </section>
+
+        <!-- Next Practice -->
+        @if (nextPractice(); as np) {
+          <section class="bg-white border border-slate-200 border-l-4 border-l-blue-600 rounded-2xl p-5 space-y-1">
+            <div class="text-xs font-semibold uppercase tracking-wider text-blue-700">Đề xuất buổi luyện tiếp theo</div>
+            <p class="text-sm font-medium text-slate-900">{{ np }}</p>
+          </section>
+        }
+
+        <!-- Actions -->
+        <footer class="flex flex-wrap items-center justify-end gap-3 pt-2">
           <button
             type="button"
-            class="btn-primary text-xs px-5 py-2.5 cursor-pointer mt-2 rounded-xl"
+            class="px-5 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition cursor-pointer"
+            (click)="navigateDashboard()"
+          >
+            Về Tổng quan
+          </button>
+          <button
+            type="button"
+            class="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition cursor-pointer"
             (click)="navigateCoach()"
           >
-            Chọn chủ đề luyện tập
+            Luyện nói chủ đề mới
           </button>
-        </section>
+        </footer>
       }
-
-      <!-- Footer Action Row -->
-      <footer class="flex items-center justify-between gap-4 pt-4 border-t border-slate-200">
-        <button
-          type="button"
-          class="btn-secondary text-xs sm:text-sm px-4 py-2.5 cursor-pointer rounded-xl font-semibold"
-          (click)="navigateDashboard()"
-        >
-          ← Về Dashboard
-        </button>
-        <button
-          type="button"
-          class="btn-primary text-xs sm:text-sm px-6 py-2.5 cursor-pointer shadow-md rounded-xl font-bold flex items-center gap-2"
-          (click)="navigateCoach()"
-        >
-          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-          </svg>
-          <span>Luyện nói chủ đề khác</span>
-        </button>
-      </footer>
     </main>
   `,
 })
@@ -491,11 +372,15 @@ export class AiCoachReportComponent implements OnInit, OnDestroy {
   readonly feedback = signal<SessionFeedback | null>(null);
   readonly isRetrying = signal<boolean>(false);
   readonly isLoading = signal<boolean>(true);
+  readonly reportUnavailable = signal(false);
 
   private pollSub: Subscription | null = null;
   private pollCount = 0;
+  private readonly reportChanged = new Subject<void>();
+  private routeSub?: Subscription;
 
   readonly feedbackStatus = computed(() => {
+    if (this.reportUnavailable()) return 'EMPTY';
     const fb = this.feedback();
     if (!fb) {
       return this.isLoading() ? 'PENDING' : 'EMPTY';
@@ -530,7 +415,6 @@ export class AiCoachReportComponent implements OnInit, OnDestroy {
   readonly topicTitle = computed(() => {
     return (
       this.sessionData()?.topic?.title ||
-      this.appState.latestAiCoachSession()?.topic ||
       'Luyện nói tự do cùng Alex'
     );
   });
@@ -587,27 +471,55 @@ export class AiCoachReportComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    const idFromParam = this.route.snapshot.paramMap.get('id');
-    const idFromQuery = this.route.snapshot.queryParamMap.get('sessionId');
-    const resolvedId = idFromParam || idFromQuery || this.appState.latestAiCoachSession()?.id;
-
-    if (resolvedId) {
-      this.sessionId.set(resolvedId);
-      this.loadSessionInfo(resolvedId);
-      this.loadFeedback(resolvedId);
-    } else {
-      this.isLoading.set(false);
-    }
+    this.routeSub = combineLatest([this.route.paramMap, this.route.queryParamMap]).pipe(
+      map(([params, query]) => params.get('id') ?? query.get('sessionId')),
+      distinctUntilChanged(),
+    ).subscribe((id) => {
+      this.reportChanged.next();
+      this.stopPolling();
+      this.sessionId.set(id);
+      this.sessionData.set(null);
+      this.feedback.set(null);
+      this.reportUnavailable.set(false);
+      this.isRetrying.set(false);
+      this.isLoading.set(id !== null);
+      if (id) {
+        this.loadSessionInfo(id);
+      } else {
+        this.gamificationService.getProgressHistory(null, 1, 'COACH').pipe(
+          takeUntil(this.reportChanged),
+        ).subscribe({
+          next: ({items}) => {
+            const latest = items.at(0);
+            if (latest) {
+              this.sessionId.set(latest.id);
+              this.isLoading.set(true);
+              this.loadSessionInfo(latest.id);
+            }
+          },
+          error: () => this.reportUnavailable.set(true),
+        });
+      }
+    });
   }
 
   ngOnDestroy(): void {
+    this.routeSub?.unsubscribe();
+    this.reportChanged.next();
+    this.reportChanged.complete();
     this.stopPolling();
   }
 
   private loadSessionInfo(sessionId: string): void {
-    this.coachService.getSession(sessionId).subscribe({
-      next: (sess) => this.sessionData.set(sess),
-      error: (err) => console.warn('Could not load session info:', err),
+    this.coachService.getSession(sessionId).pipe(takeUntil(this.reportChanged)).subscribe({
+      next: (sess) => {
+        this.sessionData.set(sess);
+        this.loadFeedback(sessionId);
+      },
+      error: () => {
+        this.reportUnavailable.set(true);
+        this.isLoading.set(false);
+      },
     });
   }
 
@@ -615,7 +527,7 @@ export class AiCoachReportComponent implements OnInit, OnDestroy {
     this.stopPolling();
     this.isLoading.set(true);
 
-    this.coachService.getFeedback(sessionId).subscribe({
+    this.coachService.getFeedback(sessionId).pipe(takeUntil(this.reportChanged)).subscribe({
       next: (res) => {
         this.isLoading.set(false);
         this.feedback.set(res);
@@ -627,6 +539,11 @@ export class AiCoachReportComponent implements OnInit, OnDestroy {
         }
       },
       error: (err) => {
+        this.feedback.set(null);
+        if (err.status === 404) {
+          this.sessionData.set(null);
+          this.reportUnavailable.set(true);
+        }
         this.isLoading.set(false);
         console.error('Error fetching feedback:', err);
       },
@@ -644,7 +561,7 @@ export class AiCoachReportComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this.coachService.getFeedback(sessionId).subscribe({
+      this.coachService.getFeedback(sessionId).pipe(takeUntil(this.reportChanged)).subscribe({
         next: (res) => {
           this.feedback.set(res);
           if (res.status !== 'PENDING') {
@@ -655,6 +572,12 @@ export class AiCoachReportComponent implements OnInit, OnDestroy {
           }
         },
         error: (err) => {
+          if (err.status === 404) {
+            this.stopPolling();
+            this.feedback.set(null);
+            this.sessionData.set(null);
+            this.reportUnavailable.set(true);
+          }
           console.warn('Poll feedback error:', err);
         },
       });
@@ -673,7 +596,7 @@ export class AiCoachReportComponent implements OnInit, OnDestroy {
     if (!id || this.isRetrying()) return;
 
     this.isRetrying.set(true);
-    this.coachService.retryFeedback(id).subscribe({
+    this.coachService.retryFeedback(id).pipe(takeUntil(this.reportChanged)).subscribe({
       next: (res) => {
         this.isRetrying.set(false);
         this.feedback.set(res);

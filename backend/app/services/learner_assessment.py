@@ -18,6 +18,7 @@ from app.models.learner_profile import (
     LearnerSkillProfile,
 )
 from app.services.cefr_estimator import (
+    CefrEstimation,
     estimate_cefr_from_vector,
     merge_pronunciation_modalities,
     update_ewma,
@@ -110,6 +111,7 @@ class LearnerAssessmentService:
         stage2_pronunciation: float | None = None,
         avg_latency_ms: float | None = None,
         phoneme_errors: list[dict[str, Any]] | None = None,
+        initial_estimate: CefrEstimation | None = None,
     ) -> LearnerSkillProfile:
         profile = await self.get_or_create_profile(user_id)
         now = self.clock.now()
@@ -126,7 +128,7 @@ class LearnerAssessmentService:
         profile.unscripted_count = 1
         profile.session_count = 1
 
-        est = estimate_cefr_from_vector(
+        est = initial_estimate or estimate_cefr_from_vector(
             self._current_vector(profile),
             unscripted_count=profile.unscripted_count,
             scripted_count=profile.scripted_count,

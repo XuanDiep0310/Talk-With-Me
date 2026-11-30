@@ -12,6 +12,7 @@ Integration tests for AI Coach REST API and WebSocket session:
 10. Audio rejected when session not ACTIVE
 """
 
+import asyncio
 import json
 import uuid
 from collections.abc import AsyncGenerator
@@ -323,6 +324,24 @@ async def test_create_and_manage_session_flow(test_env: dict) -> None:
 
 
 @pytest.mark.asyncio
+async def test_other_users_cannot_read_coach_session_feedback_or_transcripts(
+    test_env: dict,
+) -> None:
+    owner = {"Authorization": f"Bearer {test_env['token1']}"}
+    other = {"Authorization": f"Bearer {test_env['token2']}"}
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        created = await client.post("/api/v1/coach/sessions", headers=owner, json={})
+        assert created.status_code == 201
+        detail = f"/api/v1/coach/sessions/{created.json()['id']}"
+        assert (await client.get(detail, headers=owner)).status_code == 200
+        for suffix in ("", "/feedback", "/transcript", "/suggestions"):
+            response = await client.get(detail + suffix, headers=other)
+            assert response.status_code == 404
+
+
+@pytest.mark.asyncio
 async def test_ws_ticket_and_websocket_flow(test_env: dict) -> None:
     transport = ASGITransport(app=app)
     session_id = None
@@ -428,6 +447,113 @@ async def test_ws_ticket_and_websocket_flow(test_env: dict) -> None:
 
         assert any(m.get("code") == "INVALID_WS_TICKET" for m in reused_sent)
         mock_ws_reused.close.assert_awaited_once_with(code=4003)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("interrupted_phase", ["reply", "tts"])
+async def test_coach_resumed_speech_supersedes_pending_reply(
+    test_env: dict, interrupted_phase: str
+) -> None:
+    from app.api.v1.endpoints.ws_session import session_websocket_endpoint
+
+    auth = {"Authorization": f"Bearer {test_env['token1']}"}
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        created = await client.post("/api/v1/coach/sessions", json={}, headers=auth)
+        session_id = uuid.UUID(created.json()["id"])
+        ticket = (await client.post("/api/v1/ws-tickets", headers=auth)).json()["ticket"]
+
+    first_id, second_id = str(uuid.uuid4()), str(uuid.uuid4())
+    first_text = "My favorite thing about Hanoi"
+    second_text = "is having coffee with my friends on Sundays."
+    first_reply = "What do you like about Hanoi?"
+    final_reply = "Where do you usually meet your friends for coffee?"
+    phase_started = asyncio.Event()
+    reply_sent = asyncio.Event()
+    calls: list[tuple[str, bool]] = []
+
+    async def assess(audio_bytes: bytes, *, continuous: bool, **_: object) -> object:
+        text = first_text if audio_bytes == b"\x01\x00" else second_text
+        calls.append((text, continuous))
+        return await FakeSpeechAssessmentProvider(transcript=text).assess(audio_bytes)
+
+    async def coach_reply(
+        history: list[dict[str, str]], user_message: str, *_: object, **__: object
+    ) -> str:
+        if user_message == first_text:
+            if interrupted_phase == "reply":
+                phase_started.set()
+                await asyncio.Future()
+            return first_reply
+        assert all(item["content"] != first_text for item in history)
+        assert user_message == f"{first_text} {second_text}"
+        return final_reply
+
+    async def synthesize(text: str, _: str) -> None:
+        if text == first_reply and interrupted_phase == "tts":
+            phase_started.set()
+            await asyncio.Future()
+
+    def messages(segment_id: str, pcm: bytes) -> list[dict]:
+        control = {"segmentId": segment_id, "mimeType": "audio/pcm;rate=16000"}
+        return [
+            {
+                "type": "websocket.receive",
+                "text": json.dumps({**control, "type": "user.speech_start"}),
+            },
+            {"type": "websocket.receive", "bytes": pcm},
+            {
+                "type": "websocket.receive",
+                "text": json.dumps({**control, "type": "user.speech_end"}),
+            },
+        ]
+
+    first_messages = messages(first_id, b"\x01\x00")
+    second_messages = messages(second_id, b"\x02\x00")
+    sent: list[dict] = []
+    mock_ws = AsyncMock(spec=WebSocket)
+
+    async def receive() -> dict:
+        if first_messages:
+            return first_messages.pop(0)
+        await phase_started.wait()
+        if second_messages:
+            return second_messages.pop(0)
+        await reply_sent.wait()
+        raise WebSocketDisconnect()
+
+    async def send(message: dict) -> None:
+        sent.append(message)
+        if message.get("type") == "ai.message":
+            reply_sent.set()
+
+    mock_ws.receive.side_effect = receive
+    mock_ws.send_json.side_effect = send
+    fake_speech = FakeSpeechAssessmentProvider()
+    fake_llm = FakeLlmProvider()
+    with (
+        patch.object(fake_speech, "assess", side_effect=assess),
+        patch.object(fake_llm, "generate_coach_reply", side_effect=coach_reply),
+        patch("app.api.v1.endpoints.ws_session.async_session_factory", test_env["db_factory"]),
+        patch(
+            "app.api.v1.endpoints.ws_session.get_redis_client", return_value=test_env["fake_redis"]
+        ),
+        patch(
+            "app.api.v1.endpoints.ws_session.get_speech_assessment_provider",
+            return_value=fake_speech,
+        ),
+        patch("app.api.v1.endpoints.ws_session.get_llm_provider", return_value=fake_llm),
+        patch("app.api.v1.endpoints.ws_session._synthesize_inline_tts", side_effect=synthesize),
+    ):
+        await asyncio.wait_for(
+            session_websocket_endpoint(mock_ws, session_id, ticket, 0), timeout=5
+        )
+
+    assert calls == [(first_text, True), (second_text, True)]
+    replies = [message for message in sent if message.get("type") == "ai.message"]
+    assert [reply["text"] for reply in replies] == [final_reply]
+    assert replies[0]["replyToSegmentId"] == second_id
 
 
 @pytest.mark.asyncio

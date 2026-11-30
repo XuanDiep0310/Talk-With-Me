@@ -148,7 +148,7 @@ const LEVEL_DETAILS: Record<Level, { title: string; description: string; emoji: 
                   @if (placementStage() === 1) {
                     Câu {{ currentScriptedIdx() + 1 }} / {{ scriptedPrompts().length || 3 }}
                   } @else {
-                    Câu {{ currentQuestionIndex() + 1 }} / {{ testQuestions().length || 5 }}
+                    Câu {{ stage2DisplayStep() }} / 4
                   }
                 </span>
               </div>
@@ -182,13 +182,19 @@ const LEVEL_DETAILS: Record<Level, { title: string; description: string; emoji: 
                     @if (scriptedAssessResult(); as res) {
                       <div class="flex flex-wrap gap-x-2 gap-y-1">
                         @for (w of res.words; track $index) {
-                          <span class="inline-flex items-baseline">
+                          <span class="inline-flex items-baseline" [attr.title]="
+                            w.errorType === 'Omission' ? 'Azure ghi nhận từ bị bỏ sót' :
+                            w.accuracyScore !== null ? 'Độ chính xác từ: ' + w.accuracyScore + '/100' :
+                            'Chưa có điểm cho từ này'
+                          ">
                             @if (w.syllables.length > 0) {
                               @for (syl of w.syllables; track $index) {
                                 <span
                                   [class.text-emerald-400]="syl.status === 'good'"
                                   [class.text-amber-300]="syl.status === 'fair'"
                                   [class.text-rose-400]="syl.status === 'poor'"
+                                  [class.underline]="syl.status !== 'good'"
+                                  [class.decoration-dotted]="syl.status === 'fair'"
                                 >{{ syl.text }}</span>
                               }
                             } @else {
@@ -196,11 +202,17 @@ const LEVEL_DETAILS: Record<Level, { title: string; description: string; emoji: 
                                 [class.text-emerald-400]="w.status === 'good'"
                                 [class.text-amber-300]="w.status === 'fair'"
                                 [class.text-rose-400]="w.status === 'poor'"
+                                [class.text-slate-400]="w.status === 'unassessed'"
+                                [class.underline]="w.status === 'fair' || w.status === 'poor'"
+                                [class.decoration-dotted]="w.status === 'fair'"
                               >{{ w.word }}</span>
                             }
                           </span>
                         }
                       </div>
+                      <p class="mt-2 text-xs font-normal text-slate-300">
+                        Xanh: rõ · Vàng gạch chấm: nên luyện · Đỏ gạch liền: cần nghe lại · Xám: chưa chấm.
+                      </p>
                     } @else {
                       {{ sp.text }}
                     }
@@ -213,9 +225,24 @@ const LEVEL_DETAILS: Record<Level, { title: string; description: string; emoji: 
                 </div>
 
                 @if (recordState() === 'done' && scriptedAssessResult(); as res) {
-                  <div class="rounded-2xl px-4 py-3 bg-sky-950/60 border border-sky-600/35 flex items-center justify-between text-xs">
-                    <span class="font-semibold text-slate-300">Điểm phát âm</span>
-                    <span class="text-base font-extrabold text-emerald-400">{{ res.displayScore ?? '--' }}/100</span>
+                  <div class="rounded-2xl p-4 bg-sky-950/60 border border-sky-600/35 space-y-3 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="font-semibold text-slate-200">Điểm phát âm <span class="font-normal text-slate-400">· Tham khảo</span></span>
+                      <span class="text-lg font-bold text-slate-100 tabular-nums">
+                        {{ res.displayScore === null ? 'Chưa có điểm' : (res.displayScore + '/100') }}
+                      </span>
+                    </div>
+                    <dl class="flex flex-wrap gap-x-5 gap-y-2 text-slate-300">
+                      <div><dt class="inline">Độ chính xác</dt> <dd class="inline font-semibold tabular-nums">{{ res.accuracyScore ?? '—' }}</dd></div>
+                      <div><dt class="inline">Ngữ điệu</dt> <dd class="inline font-semibold tabular-nums">{{ res.prosodyScore ?? '—' }}</dd></div>
+                      <div><dt class="inline">Độ đầy đủ</dt> <dd class="inline font-semibold tabular-nums">{{ res.completenessScore ?? '—' }}</dd></div>
+                    </dl>
+                    <p class="text-slate-400">
+                      Azure chấm từng chỉ số. TalkWithMe tính điểm câu bằng 70% độ chính xác và 30% ngữ điệu, hoặc dùng độ chính xác khi thiếu ngữ điệu.
+                    </p>
+                    @if (res.coachingTipVi) {
+                      <p class="border-t border-slate-700 pt-2.5 text-sky-200">{{ res.coachingTipVi }}</p>
+                    }
                   </div>
                 }
               } @else {
@@ -405,7 +432,7 @@ const LEVEL_DETAILS: Record<Level, { title: string; description: string; emoji: 
                         <span>Câu hỏi tiếp theo →</span>
                       </button>
 
-                      @if (canFinishEarly()) {
+                      @if (canFinishEarly() && totalAnswered() >= 3) {
                         <button
                           type="button"
                           class="py-3 px-4 rounded-2xl font-600 text-xs text-emerald-300 bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-500/40 transition flex items-center justify-center cursor-pointer disabled:opacity-50"
@@ -424,11 +451,13 @@ const LEVEL_DETAILS: Record<Level, { title: string; description: string; emoji: 
 
           @case ('result') {
             <div class="text-center py-3">
-              <div class="text-6xl mb-3">{{ levelDetails[assessedLevel()].emoji }}</div>
+              <div class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-700 tracking-wide uppercase mb-3">
+                Kết quả đánh giá đầu vào
+              </div>
               <h1 class="text-2xl font-800 mb-1 text-slate-100">
                 Level đề xuất: <span class="text-sky-400">{{ assessedLevel() }}</span>
                 @if (placementCompleteData()?.continuousBand; as band) {
-                  <span class="text-sm font-semibold text-slate-400 ml-2">({{ band }}/100)</span>
+                  <span class="text-sm font-semibold text-slate-400 ml-2">({{ band }}/5.0)</span>
                 }
               </h1>
               <p class="text-sm mb-4 text-slate-300 max-w-md mx-auto leading-relaxed">
@@ -767,6 +796,10 @@ export class OnboardingComponent implements OnInit, OnDestroy {
     const total = this.testQuestions().length;
     return this.currentQuestionIndex() < (total > 0 ? total - 1 : 4);
   });
+
+  readonly stage2DisplayStep = computed(() =>
+    Math.min(4, this.totalAnswered() + (this.recordState() === 'done' ? 0 : 1))
+  );
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {

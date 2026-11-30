@@ -349,6 +349,8 @@ class ProgressService:
                 SessionHistoryItem(
                     id=s.id,
                     type=type_display,
+                    session_type=s.type,
+                    status=s.status,
                     topic=topic_title,
                     date=date_str,
                     duration=duration_str,

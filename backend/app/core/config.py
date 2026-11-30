@@ -167,8 +167,8 @@ class Settings(BaseSettings):
 
     # Placement Test thresholds
     PLACEMENT_MIN_STAGE1_PROMPTS: int = 2
-    PLACEMENT_MIN_ANSWERS: int = 2
-    PLACEMENT_MIN_WORDS: int = 25
+    PLACEMENT_MIN_ANSWERS: int = 3
+    PLACEMENT_MIN_WORDS: int = 30
     PLACEMENT_A2_THRESHOLD: float = 0.25
     PLACEMENT_B1_THRESHOLD: float = 0.45
     PLACEMENT_B2_THRESHOLD: float = 0.65

@@ -237,17 +237,6 @@ export class CoachVoiceService {
         if (this.interactionMode() === 'continuous' && !this.vadStarted) {
           void this.startHandsFreeStream();
         }
-        const currentItems = this.liveTranscripts();
-        if (
-          this.interactionMode() === 'continuous' &&
-          currentItems.length === 1 &&
-          currentItems[0].speaker === 'AI' &&
-          this.openingSpokenForSession !== this.activeSessionId
-        ) {
-          this.openingSpokenForSession = this.activeSessionId;
-          this.lastAiSegmentId = currentItems[0].id;
-          void this.speakAiResponse(currentItems[0].text, currentItems[0].id);
-        }
         break;
       }
 
@@ -256,6 +245,14 @@ export class CoachVoiceService {
         const text = String(msg['text'] ?? '');
         const speaker = msg['speaker'] === 'AI' ? 'AI' : 'USER';
         if (!segmentId || !text) return;
+        if (
+          speaker === 'USER' &&
+          segmentId === this.currentTurnSegmentId &&
+          msg['hesitating'] === true &&
+          this.vad.isSpeechActive()
+        ) {
+          this.vad.extendSilenceWindow(2200);
+        }
         const startMs = Number(msg['startMs'] ?? 0);
         this.liveTranscripts.update((list) => {
           const idx = list.findIndex((item) => item.id === segmentId);
@@ -317,9 +314,9 @@ export class CoachVoiceService {
 
         const updatedItems = this.liveTranscripts();
         if (
-          this.interactionMode() === 'continuous' &&
           speaker === 'AI' &&
-          updatedItems.length === 1 &&
+          (msg['isOpening'] === true ||
+            (this.interactionMode() === 'continuous' && updatedItems.length === 1)) &&
           this.openingSpokenForSession !== this.activeSessionId
         ) {
           this.openingSpokenForSession = this.activeSessionId;
@@ -327,7 +324,11 @@ export class CoachVoiceService {
           const openingAudioB64 =
             typeof msg['audioB64'] === 'string' ? (msg['audioB64'] as string) : undefined;
           void this.speakAiResponse(finalItem.text, segmentId, openingAudioB64);
-        } else if (this.interactionMode() === 'continuous' && continuesTurn) {
+        } else if (
+          this.interactionMode() === 'continuous' &&
+          continuesTurn &&
+          segmentId === this.currentTurnSegmentId
+        ) {
           this.vad.extendSilenceWindow(2200);
           this.uxState.set('user_speaking');
         }
@@ -352,7 +353,7 @@ export class CoachVoiceService {
       }
 
       case 'ai.speaking': {
-        if (msg['isSpeaking']) {
+        if (msg['isSpeaking'] && !this.isRecordingTurn()) {
           this.uxState.set('processing');
         }
         break;
@@ -369,11 +370,19 @@ export class CoachVoiceService {
         const segmentId = String(msg['segmentId'] ?? this.generateUuid());
         const text = String(msg['text'] ?? '');
         const seq = Number(msg['seq'] ?? 0);
+        if (seq > this.lastSeq) this.lastSeq = seq;
+        if (
+          this.interactionMode() === 'continuous' &&
+          this.currentTurnSegmentId &&
+          typeof msg['replyToSegmentId'] === 'string' &&
+          msg['replyToSegmentId'] !== this.currentTurnSegmentId
+        ) {
+          break;
+        }
         const startMs = Number(msg['startMs'] ?? 0);
         const endMs = Number(msg['endMs'] ?? 0);
         const audioB64 =
           typeof msg['audioB64'] === 'string' ? (msg['audioB64'] as string) : undefined;
-        if (seq > this.lastSeq) this.lastSeq = seq;
         this.lastAiSegmentId = segmentId;
 
         this.liveTranscripts.update((list) => {
@@ -623,10 +632,11 @@ export class CoachVoiceService {
       );
     }
     this.uxState.set('processing');
+    this.currentTurnSegmentId = this.generateUuid();
     this.ws.send(
       JSON.stringify({
         type: 'user.text',
-        segmentId: this.generateUuid(),
+        segmentId: this.currentTurnSegmentId,
         text: clean,
       })
     );

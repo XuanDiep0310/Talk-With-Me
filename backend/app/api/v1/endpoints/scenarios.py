@@ -4,7 +4,7 @@ API endpoints for Scenario Lessons, Reflex Drills, Roleplays, Evaluations, and C
 
 import uuid
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user, get_db
@@ -24,6 +24,8 @@ from app.models.scenario_schemas import (
     ScenarioChunksResponse,
     ScenarioDetailResponse,
     ScenarioLibraryResponse,
+    ScenarioProgressStateResponse,
+    UpdateScenarioProgressRequest,
 )
 from app.services.scenario import ScenarioService
 
@@ -113,6 +115,27 @@ async def record_drill_attempt(
     )
 
 
+@router.put(
+    "/scenarios/{id}/progress",
+    response_model=ScenarioProgressStateResponse,
+    tags=["Scenarios"],
+    summary="Save or update the user's current position within a scenario lesson",
+)
+async def update_scenario_progress(
+    id: uuid.UUID,
+    data: UpdateScenarioProgressRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> ScenarioProgressStateResponse:
+    """Persist lesson stage, chunk index, and drill phase so learners resume where they left off."""
+    service = ScenarioService(db)
+    return await service.update_lesson_progress(
+        scenario_id=id,
+        user_id=current_user.id,
+        data=data,
+    )
+
+
 @router.post(
     "/scenarios/{id}/roleplays",
     response_model=RoleplaySessionResponse,
@@ -173,10 +196,12 @@ async def end_roleplay_session(
 )
 async def get_roleplay_evaluation(
     id: uuid.UUID,
+    response: Response,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> RoleplayEvaluationResponse:
     """Retrieve PASS/FAIL milestones, chunk usage, strengths, improvements, and next practice."""
+    response.headers["Cache-Control"] = "private, no-store"
     service = ScenarioService(db)
     return await service.get_roleplay_evaluation(session_id=id, user_id=current_user.id)
 

@@ -178,6 +178,15 @@ class UserScenarioProgress(Base, TimestampMixin):
     practiced_chunks: Mapped[list[str]] = mapped_column(
         JSON().with_variant(JSONB, "postgresql"), default=list, nullable=False
     )
+    current_stage: Mapped[str] = mapped_column(
+        String(30), default="overview", server_default="overview", nullable=False
+    )
+    current_chunk_index: Mapped[int] = mapped_column(
+        Integer, default=0, server_default="0", nullable=False
+    )
+    current_phase: Mapped[str] = mapped_column(
+        String(30), default="mcq_vi_to_en", server_default="mcq_vi_to_en", nullable=False
+    )
     last_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 

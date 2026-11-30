@@ -296,3 +296,49 @@ async def test_continuous_ws_barge_in_flow(upgrade_env: dict) -> None:
         ).scalar_one()
         assert row.is_barge_in is True
         assert row.pronunciation_accuracy == 84.0
+
+
+@pytest.mark.asyncio
+async def test_scenario_progress_persists_across_reopen(upgrade_env: dict) -> None:
+    from app.seeds.scenario_loader import seed_scenarios
+
+    async with upgrade_env["db_factory"].begin() as db:
+        await seed_scenarios(db)
+
+    headers = {"Authorization": f"Bearer {upgrade_env['token']}"}
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        initial = await client.get("/api/v1/scenarios/supermarket-shopping", headers=headers)
+        assert initial.status_code == 200, initial.text
+        initial_data = initial.json()
+        scenario_id = initial_data["id"]
+        assert initial_data["currentStage"] == "overview"
+        assert initial_data["currentChunkIndex"] == 0
+        assert initial_data["currentPhase"] == "mcq_vi_to_en"
+
+        saved = await client.put(
+            f"/api/v1/scenarios/{scenario_id}/progress",
+            headers=headers,
+            json={"stage": "interactive_drill", "chunkIndex": 2, "phase": "fill_blank"},
+        )
+        assert saved.status_code == 200, saved.text
+        saved_data = saved.json()
+        assert saved_data["status"] == "IN_PROGRESS"
+        assert saved_data["currentStage"] == "interactive_drill"
+        assert saved_data["currentChunkIndex"] == 2
+        assert saved_data["currentPhase"] == "fill_blank"
+
+        reopened = await client.get(f"/api/v1/scenarios/{scenario_id}", headers=headers)
+        assert reopened.status_code == 200, reopened.text
+        reopened_data = reopened.json()
+        assert reopened_data["status"] == "IN_PROGRESS"
+        assert reopened_data["currentStage"] == "interactive_drill"
+        assert reopened_data["currentChunkIndex"] == 2
+        assert reopened_data["currentPhase"] == "fill_blank"
+
+        clamped = await client.put(
+            f"/api/v1/scenarios/{scenario_id}/progress",
+            headers=headers,
+            json={"stage": "overview", "chunkIndex": 999, "phase": "mcq_vi_to_en"},
+        )
+        assert clamped.status_code == 200, clamped.text
+        assert clamped.json()["currentChunkIndex"] < 999

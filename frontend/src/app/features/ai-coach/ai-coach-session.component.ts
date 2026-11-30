@@ -712,15 +712,6 @@ export class AiCoachSessionComponent implements OnInit, OnDestroy {
           this.userLevel.set(sess.level);
         }
 
-        this.coachService.getSuggestions(this.sessionId!).subscribe({
-          next: (res) => {
-            if (res.suggestions?.length && this.voiceService.currentSuggestions().length === 0) {
-              this.voiceService.currentSuggestions.set(res.suggestions);
-            }
-          },
-          error: (err) => console.warn('Could not load suggestions:', err),
-        });
-
         void this.voiceService.startVoiceSession(this.sessionId!, 'continuous');
         this.startTimer();
       },

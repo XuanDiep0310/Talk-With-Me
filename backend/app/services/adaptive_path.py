@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import replace
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -120,6 +121,20 @@ class AdaptivePathService:
                 unscripted_count=profile.unscripted_count,
                 scripted_count=profile.scripted_count,
             )
+            if (
+                profile.unscripted_count <= 1
+                and profile.cefr_continuous_score is not None
+                and profile.cefr_continuous_score < est.continuous_score
+            ):
+                est = replace(
+                    est,
+                    estimated_cefr=profile.estimated_cefr or est.estimated_cefr,
+                    continuous_score=profile.cefr_continuous_score,
+                    confidence=profile.cefr_confidence,
+                    limiting_dimensions=list(
+                        profile.limiting_dimensions or est.limiting_dimensions
+                    ),
+                )
             session_count = profile.session_count
             scripted_count = profile.scripted_count
             unscripted_count = profile.unscripted_count
