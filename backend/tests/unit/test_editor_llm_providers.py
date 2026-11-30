@@ -198,7 +198,9 @@ async def test_roleplay_rewrites_vietnamese_reply_in_english_before_returning_it
 
     provider = _build_single_llm_provider("groq", "gsk_test", "openai/gpt-oss-120b")
     async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
-        with patch("app.core.providers.llm_provider._get_llm_http_client", return_value=(client, False)):
+        with patch(
+            "app.core.providers.llm_provider._get_llm_http_client", return_value=(client, False)
+        ):
             result = await provider.generate_roleplay_reply(
                 [], "Cần phòng", "A2", "Khách sạn", "Lễ tân", "Khách", [], []
             )

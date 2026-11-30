@@ -36,9 +36,7 @@ def _spoken_text(payload: dict[str, Any], fallback: str = "") -> str:
     lexical = str(best.get("Lexical") or payload.get("Lexical") or "").strip()
     if not lexical:
         lexical = " ".join(
-            word["Word"]
-            for word in best.get("Words") or []
-            if isinstance(word.get("Word"), str)
+            word["Word"] for word in best.get("Words") or [] if isinstance(word.get("Word"), str)
         )
     if lexical and (
         not display or len(_DISFLUENCIES.findall(lexical)) > len(_DISFLUENCIES.findall(display))
