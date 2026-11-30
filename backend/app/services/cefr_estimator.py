@@ -45,17 +45,17 @@ class CefrEstimation:
 def calibrate_acoustic_for_cefr(raw_score: float) -> float:
     """Map Azure native-likeness score (0-100) to L2 communicative intelligibility (0-100).
 
-    L2 learners at B1/B2 commonly achieve 65-82 on native-referenced acoustic models while
-    remaining clearly intelligible; severe unintelligibility (<45) stays penalized.
+    Careful scripted pronunciation around 70 maps to solid B1 (64.0) rather than jumping
+    straight to B2; intelligible fluent speakers at 80-88 calibrate into B2 (75-85).
     """
     s = max(0.0, min(100.0, float(raw_score)))
     if s < 45.0:
-        return round((s / 45.0) * 38.0, 1)
+        return round((s / 45.0) * 36.0, 1)
     if s < 70.0:
-        return round(38.0 + ((s - 45.0) / 25.0) * 32.0, 1)
+        return round(36.0 + ((s - 45.0) / 25.0) * 28.0, 1)
     if s <= 88.0:
-        return round(70.0 + ((s - 70.0) / 18.0) * 22.0, 1)
-    return round(92.0 + ((s - 88.0) / 12.0) * 8.0, 1)
+        return round(64.0 + ((s - 70.0) / 18.0) * 21.0, 1)
+    return round(85.0 + ((s - 88.0) / 12.0) * 15.0, 1)
 
 
 def score_to_band(score_0_100: float) -> float:
@@ -156,23 +156,23 @@ def estimate_cefr_from_vector(
     effective_band = comp_band
 
     if comp_band >= 4.6:
-        blockers = [d for d, b in comm_bands.items() if b is not None and b < 3.8]
-        if bands.get("pronunciation") is not None and float(bands["pronunciation"] or 0) < 3.2:
+        blockers = [d for d, b in comm_bands.items() if b is not None and b < 4.0]
+        if bands.get("pronunciation") is not None and float(bands["pronunciation"] or 0) < 3.6:
             blockers.append("pronunciation")
         if blockers:
             limiting = blockers
             effective_band = min(effective_band, 4.45)
 
     if effective_band >= 4.0:
-        blockers = [d for d, b in comm_bands.items() if b is not None and b < 2.8]
-        if bands.get("pronunciation") is not None and float(bands["pronunciation"] or 0) < 2.5:
+        blockers = [d for d, b in comm_bands.items() if b is not None and b < 3.4]
+        if bands.get("pronunciation") is not None and float(bands["pronunciation"] or 0) < 3.1:
             blockers.append("pronunciation")
         if blockers:
             limiting = blockers
             effective_band = min(effective_band, 3.85)
 
     if effective_band >= 3.0:
-        blockers = [d for d, b in comm_bands.items() if b is not None and b < 2.0]
+        blockers = [d for d, b in comm_bands.items() if b is not None and b < 2.2]
         if blockers:
             limiting = blockers
             effective_band = min(effective_band, 2.85)

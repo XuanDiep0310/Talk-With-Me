@@ -148,7 +148,7 @@ const LEVEL_DETAILS: Record<Level, { title: string; description: string; emoji: 
                   @if (placementStage() === 1) {
                     Câu {{ currentScriptedIdx() + 1 }} / {{ scriptedPrompts().length || 3 }}
                   } @else {
-                    Câu {{ currentQuestionIndex() + 1 }} / {{ testQuestions().length || 5 }}
+                    Câu {{ stage2DisplayStep() }} / 4
                   }
                 </span>
               </div>
@@ -432,7 +432,7 @@ const LEVEL_DETAILS: Record<Level, { title: string; description: string; emoji: 
                         <span>Câu hỏi tiếp theo →</span>
                       </button>
 
-                      @if (canFinishEarly()) {
+                      @if (canFinishEarly() && totalAnswered() >= 3) {
                         <button
                           type="button"
                           class="py-3 px-4 rounded-2xl font-600 text-xs text-emerald-300 bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-500/40 transition flex items-center justify-center cursor-pointer disabled:opacity-50"
@@ -451,11 +451,13 @@ const LEVEL_DETAILS: Record<Level, { title: string; description: string; emoji: 
 
           @case ('result') {
             <div class="text-center py-3">
-              <div class="text-6xl mb-3">{{ levelDetails[assessedLevel()].emoji }}</div>
+              <div class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-700 tracking-wide uppercase mb-3">
+                Kết quả đánh giá đầu vào
+              </div>
               <h1 class="text-2xl font-800 mb-1 text-slate-100">
                 Level đề xuất: <span class="text-sky-400">{{ assessedLevel() }}</span>
                 @if (placementCompleteData()?.continuousBand; as band) {
-                  <span class="text-sm font-semibold text-slate-400 ml-2">({{ band }}/100)</span>
+                  <span class="text-sm font-semibold text-slate-400 ml-2">({{ band }}/5.0)</span>
                 }
               </h1>
               <p class="text-sm mb-4 text-slate-300 max-w-md mx-auto leading-relaxed">
@@ -794,6 +796,10 @@ export class OnboardingComponent implements OnInit, OnDestroy {
     const total = this.testQuestions().length;
     return this.currentQuestionIndex() < (total > 0 ? total - 1 : 4);
   });
+
+  readonly stage2DisplayStep = computed(() =>
+    Math.min(4, this.totalAnswered() + (this.recordState() === 'done' ? 0 : 1))
+  );
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {

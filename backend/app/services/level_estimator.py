@@ -8,10 +8,10 @@ the calibrated CEFR Estimation Model.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
-from app.services.cefr_estimator import CefrEstimation, estimate_cefr_from_vector
+from app.services.cefr_estimator import CefrEstimation, band_to_cefr, estimate_cefr_from_vector
 from app.services.scoring.metrics import (
     clean_and_tokenize,
     compute_response_speed,
@@ -78,7 +78,8 @@ def compute_features(
     word_counts = [_count_words(t) for t in transcripts]
     total_words = sum(word_counts)
     tokens = clean_and_tokenize(" ".join(transcripts))
-    diversity, _, _ = compute_vocabulary_diversity(tokens, min_words=10)
+    # MTLD is unreliable below ~45 tokens (tends to over-estimate diversity on short replies)
+    diversity, _, _ = compute_vocabulary_diversity(tokens, min_words=45)
 
     def _avg(vals: list[float] | None) -> float | None:
         if not vals:
@@ -173,6 +174,21 @@ def estimate_level(
         grammar_score = None
         interaction_score = speed_score
 
+    if features.avg_words_per_answer < 14.0:
+        if vocab_score is not None:
+            vocab_score = min(vocab_score, 58.0)
+        if grammar_score is not None:
+            grammar_score = min(grammar_score, 58.0)
+        if interaction_score is not None:
+            interaction_score = min(interaction_score, 58.0)
+    elif features.avg_words_per_answer < 26.0:
+        if vocab_score is not None:
+            vocab_score = min(vocab_score, 74.0)
+        if grammar_score is not None:
+            grammar_score = min(grammar_score, 74.0)
+        if interaction_score is not None:
+            interaction_score = min(interaction_score, 74.0)
+
     raw_vector: dict[str, float | None] = {
         "pronunciation": pron_score,
         "fluency": fluency_score,
@@ -182,9 +198,30 @@ def estimate_level(
     }
     cefr_est = estimate_cefr_from_vector(
         raw_vector,
-        unscripted_count=1,
-        scripted_count=1 if features.stage1_count > 0 else 0,
+        unscripted_count=max(1, features.answer_count),
+        scripted_count=features.stage1_count,
     )
+
+    capped_band = cefr_est.continuous_score
+    if llm_eval is None:
+        capped_band = min(capped_band, 3.0)
+    if features.avg_words_per_answer < 14.0:
+        capped_band = min(capped_band, 2.85)
+    elif features.avg_words_per_answer < 26.0:
+        capped_band = min(capped_band, 3.75)
+
+    if capped_band < cefr_est.continuous_score:
+        capped_cefr = band_to_cefr(capped_band)
+        cefr_est = replace(
+            cefr_est,
+            continuous_score=round(capped_band, 2),
+            estimated_cefr=capped_cefr,
+            explanation_vi=(
+                f"Ước lượng CEFR {capped_cefr} ({round(capped_band, 2)}/5.0) dựa trên "
+                f"{features.answer_count} câu hội thoại (TB {features.avg_words_per_answer:.0f} từ/câu) "
+                f"và {features.stage1_count} lượt đọc mẫu."
+            ),
+        )
 
     normalized_0_1 = round((cefr_est.continuous_score - 1.0) / 4.0, 4)
     return LevelEstimate(
