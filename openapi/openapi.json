@@ -14920,7 +14920,14 @@
             "title": "Word"
           },
           "accuracyScore": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Accuracyscore"
           },
           "errorType": {

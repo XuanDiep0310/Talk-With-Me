@@ -280,7 +280,7 @@ function buildMcqOptions(correct: string, distractors: string[]): { text: string
                                   class="inline-flex items-baseline rounded-lg px-1 transition cursor-pointer border-0 bg-transparent hover:bg-slate-100"
                                   [class.ring-2]="selectedWord() === w"
                                   [class.ring-sky-300]="selectedWord() === w"
-                                  [title]="'Điểm âm tiết: ' + w.accuracyScore + '/100 (Nhấn để xem âm vị)'"
+                                  [title]="w.accuracyScore === null ? 'Chưa có điểm từ' : ('Điểm từ: ' + w.accuracyScore + '/100')"
                                   (click)="selectAssessedWord(w)"
                                 >
                                   @if (w.syllables.length > 0) {
@@ -322,7 +322,7 @@ function buildMcqOptions(correct: string, distractors: string[]): { text: string
                           <div class="mt-2 pt-2.5 border-t border-slate-100 text-left space-y-1.5">
                             <div class="flex items-center justify-between text-xs">
                               <span class="font-semibold text-slate-700">"{{ sw.word }}" <span class="ipa-phonetic text-slate-500 font-normal">/{{ sw.ipa }}/</span></span>
-                              <span class="font-bold text-[#286FB4]">{{ sw.accuracyScore }}/100</span>
+                              <span class="font-bold text-[#286FB4]">{{ sw.accuracyScore === null ? 'Chưa có điểm từ' : (sw.accuracyScore + '/100') }}</span>
                             </div>
                             @if (sw.phonemes.length > 0) {
                               <div class="flex flex-wrap gap-1.5">

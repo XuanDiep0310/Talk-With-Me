@@ -4800,7 +4800,7 @@ export interface components {
             /** Word */
             word: string;
             /** Accuracyscore */
-            accuracyScore: number;
+            accuracyScore: number | null;
             /** Errortype */
             errorType: string;
             /** Ipa */

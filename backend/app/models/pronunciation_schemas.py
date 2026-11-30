@@ -24,10 +24,10 @@ class PhonemeScoreSchema(_CamelSchema):
 
 class WordPronunciationSchema(_CamelSchema):
     word: str
-    accuracy_score: float
+    accuracy_score: float | None
     error_type: str
     ipa: str
-    status: str  # good | fair | poor
+    status: str  # good | fair | poor | unassessed
     syllables: list[SyllableScoreSchema] = Field(default_factory=list)
     phonemes: list[PhonemeScoreSchema] = Field(default_factory=list)
 

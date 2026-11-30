@@ -85,7 +85,7 @@ class AssessedSyllable:
 @dataclass(slots=True)
 class AssessedWord:
     word: str
-    accuracy_score: float
+    accuracy_score: float | None
     error_type: str = "None"
     offset_ms: int = 0
     duration_ms: int = 0
@@ -245,13 +245,11 @@ def parse_azure_json_segments(
             for syl in w.get("Syllables") or []:
                 syl_acc = _extract_pa_field(syl, "AccuracyScore")
                 grapheme = str(syl.get("Grapheme") or syl.get("Syllable") or "").strip()
-                if grapheme:
+                if grapheme and syl_acc is not None:
                     syllables.append(
                         AssessedSyllable(
                             text=grapheme,
-                            accuracy_score=round(
-                                syl_acc if syl_acc is not None else (w_acc or 0.0), 1
-                            ),
+                            accuracy_score=round(syl_acc, 1),
                             offset_ms=int(syl.get("Offset", 0)) // _TICK_TO_MS,
                             duration_ms=int(syl.get("Duration", 0)) // _TICK_TO_MS,
                         )
@@ -268,13 +266,11 @@ def parse_azure_json_segments(
                     if item.get("Phoneme")
                 ]
                 ipa_sym = str(ph.get("Phoneme") or "").strip()
-                if ipa_sym:
+                if ipa_sym and ph_acc is not None:
                     phonemes.append(
                         AssessedPhoneme(
                             ipa=ipa_sym,
-                            accuracy_score=round(
-                                ph_acc if ph_acc is not None else (w_acc or 0.0), 1
-                            ),
+                            accuracy_score=round(ph_acc, 1),
                             nbest_phonemes=nbest_list,
                         )
                     )
@@ -283,7 +279,7 @@ def parse_azure_json_segments(
             words.append(
                 AssessedWord(
                     word=str(w.get("Word", "")),
-                    accuracy_score=round(w_acc if w_acc is not None else 0.0, 1),
+                    accuracy_score=round(w_acc, 1) if w_acc is not None else None,
                     error_type=error_type,
                     offset_ms=offset_ms,
                     duration_ms=duration_ms,

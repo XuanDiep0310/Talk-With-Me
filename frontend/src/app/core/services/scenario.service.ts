@@ -200,10 +200,10 @@ export interface PhonemeScore {
 
 export interface WordPronunciationDetail {
   word: string;
-  accuracyScore: number;
+  accuracyScore: number | null;
   errorType: string;
   ipa: string;
-  status: 'good' | 'fair' | 'poor';
+  status: 'good' | 'fair' | 'poor' | 'unassessed';
   syllables: SyllableScore[];
   phonemes: PhonemeScore[];
 }

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 
 from app.core.providers.speech_assessment_provider import (
     AssessedWord,
@@ -29,16 +30,20 @@ class PhonemeDetail:
 @dataclass(slots=True)
 class WordDetail:
     word: str
-    accuracy_score: float
+    accuracy_score: float | None
     error_type: str
     ipa: str
-    status: str  # good | fair | poor
+    status: str  # good | fair | poor | unassessed
     syllables: list[SyllableDetail]
     phonemes: list[PhonemeDetail]
 
 
-def score_to_status(score: float, error_type: str = "None") -> str:
-    if error_type == "Omission" or score < 50.0:
+def score_to_status(score: float | None, error_type: str = "None") -> str:
+    if error_type == "Omission":
+        return "poor"
+    if score is None:
+        return "unassessed"
+    if score < 50.0:
         return "poor"
     if score < 80.0:
         return "fair"
@@ -46,72 +51,34 @@ def score_to_status(score: float, error_type: str = "None") -> str:
 
 
 def _normalize_token(word: str) -> str:
-    return re.sub(r"[^a-z0-9']", "", word.lower())
-
-
-def _split_syllables_fallback(clean_word: str) -> list[str]:
-    """Fallback orthographic syllable splitter when Azure omits syllable segments."""
-    chunks = re.findall(r"[^aeiouy]*[aeiouy]+(?:[^aeiouy](?![aeiouy]))*", clean_word, re.I)
-    if not chunks:
-        return [clean_word]
-    joined = "".join(chunks)
-    if len(joined) < len(clean_word):
-        chunks[-1] += clean_word[len(joined) :]
-    return chunks
+    return re.sub(r"[^a-z0-9]", "", word.lower())
 
 
 def _reconcile_syllables(display_word: str, assessed: AssessedWord | None) -> list[SyllableDetail]:
-    clean = re.sub(r"^[^\w']+|[^\w']+$", "", display_word)
-    if not clean:
-        return [SyllableDetail(text=display_word, accuracy_score=100.0, status="good")]
+    if not assessed or not assessed.syllables or assessed.error_type == "Omission":
+        return []
 
-    if assessed and assessed.syllables:
-        joined = "".join(s.text for s in assessed.syllables)
-        if joined.lower() == clean.lower():
-            # Preserve exact casing of original word
-            out: list[SyllableDetail] = []
-            cursor = 0
-            for syl in assessed.syllables:
-                seg = clean[cursor : cursor + len(syl.text)]
-                cursor += len(syl.text)
-                out.append(
-                    SyllableDetail(
-                        text=seg or syl.text,
-                        accuracy_score=syl.accuracy_score,
-                        status=score_to_status(syl.accuracy_score, assessed.error_type),
-                    )
-                )
-            return out
+    word = re.search(r"[\w].*[\w]|[\w]", display_word)
+    joined = "".join(s.text for s in assessed.syllables)
+    if word is None or joined.casefold() != word.group().casefold():
+        return []
 
-    w_score = assessed.accuracy_score if assessed else 0.0
-    err_type = assessed.error_type if assessed else "Omission"
-    if assessed and assessed.phonemes and len(assessed.phonemes) > 1:
-        parts = _split_syllables_fallback(clean)
-        if len(parts) > 1:
-            step = max(1, len(assessed.phonemes) // len(parts))
-            syllables_out: list[SyllableDetail] = []
-            for idx, part in enumerate(parts):
-                ph_slice = (
-                    assessed.phonemes[idx * step : (idx + 1) * step] or assessed.phonemes[-1:]
-                )
-                avg_sc = round(sum(p.accuracy_score for p in ph_slice) / len(ph_slice), 1)
-                syllables_out.append(
-                    SyllableDetail(
-                        text=part, accuracy_score=avg_sc, status=score_to_status(avg_sc, err_type)
-                    )
-                )
-            return syllables_out
-
-    return [
-        SyllableDetail(
-            text=clean,
-            accuracy_score=round(w_score, 1),
-            status=score_to_status(w_score, err_type),
-        )
-    ]
+    out: list[SyllableDetail] = []
+    cursor = word.start()
+    for index, syl in enumerate(assessed.syllables):
+        end = cursor + len(syl.text)
+        start = cursor if index else 0
+        text = display_word[start : end if end < word.end() else len(display_word)]
+        out.append(SyllableDetail(text, syl.accuracy_score, score_to_status(syl.accuracy_score)))
+        cursor = end
+    return out
 
 
 def _generate_coaching_tip(words: list[WordDetail]) -> str:
+    omitted = next((w.word for w in words if w.error_type == "Omission"), None)
+    if omitted:
+        return f"Azure ghi nhận từ '{omitted}' bị bỏ sót. Hãy đọc lại đủ cả câu."
+
     lowest_ph: tuple[float, str, str] | None = None
     for w in words:
         for ph in w.phonemes:
@@ -119,7 +86,14 @@ def _generate_coaching_tip(words: list[WordDetail]) -> str:
                 lowest_ph = (ph.accuracy_score, ph.ipa, w.word)
 
     if lowest_ph is None or lowest_ph[0] >= 80.0:
-        return "Phát âm rõ ràng và tự nhiên! Hãy giữ nhịp điệu ổn định như vậy."
+        measured = [(w.accuracy_score, w.word) for w in words if w.accuracy_score is not None]
+        if measured and min(measured)[0] < 80.0:
+            return f"Nghe lại từ '{min(measured)[1]}' rồi đọc lại từ đó trong cả câu."
+        if any(w.status == "unassessed" for w in words):
+            return "Một số từ chưa có đủ dữ liệu. Hãy đọc lại trọn câu để kiểm tra."
+        if measured or lowest_ph is not None:
+            return "Các âm đã đo có độ chính xác tốt. Hãy duy trì nhịp nói ổn định."
+        return "Chưa đủ dữ liệu để đánh giá. Hãy thử ghi âm lại."
 
     _, ipa, word = lowest_ph
     if any(sym in ipa for sym in ("θ", "ð")):
@@ -145,22 +119,22 @@ def build_pronunciation_breakdown(
         else [w.word for w in assessed_words]
     )
 
-    used_indices: set[int] = set()
+    matcher = SequenceMatcher(
+        a=[_normalize_token(token) for token in display_tokens],
+        b=[_normalize_token(word.word) for word in assessed_words],
+        autojunk=False,
+    )
+    matches = {
+        block.a + i: assessed_words[block.b + i]
+        for block in matcher.get_matching_blocks()
+        for i in range(block.size)
+    }
     aligned: list[WordDetail] = []
 
-    for tok in display_tokens:
-        norm_tok = _normalize_token(tok)
-        matched: AssessedWord | None = None
-        for idx, candidate in enumerate(assessed_words):
-            if idx not in used_indices and _normalize_token(candidate.word) == norm_tok:
-                matched = candidate
-                used_indices.add(idx)
-                break
-
-        w_acc = matched.accuracy_score if matched else 0.0
-        err_type = (
-            matched.error_type if matched else ("Omission" if reference_text.strip() else "None")
-        )
+    for index, tok in enumerate(display_tokens):
+        matched = matches.get(index)
+        w_acc = matched.accuracy_score if matched else None
+        err_type = matched.error_type if matched else "NotAssessed"
         phonemes: list[PhonemeDetail] = []
         if matched:
             for ph in matched.phonemes:
@@ -176,7 +150,7 @@ def build_pronunciation_breakdown(
         aligned.append(
             WordDetail(
                 word=tok,
-                accuracy_score=round(w_acc, 1),
+                accuracy_score=round(w_acc, 1) if w_acc is not None else None,
                 error_type=err_type,
                 ipa=word_to_ipa(tok) or tok.lower(),
                 status=score_to_status(w_acc, err_type),

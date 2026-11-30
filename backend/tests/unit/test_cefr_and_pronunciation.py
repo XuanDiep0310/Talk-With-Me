@@ -10,9 +10,12 @@ import pytest
 
 from app.core.exceptions import ProviderUnavailableError
 from app.core.providers.speech_assessment_provider import (
+    AssessedPhoneme,
+    AssessedWord,
     AzureSpeechRestProvider,
     AzureSpeechSdkProvider,
     CompositeAzureSpeechProvider,
+    SpeechAssessmentResult,
     parse_azure_json_segments,
     to_pcm16_16k_mono,
 )
@@ -56,11 +59,52 @@ class TestIpaAndSyllableMapping:
         res = parse_azure_json_segments([payload], provider_name="azure_rest")
         words_out, display_score, tip = build_pronunciation_breakdown("How long working", res)
         assert len(words_out) == 3
+        assert all(w.accuracy_score is None and w.status == "unassessed" for w in words_out[:2])
         assert display_score is not None and display_score > 0
         working = next(w for w in words_out if w.word == "working")
         statuses = [s.status for s in working.syllables]
         assert statuses == ["poor", "good"]
         assert "Phát âm" in tip or "Lưu ý" in tip or "âm" in tip
+
+    def test_word_colors_use_measured_detail_while_sentence_score_uses_azure_components(
+        self,
+    ) -> None:
+        result = SpeechAssessmentResult(
+            transcript="Usually warm.",
+            confidence=0.9,
+            speaking_duration_seconds=1.0,
+            accuracy_score=63.0,
+            prosody_score=90.0,
+            words=[
+                AssessedWord(
+                    "usually",
+                    63.0,
+                    phonemes=[AssessedPhoneme("u", 25.0), AssessedPhoneme("l", 95.0)],
+                ),
+                AssessedWord("drink", 0.0, error_type="Omission"),
+                AssessedWord("warm", None),
+            ],
+        )
+
+        words, score, tip = build_pronunciation_breakdown("Usually drink warm.", result)
+
+        assert score == 71.1
+        assert [word.status for word in words] == ["fair", "poor", "unassessed"]
+        assert words[0].syllables == []
+        assert "drink" in tip
+
+    def test_missing_azure_scores_do_not_get_substitute_colors(self) -> None:
+        payload = make_azure_json_payload(transcript="working")
+        word = payload["NBest"][0]["Words"][0]
+        del word["PronunciationAssessment"]["AccuracyScore"]
+        del word["Syllables"][0]["AccuracyScore"]
+        res = parse_azure_json_segments([payload], provider_name="azure_rest")
+
+        words, _, _ = build_pronunciation_breakdown("Working.", res)
+
+        assert words[0].accuracy_score is None
+        assert words[0].status == "unassessed"
+        assert words[0].syllables == []
 
     def test_to_pcm16_16k_mono_parses_wav(self) -> None:
         wav_bytes = make_test_wav(duration_sec=0.2, sample_rate=16000)
