@@ -1864,6 +1864,65 @@
         }
       }
     },
+    "/api/v1/scenarios/{id}/progress": {
+      "put": {
+        "tags": [
+          "Scenarios"
+        ],
+        "summary": "Save or update the user's current position within a scenario lesson",
+        "description": "Persist lesson stage, chunk index, and drill phase so learners resume where they left off.",
+        "operationId": "update_scenario_progress_api_v1_scenarios__id__progress_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateScenarioProgressRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioProgressStateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/scenarios/{id}/roleplays": {
       "post": {
         "tags": [
@@ -13538,6 +13597,21 @@
             },
             "type": "array",
             "title": "Practicedchunks"
+          },
+          "currentStage": {
+            "type": "string",
+            "title": "Currentstage",
+            "default": "overview"
+          },
+          "currentChunkIndex": {
+            "type": "integer",
+            "title": "Currentchunkindex",
+            "default": 0
+          },
+          "currentPhase": {
+            "type": "string",
+            "title": "Currentphase",
+            "default": "mcq_vi_to_en"
           }
         },
         "type": "object",
@@ -13599,6 +13673,47 @@
           "categories"
         ],
         "title": "ScenarioLibraryResponse"
+      },
+      "ScenarioProgressStateResponse": {
+        "properties": {
+          "scenarioId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Scenarioid"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "currentStage": {
+            "type": "string",
+            "title": "Currentstage"
+          },
+          "currentChunkIndex": {
+            "type": "integer",
+            "title": "Currentchunkindex"
+          },
+          "currentPhase": {
+            "type": "string",
+            "title": "Currentphase"
+          },
+          "practicedChunks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Practicedchunks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenarioId",
+          "status",
+          "currentStage",
+          "currentChunkIndex",
+          "currentPhase"
+        ],
+        "title": "ScenarioProgressStateResponse"
       },
       "ScenarioRequirementSchema": {
         "properties": {
@@ -13939,6 +14054,14 @@
             "type": "string",
             "title": "Type"
           },
+          "sessionType": {
+            "type": "string",
+            "title": "Sessiontype"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
           "topic": {
             "type": "string",
             "title": "Topic"
@@ -13971,6 +14094,8 @@
         "required": [
           "id",
           "type",
+          "sessionType",
+          "status",
           "topic",
           "date",
           "duration",
@@ -14797,6 +14922,32 @@
         ],
         "title": "UpdatePreferencesRequest"
       },
+      "UpdateScenarioProgressRequest": {
+        "properties": {
+          "stage": {
+            "type": "string",
+            "pattern": "^(overview|interactive_drill|summary_ready)$",
+            "title": "Stage"
+          },
+          "chunkIndex": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Chunkindex",
+            "default": 0
+          },
+          "phase": {
+            "type": "string",
+            "pattern": "^(mcq_vi_to_en|pronounce_chunk|mcq_en_to_vi|listen_repeat|fill_blank)$",
+            "title": "Phase",
+            "default": "mcq_vi_to_en"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage"
+        ],
+        "title": "UpdateScenarioProgressRequest"
+      },
       "UpdateSettingsRequest": {
         "properties": {
           "notificationsEnabled": {
@@ -14920,7 +15071,14 @@
             "title": "Word"
           },
           "accuracyScore": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Accuracyscore"
           },
           "errorType": {

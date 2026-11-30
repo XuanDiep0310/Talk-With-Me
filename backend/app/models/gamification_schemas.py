@@ -229,6 +229,8 @@ class ProgressSummaryResponse(BaseSchema):
 class SessionHistoryItem(BaseSchema):
     id: uuid.UUID
     type: str
+    session_type: str
+    status: str
     topic: str
     date: str
     duration: str

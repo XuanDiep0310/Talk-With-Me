@@ -10,17 +10,21 @@ import logging
 import os
 import uuid
 from datetime import UTC
-from typing import Any
+from typing import Any, cast
 
 from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 from sqlalchemy import select
+from starlette.types import Message
 
 from app.core.clock import get_clock
 from app.core.config import get_settings
 from app.core.database import async_session_factory
 from app.core.exceptions import ProviderUnavailableError
 from app.core.providers.llm_provider import get_llm_provider
-from app.core.providers.speech_assessment_provider import get_speech_assessment_provider
+from app.core.providers.speech_assessment_provider import (
+    AzureLiveAssessment,
+    get_speech_assessment_provider,
+)
 from app.core.providers.tts_provider import get_tts_provider
 from app.core.redis import get_redis_client
 from app.core.ws_manager import session_ws_manager
@@ -123,7 +127,7 @@ async def session_websocket_endpoint(
 
     async with async_session_factory() as db:
         session_repo = SessionRepository(db)
-        session = await session_repo.get_by_id(session_id)
+        session = await session_repo.get_by_id_and_user(session_id, user_id)
         active = await db.scalar(
             select(User.is_active).where(User.id == user_id, User.auth_version == auth_version)
         )
@@ -188,9 +192,10 @@ async def session_websocket_endpoint(
 
     async with async_session_factory() as db:
         missed = await TranscriptRepository(db).list_by_session(session_id, after_seq=last_seq)
-        opening_audio_b64: str | None = None
-        if interaction_mode == "continuous" and len(missed) == 1 and missed[0].speaker == "AI":
-            opening_audio_b64 = await _synthesize_inline_tts(missed[0].text, voice_pref)
+        is_opening = last_seq == 0 and len(missed) == 1 and missed[0].speaker == "AI"
+        opening_audio_b64 = (
+            await _synthesize_inline_tts(missed[0].text, voice_pref) if is_opening else None
+        )
         for idx, seg in enumerate(missed):
             payload_msg: dict[str, Any] = {
                 "type": "transcript.final",
@@ -202,6 +207,8 @@ async def session_websocket_endpoint(
                 "startMs": seg.start_ms,
                 "endMs": seg.end_ms,
             }
+            if idx == 0 and is_opening:
+                payload_msg["isOpening"] = True
             if idx == 0 and opening_audio_b64:
                 payload_msg["audioB64"] = opening_audio_b64
                 payload_msg["audioMimeType"] = "audio/mpeg"
@@ -260,6 +267,69 @@ async def session_websocket_endpoint(
     last_partial_bytes = 0
     partial_in_flight = False
     finalized_segments: set[str] = set()
+    live_audio: AzureLiveAssessment | None = None
+    start_live = getattr(speech_provider, "start_live", None)
+    voice_input: asyncio.Queue[tuple[Message, int, int]] = asyncio.Queue(maxsize=128)
+    seen_turn_starts: set[str] = set()
+    newest_turn = 0
+    pending_reply: asyncio.Task[str] | asyncio.Task[str | None] | None = None
+
+    def session_offset_ms() -> int:
+        return max(0, int((get_clock().now() - started_at).total_seconds() * 1000))
+
+    async def _send_live_partial(text: str, segment_id: str, start_ms: int) -> None:
+        if not text or segment_id in finalized_segments or current_segment_id != segment_id:
+            return
+        with contextlib.suppress(WebSocketDisconnect, RuntimeError):
+            await websocket.send_json(
+                {
+                    "type": "transcript.partial",
+                    "speaker": "USER",
+                    "segmentId": segment_id,
+                    "text": text,
+                    "hesitating": turn_policy.ends_with_filler(text),
+                    "seq": 999999,
+                    "startMs": start_ms,
+                }
+            )
+
+    def _open_live_audio(segment_id: str, start_ms: int) -> AzureLiveAssessment | None:
+        if interaction_mode != "continuous" or not callable(start_live):
+            return None
+
+        def on_partial(text: str) -> None:
+            asyncio.create_task(_send_live_partial(text, segment_id, start_ms))
+
+        try:
+            return cast("AzureLiveAssessment", start_live(on_partial))
+        except Exception as exc:
+            logger.warning("Failed to start Azure live recognition (%s)", type(exc).__name__)
+            return None
+
+    async def _receive_voice_input() -> None:
+        nonlocal newest_turn
+        while True:
+            try:
+                message = await websocket.receive()
+            except (WebSocketDisconnect, RuntimeError):
+                message = {"type": "websocket.disconnect"}
+            if message.get("text"):
+                with contextlib.suppress(ValueError, AttributeError):
+                    event = json.loads(message["text"])
+                    if event.get("type") in ("user.speech_start", "user.barge_in", "user.text"):
+                        segment_id = event.get("segmentId")
+                        if isinstance(segment_id, str) and segment_id:
+                            is_new = segment_id not in seen_turn_starts
+                            seen_turn_starts.add(segment_id)
+                        else:
+                            is_new = True
+                        if is_new:
+                            newest_turn += 1
+                            if pending_reply is not None:
+                                pending_reply.cancel()
+            await voice_input.put((message, newest_turn, session_offset_ms()))
+            if message["type"] == "websocket.disconnect":
+                return
 
     async def _emit_live_user_partial(
         raw_snap: bytes,
@@ -275,28 +345,26 @@ async def session_websocket_endpoint(
             else:
                 res = await speech_provider.assess(raw_snap, reference_text="", mime_type=snap_mime)
                 partial_text = res.transcript.strip()
-            if partial_text and seg_id not in finalized_segments and current_segment_id == seg_id:
-                await websocket.send_json(
-                    {
-                        "type": "transcript.partial",
-                        "speaker": "USER",
-                        "segmentId": seg_id,
-                        "text": partial_text,
-                        "seq": 999999,
-                        "startMs": snap_offset_ms,
-                    }
-                )
+            await _send_live_partial(partial_text, seg_id, snap_offset_ms)
         except Exception:
             pass
         finally:
             partial_in_flight = False
 
+    voice_reader = (
+        asyncio.create_task(_receive_voice_input()) if interaction_mode == "continuous" else None
+    )
     try:
         while True:
             try:
-                message = await asyncio.wait_for(websocket.receive(), timeout=5)
+                if voice_reader is not None:
+                    message, turn, offset_ms = await asyncio.wait_for(voice_input.get(), timeout=5)
+                else:
+                    message = await asyncio.wait_for(websocket.receive(), timeout=5)
+                    turn, offset_ms = 0, session_offset_ms()
             except TimeoutError:
                 message = {}
+                turn, offset_ms = 0, 0
             async with async_session_factory() as db:
                 session_status = await db.scalar(
                     select(Session.status)
@@ -314,19 +382,29 @@ async def session_websocket_endpoint(
             if not message:
                 continue
 
-            offset_ms = max(0, int((get_clock().now() - started_at).total_seconds() * 1000))
             if message.get("type") == "websocket.disconnect":
                 break
 
             if "bytes" in message and message["bytes"]:
                 if session_status != SessionState.ACTIVE.value:
+                    if live_audio is not None:
+                        live_audio.close()
+                        live_audio = None
                     audio_buffer.clear()
                     continue
                 if capture_offset_ms is None:
                     capture_offset_ms = offset_ms
                 audio_buffer.extend(message["bytes"])
+                if live_audio is not None:
+                    try:
+                        live_audio.write(message["bytes"])
+                    except Exception as exc:
+                        logger.warning("Azure live audio write failed (%s)", type(exc).__name__)
+                        live_audio.close()
+                        live_audio = None
                 if (
                     interaction_mode == "continuous"
+                    and live_audio is None
                     and not partial_in_flight
                     and 22_400 <= len(audio_buffer) <= 448_000
                     and (len(audio_buffer) - last_partial_bytes) >= 22_400
@@ -352,6 +430,9 @@ async def session_websocket_endpoint(
             if msg_type == "ping":
                 await websocket.send_json({"type": "pong"})
             elif session_status != SessionState.ACTIVE.value:
+                if live_audio is not None:
+                    live_audio.close()
+                    live_audio = None
                 audio_buffer.clear()
             elif msg_type == "ai.playback_end":
                 if playback_eligible and data.get("segmentId") == latest_ai_id:
@@ -367,6 +448,13 @@ async def session_websocket_endpoint(
                 capture_offset_ms = offset_ms
                 if data.get("mimeType"):
                     audio_mime_type = str(data["mimeType"])
+                if live_audio is not None:
+                    live_audio.close()
+                live_audio = (
+                    _open_live_audio(current_segment_id, offset_ms)
+                    if data.get("segmentId")
+                    else None
+                )
                 interruption_context = {
                     "interrupted_text": latest_ai_text,
                     "spoken_ratio": float(data.get("spokenRatio", 0.5)),
@@ -385,6 +473,9 @@ async def session_websocket_endpoint(
                 audio_buffer.clear()
                 last_partial_bytes = 0
                 capture_offset_ms = offset_ms
+                if live_audio is not None:
+                    live_audio.close()
+                live_audio = _open_live_audio(current_segment_id, offset_ms)
             elif msg_type in ("user.speech_end", "user.text"):
                 if data.get("segmentId"):
                     current_segment_id = str(data["segmentId"])
@@ -396,19 +487,36 @@ async def session_websocket_endpoint(
                 user_text = ""
                 stt_res = None
                 if msg_type == "user.text":
+                    if live_audio is not None:
+                        live_audio.close()
+                        live_audio = None
                     audio_buffer.clear()
                     user_text = str(data.get("text", "")).strip()
                 elif audio_buffer:
                     raw_audio = bytes(audio_buffer)
                     audio_buffer.clear()
                     try:
-                        stt_res = await speech_provider.assess(
-                            raw_audio,
-                            reference_text="",
-                            mime_type=audio_mime_type,
-                        )
+                        if live_audio is not None:
+                            try:
+                                stt_res = await live_audio.finish()
+                            except Exception as exc:
+                                logger.warning(
+                                    "Azure live recognition failed (%s)", type(exc).__name__
+                                )
+                            finally:
+                                live_audio.close()
+                                live_audio = None
+                        if stt_res is None:
+                            stt_res = await speech_provider.assess(
+                                raw_audio,
+                                reference_text="",
+                                mime_type=audio_mime_type,
+                                continuous=voice_reader is not None,
+                            )
                         user_text = stt_res.transcript.strip()
                     except ProviderUnavailableError as exc:
+                        if turn != newest_turn:
+                            continue
                         detail = exc.detail if isinstance(exc.detail, dict) else {}
                         await websocket.send_json(
                             {
@@ -422,6 +530,8 @@ async def session_websocket_endpoint(
                         continue
                     except Exception as exc:
                         logger.warning("Speech assessment failed: %s", type(exc).__name__)
+                        if turn != newest_turn:
+                            continue
                         await websocket.send_json(
                             {
                                 "type": "error",
@@ -432,6 +542,9 @@ async def session_websocket_endpoint(
                         continue
 
                 if not user_text:
+                    if live_audio is not None:
+                        live_audio.close()
+                        live_audio = None
                     continue
 
                 continues_turn = turn_policy.ends_with_filler(user_text)
@@ -483,7 +596,7 @@ async def session_websocket_endpoint(
 
                 playback_end_ms = None
                 playback_eligible = False
-                if continues_turn:
+                if continues_turn or turn != newest_turn:
                     capture_offset_ms = None
                     current_segment_id = str(uuid.uuid4())
                     continue
@@ -503,9 +616,20 @@ async def session_websocket_endpoint(
                         topic_title = sess.coach_title("Daily Life") if sess else "Daily Life"
                         topic_min_level = sess.coach_min_level() if sess else "A1"
                         all_transcripts = await TranscriptRepository(db).list_by_session(session_id)
+                        earlier = [
+                            message for message in all_transcripts if message.seq < saved.seq
+                        ]
+                        history_end = len(earlier)
+                        reply_input = user_text
+                        if voice_reader is not None:
+                            while history_end > 0 and earlier[history_end - 1].speaker == "USER":
+                                history_end -= 1
+                            reply_input = " ".join(
+                                [t.text for t in earlier[history_end:]] + [user_text]
+                            )
                         history = [
                             {"role": "user" if t.speaker == "USER" else "model", "content": t.text}
-                            for t in all_transcripts[:-1][-6:]
+                            for t in earlier[:history_end][-6:]
                         ]
                         if sess and sess.type == "ROLEPLAY" and sess.scenario_id:
                             scenario = await ScenarioRepository(db).get_by_id(sess.scenario_id)
@@ -514,7 +638,7 @@ async def session_websocket_endpoint(
                                 ai_reply = await _async_retry(
                                     llm_provider.generate_roleplay_reply,
                                     history,
-                                    user_text,
+                                    reply_input,
                                     user_level,
                                     scenario.context,
                                     scenario.ai_role,
@@ -523,18 +647,33 @@ async def session_websocket_endpoint(
                                     [c.text for c in scenario.chunks],
                                 )
                         if not ai_reply:
-                            ai_reply = await _async_retry(
-                                llm_provider.generate_coach_reply,
-                                history,
-                                user_text,
-                                user_level,
-                                topic_title,
-                                topic_min_level,
-                                interruption_context=interruption_context,
-                                learner_directives=learner_directives,
+                            if turn != newest_turn:
+                                continue
+                            reply_task = asyncio.create_task(
+                                _async_retry(
+                                    llm_provider.generate_coach_reply,
+                                    history,
+                                    reply_input,
+                                    user_level,
+                                    topic_title,
+                                    topic_min_level,
+                                    interruption_context=interruption_context,
+                                    learner_directives=learner_directives,
+                                )
                             )
+                            pending_reply = reply_task
+                            try:
+                                ai_reply = await reply_task
+                            finally:
+                                pending_reply = None
                             interruption_context = None
+                except asyncio.CancelledError:
+                    if turn == newest_turn:
+                        raise
+                    continue
                 except ProviderUnavailableError as exc:
+                    if turn != newest_turn:
+                        continue
                     detail = exc.detail if isinstance(exc.detail, dict) else {}
                     await websocket.send_json(
                         {
@@ -546,8 +685,23 @@ async def session_websocket_endpoint(
                     await websocket.send_json({"type": "ai.speaking", "isSpeaking": False})
                     continue
 
+                if turn != newest_turn:
+                    continue
+                audio_task = asyncio.create_task(_synthesize_inline_tts(ai_reply, voice_pref))
+                pending_reply = audio_task
+                try:
+                    audio_b64 = await audio_task
+                except asyncio.CancelledError:
+                    if turn == newest_turn:
+                        raise
+                    continue
+                finally:
+                    pending_reply = None
+                if turn != newest_turn:
+                    continue
+
                 ai_segment_id = str(uuid.uuid5(session_id, saved.id))
-                ai_start_ms = max(0, int((get_clock().now() - started_at).total_seconds() * 1000))
+                ai_start_ms = session_offset_ms()
                 ai_duration_ms = max(1000, len(ai_reply.split()) * 300)
                 async with async_session_factory() as db:
                     ai_segment = TranscriptSegment(
@@ -572,11 +726,11 @@ async def session_websocket_endpoint(
                 latest_ai_text = ai_reply
                 playback_eligible = True
 
-                audio_b64 = await _synthesize_inline_tts(ai_reply, voice_pref)
                 ai_payload: dict[str, Any] = {
                     "type": "ai.message",
                     "segmentId": ai_segment_id,
                     "text": ai_reply,
+                    "replyToSegmentId": saved.id,
                     "seq": stored_ai.seq,
                     "startMs": stored_ai.start_ms,
                     "endMs": stored_ai.end_ms,
@@ -631,6 +785,12 @@ async def session_websocket_endpoint(
             "Unexpected WebSocket error for session %s: %s", session_id, type(exc).__name__
         )
     finally:
+        if live_audio is not None:
+            live_audio.close()
+        if voice_reader is not None:
+            voice_reader.cancel()
+            with contextlib.suppress(asyncio.CancelledError, WebSocketDisconnect):
+                await voice_reader
         async with async_session_factory() as db:
             s_repo = SessionRepository(db)
             sess = await s_repo.get_by_id(session_id)

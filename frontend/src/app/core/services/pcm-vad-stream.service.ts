@@ -1,6 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 import { float32ToPcm16Bytes } from './audio-capture.service';
 
+const DEFAULT_TURN_SILENCE_MS = 1300;
+
 export interface VadCallbacks {
   onSpeechStart: (isBargeIn: boolean) => void;
   onAudioChunk: (pcm16: ArrayBuffer) => void;
@@ -30,7 +32,7 @@ export class PcmVadStreamService {
   private noiseFloor = 0.008;
   private speechStartFrames = 0;
   private silenceStartMs: number | null = null;
-  private silenceThresholdMs = 750;
+  private silenceThresholdMs = DEFAULT_TURN_SILENCE_MS;
   private preRollBuffers: ArrayBuffer[] = [];
   private readonly maxPreRollFrames = 4;
 
@@ -42,7 +44,7 @@ export class PcmVadStreamService {
     this.isSpeechActive.set(false);
     this.noiseFloor = 0.008;
     this.speechStartFrames = 0;
-    this.silenceStartMs = null;
+    this.resetSilenceWindow();
     this.preRollBuffers = [];
 
     try {
@@ -101,7 +103,6 @@ export class PcmVadStreamService {
               this.isSpeechActive.set(true);
               this.silenceStartMs = null;
               this.speechStartFrames = 0;
-              this.silenceThresholdMs = 750;
               this.callbacks.onSpeechStart(bargeIn);
               for (const pre of this.preRollBuffers) {
                 this.callbacks.onAudioChunk(pre);
@@ -123,8 +124,7 @@ export class PcmVadStreamService {
           this.silenceStartMs = now;
         } else if (now - this.silenceStartMs >= this.silenceThresholdMs) {
           this.isSpeechActive.set(false);
-          this.silenceStartMs = null;
-          this.silenceThresholdMs = 750;
+          this.resetSilenceWindow();
           this.callbacks.onSpeechEnd();
         }
       };
@@ -158,7 +158,7 @@ export class PcmVadStreamService {
 
   /** Extend EOU wait when Communication-First policy detects filler words (um/uh/like). */
   extendSilenceWindow(ms = 2400): void {
-    this.silenceThresholdMs = ms;
+    this.silenceThresholdMs = Math.max(this.silenceThresholdMs, ms);
   }
 
   toggleMute(): boolean {
@@ -166,7 +166,7 @@ export class PcmVadStreamService {
     this.isMuted.set(next);
     if (next && this.isSpeechActive()) {
       this.isSpeechActive.set(false);
-      this.silenceStartMs = null;
+      this.resetSilenceWindow();
       this.callbacks?.onSpeechEnd();
     }
     return next;
@@ -176,13 +176,15 @@ export class PcmVadStreamService {
     this.isPaused.set(paused);
     if (paused && this.isSpeechActive()) {
       this.isSpeechActive.set(false);
-      this.silenceStartMs = null;
+      this.resetSilenceWindow();
       this.callbacks?.onSpeechEnd();
     }
   }
 
   stop(): void {
     this.aiSpeaking = false;
+    this.playbackLocked = false;
+    this.echoCooldownUntilMs = 0;
     this.isSpeechActive.set(false);
     this.micLevel.set(0);
     this.callbacks = null;
@@ -204,6 +206,11 @@ export class PcmVadStreamService {
       this.stream.getTracks().forEach((t) => t.stop());
       this.stream = null;
     }
+  }
+
+  private resetSilenceWindow(): void {
+    this.silenceStartMs = null;
+    this.silenceThresholdMs = DEFAULT_TURN_SILENCE_MS;
   }
 
   private computeRms(samples: Float32Array): number {

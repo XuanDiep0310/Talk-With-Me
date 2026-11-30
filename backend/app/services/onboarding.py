@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import logging
 import uuid
 from typing import TYPE_CHECKING, Any
 
@@ -48,6 +49,8 @@ from app.services.level_estimator import (
     estimate_level,
 )
 from app.services.speech_features import extract_phoneme_errors
+
+logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from app.core.providers.llm_provider import LlmProvider
@@ -254,6 +257,7 @@ class PlacementService:
             or not available
             or (
                 total_answered >= 3
+                and total_answered >= self._settings.PLACEMENT_MIN_ANSWERS
                 and (
                     (current_tier == 3 and is_strong)
                     or (current_tier == 1 and is_weak)
@@ -517,10 +521,20 @@ class PlacementService:
             features.answer_count >= self._settings.PLACEMENT_MIN_ANSWERS
             and features.total_words >= self._settings.PLACEMENT_MIN_WORDS
         )
-        if is_sufficient and transcripts:
+        qa_transcripts: list[str] = []
+        for a in stage2:
+            q_text = (
+                TIERED_PLACEMENT_QUESTIONS[a.question_index]["text"]
+                if 0 <= a.question_index < len(TIERED_PLACEMENT_QUESTIONS)
+                else f"Question {a.question_index + 1}"
+            )
+            qa_transcripts.append(f"Q: {q_text}\nA: {a.transcript or ''}")
+
+        if is_sufficient and qa_transcripts:
             try:
-                llm_eval = await self._llm.evaluate_placement(transcripts)
-            except Exception:
+                llm_eval = await self._llm.evaluate_placement(qa_transcripts)
+            except Exception as exc:
+                logger.warning("Placement LLM evaluation failed: %s", type(exc).__name__)
                 llm_eval = None
 
         estimate = estimate_level(
@@ -609,6 +623,7 @@ class PlacementService:
                 if features.avg_response_latency
                 else None,
                 phoneme_errors=ph_errors,
+                initial_estimate=estimate.cefr_estimation,
             )
 
         refreshed = await self._test_repo.get_by_id(test_id)

@@ -713,6 +713,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scenarios/{id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save or update the user's current position within a scenario lesson
+         * @description Persist lesson stage, chunk index, and drill phase so learners resume where they left off.
+         */
+        put: operations["update_scenario_progress_api_v1_scenarios__id__progress_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scenarios/{id}/roleplays": {
         parameters: {
             query?: never;
@@ -4263,6 +4283,21 @@ export interface components {
             chunks?: components["schemas"]["ScenarioChunkSchema"][];
             /** Practicedchunks */
             practicedChunks?: string[];
+            /**
+             * Currentstage
+             * @default overview
+             */
+            currentStage: string;
+            /**
+             * Currentchunkindex
+             * @default 0
+             */
+            currentChunkIndex: number;
+            /**
+             * Currentphase
+             * @default mcq_vi_to_en
+             */
+            currentPhase: string;
         };
         /** ScenarioLibraryResponse */
         ScenarioLibraryResponse: {
@@ -4281,6 +4316,24 @@ export interface components {
              * @default 100
              */
             xpReward: number;
+        };
+        /** ScenarioProgressStateResponse */
+        ScenarioProgressStateResponse: {
+            /**
+             * Scenarioid
+             * Format: uuid
+             */
+            scenarioId: string;
+            /** Status */
+            status: string;
+            /** Currentstage */
+            currentStage: string;
+            /** Currentchunkindex */
+            currentChunkIndex: number;
+            /** Currentphase */
+            currentPhase: string;
+            /** Practicedchunks */
+            practicedChunks?: string[];
         };
         /** ScenarioRequirementSchema */
         ScenarioRequirementSchema: {
@@ -4446,6 +4499,10 @@ export interface components {
             id: string;
             /** Type */
             type: string;
+            /** Sessiontype */
+            sessionType: string;
+            /** Status */
+            status: string;
             /** Topic */
             topic: string;
             /** Date */
@@ -4767,6 +4824,21 @@ export interface components {
             /** Weakpoints */
             weakPoints: string[];
         };
+        /** UpdateScenarioProgressRequest */
+        UpdateScenarioProgressRequest: {
+            /** Stage */
+            stage: string;
+            /**
+             * Chunkindex
+             * @default 0
+             */
+            chunkIndex: number;
+            /**
+             * Phase
+             * @default mcq_vi_to_en
+             */
+            phase: string;
+        };
         /** UpdateSettingsRequest */
         UpdateSettingsRequest: {
             /** Notificationsenabled */
@@ -4800,7 +4872,7 @@ export interface components {
             /** Word */
             word: string;
             /** Accuracyscore */
-            accuracyScore: number;
+            accuracyScore: number | null;
             /** Errortype */
             errorType: string;
             /** Ipa */
@@ -6118,6 +6190,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecordDrillResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_scenario_progress_api_v1_scenarios__id__progress_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateScenarioProgressRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioProgressStateResponse"];
                 };
             };
             /** @description Validation Error */

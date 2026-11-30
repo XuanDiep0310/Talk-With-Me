@@ -44,8 +44,10 @@ from app.models.scenario_schemas import (
     ScenarioChunksResponse,
     ScenarioDetailResponse,
     ScenarioLibraryResponse,
+    ScenarioProgressStateResponse,
     ScenarioRequirementSchema,
     ScenarioSummarySchema,
+    UpdateScenarioProgressRequest,
 )
 from app.models.session import Session, TranscriptSegment
 from app.repositories.scenario import ScenarioRepository
@@ -215,6 +217,48 @@ class ScenarioService:
             requirements=req_schemas,
             chunks=chunks_schemas,
             practiced_chunks=practiced,
+            current_stage=progress.current_stage if progress else "overview",
+            current_chunk_index=progress.current_chunk_index if progress else 0,
+            current_phase=progress.current_phase if progress else "mcq_vi_to_en",
+        )
+
+    async def update_lesson_progress(
+        self,
+        scenario_id: uuid.UUID,
+        user_id: uuid.UUID,
+        data: UpdateScenarioProgressRequest,
+    ) -> ScenarioProgressStateResponse:
+        """Persist where the user currently is in a scenario lesson so they can resume later."""
+        scenario = await self.scenario_repo.get_by_id(scenario_id)
+        if not scenario or scenario.status != "PUBLISHED":
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Scenario {scenario_id} not found",
+            )
+
+        existing = await self.scenario_repo.get_user_progress(user_id, scenario_id)
+        next_status = (
+            "COMPLETED" if (existing and existing.status == "COMPLETED") else "IN_PROGRESS"
+        )
+        max_idx = max(0, len(scenario.chunks) - 1)
+        clamped_idx = max(0, min(data.chunk_index, max_idx))
+
+        updated = await self.scenario_repo.upsert_user_progress(
+            user_id=user_id,
+            scenario_id=scenario_id,
+            status=next_status,
+            last_attempt_at=self.clock.now(),
+            current_stage=data.stage,
+            current_chunk_index=clamped_idx,
+            current_phase=data.phase,
+        )
+        return ScenarioProgressStateResponse(
+            scenario_id=scenario_id,
+            status=updated.status,
+            current_stage=updated.current_stage,
+            current_chunk_index=updated.current_chunk_index,
+            current_phase=updated.current_phase,
+            practiced_chunks=updated.practiced_chunks or [],
         )
 
     async def get_scenario_chunks(self, scenario_id: uuid.UUID) -> ScenarioChunksResponse:
@@ -337,10 +381,7 @@ class ScenarioService:
         await self.session_repo.create(session)
 
         # Generate in-character opening greeting from AI role
-        opening_text = (
-            f"Hello! I am the {scenario.ai_role}. Welcome to our conversation for '{scenario.title_en}'. "
-            f"How can I help you today?"
-        )
+        opening_text = "Hello! Welcome. How can I help you today?"
         if scenario.slug == "restaurant-reservation":
             opening_text = (
                 "Good evening! Welcome to The Garden Restaurant. How can I help you tonight?"
@@ -654,6 +695,9 @@ class ScenarioService:
             score=overall_score,
             completed_at=now if is_passed else None,
             last_attempt_at=now,
+            current_stage="overview" if is_passed else "summary_ready",
+            current_chunk_index=0,
+            current_phase="mcq_vi_to_en",
         )
 
         # Save evaluation record (upsert)
@@ -716,8 +760,8 @@ class ScenarioService:
     async def get_roleplay_evaluation(
         self, session_id: uuid.UUID, user_id: uuid.UUID
     ) -> RoleplayEvaluationResponse:
-        session = await self.session_repo.get_by_id(session_id)
-        if not session or session.user_id != user_id:
+        session = await self.session_repo.get_by_id_and_user(session_id, user_id)
+        if not session or session.type != "ROLEPLAY":
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Roleplay session not found or access denied",

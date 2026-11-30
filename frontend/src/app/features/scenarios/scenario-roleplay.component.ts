@@ -109,6 +109,11 @@ import { FormatTimePipe } from '../../shared/pipes/app-pipes';
       <div class="flex-1 min-h-0 flex overflow-hidden relative">
         <!-- Conversation Area -->
         <div class="flex-1 min-h-0 flex flex-col overflow-hidden max-w-3xl mx-auto w-full">
+          @if (voiceService.audioUnlockNeeded()) {
+            <button type="button" class="w-full bg-blue-700 px-4 py-3 text-sm font-semibold text-white" (click)="voiceService.resumeBlockedAudio()">
+              Chạm để nghe câu mở đầu
+            </button>
+          }
           <!-- Message transcript stream -->
           <div
             #transcriptContainer
@@ -492,16 +497,6 @@ export class ScenarioRoleplayComponent implements OnInit, OnDestroy {
       // Load scenario details for context
       this.loadScenarioContext();
 
-      // Ensure AI speaks the opening roleplay message immediately
-      const initialOpening = history.state?.roleplaySession?.openingMessage;
-      if (initialOpening) {
-        setTimeout(() => {
-          if (this.voiceService.liveTranscripts().length === 0) {
-            this.voiceService.speakText(initialOpening);
-          }
-        }, 500);
-      }
-
       // Start timer
       this.timerInterval = setInterval(() => {
         this.timer.update((t) => t + 1);
@@ -515,13 +510,6 @@ export class ScenarioRoleplayComponent implements OnInit, OnDestroy {
           this.voiceService.cleanup();
           void this.voiceService.startVoiceSession(res.sessionId);
           this.loadScenarioContext();
-          if (res.openingMessage) {
-            setTimeout(() => {
-              if (this.voiceService.liveTranscripts().length === 0) {
-                this.voiceService.speakText(res.openingMessage);
-              }
-            }, 500);
-          }
           this.timerInterval = setInterval(() => {
             this.timer.update((t) => t + 1);
           }, 1000);

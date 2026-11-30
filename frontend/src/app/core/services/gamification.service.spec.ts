@@ -100,15 +100,15 @@ describe('GamificationService', () => {
   it('should query progress skills and history', () => {
     service.getProgressSkills().subscribe((res) => {
       expect(res.skills.length).toBe(1);
-      expect(res.skills[0].isReference).toBeTrue();
+      expect(res.skills[0].skill).toBe('pronunciation');
+      expect(res.skills[0].change).toBe(5);
     });
 
     const sReq = httpMock.expectOne(`${environment.apiUrl}/progress/skills`);
     sReq.flush({
       skills: [
-        { key: 'pronunciation', label: 'Phát âm', desc: 'Độ chuẩn xác', current: 75, prev: 70, diff: 5, status: 'Tốt', color: '#DF4C73', isReference: true }
+        { skill: 'pronunciation', label: 'Phát âm', description: 'Độ chuẩn xác', current: 75, prev: 70, change: 5, statusLabel: 'Tốt', color: '#DF4C73' }
       ],
-      formulaVersion: 'v1.0'
     });
 
     service.getProgressHistory('cursor-1', 10, 'COACH').subscribe((res) => {

@@ -60,10 +60,12 @@ async def create_coach_session(
 @router.get("/sessions/{session_id}", response_model=SessionResponse)
 async def get_coach_session(
     session_id: uuid.UUID,
+    response: Response,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> SessionResponse:
     """Retrieve details and transcript history of a practice session."""
+    response.headers["Cache-Control"] = "private, no-store"
     service = CoachService(db)
     return await service.get_session(session_id=session_id, user_id=current_user.id)
 
@@ -153,6 +155,7 @@ async def get_coach_session_feedback(
         session_id=session_id, user_id=current_user.id
     )
     response.status_code = status_code
+    response.headers["Cache-Control"] = "private, no-store"
     return feedback_resp
 
 

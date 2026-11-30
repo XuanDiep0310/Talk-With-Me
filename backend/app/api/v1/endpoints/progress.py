@@ -3,7 +3,7 @@ Progress endpoints: /progress/summary, /progress/skills, /progress/history.
 UI Screens 22, 23, 24.
 """
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user, get_db, get_progress_service
@@ -53,12 +53,14 @@ async def get_progress_skills(
     summary="Get paginated session practice history (cursor-based)",
 )
 async def get_progress_history(
+    response: Response,
     type: str | None = Query(None, description="Filter by session type (COACH, ROLEPLAY)"),
     limit: int = Query(15, ge=1, le=50, description="Items per page"),
     cursor: str | None = Query(None, description="Cursor for pagination"),
     current_user: User = Depends(get_current_user),
     progress_service: ProgressService = Depends(get_progress_service),
 ) -> ProgressHistoryResponse:
+    response.headers["Cache-Control"] = "private, no-store"
     return await progress_service.get_progress_history(
         user_id=current_user.id,
         type_=type,

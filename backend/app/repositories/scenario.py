@@ -117,6 +117,9 @@ class ScenarioRepository:
         practiced_chunk_id: str | None = None,
         completed_at: datetime | None = None,
         last_attempt_at: datetime | None = None,
+        current_stage: str | None = None,
+        current_chunk_index: int | None = None,
+        current_phase: str | None = None,
     ) -> UserScenarioProgress:
         progress = await self.get_user_progress(user_id, scenario_id)
         if not progress:
@@ -128,6 +131,9 @@ class ScenarioRepository:
                 status=status or "NOT_STARTED",
                 highest_score=score,
                 practiced_chunks=chunks_list,
+                current_stage=current_stage or "overview",
+                current_chunk_index=current_chunk_index or 0,
+                current_phase=current_phase or "mcq_vi_to_en",
                 completed_at=completed_at,
                 last_attempt_at=last_attempt_at,
             )
@@ -145,6 +151,12 @@ class ScenarioRepository:
                 progress.highest_score = score
             if practiced_chunk_id and practiced_chunk_id not in progress.practiced_chunks:
                 progress.practiced_chunks = [*progress.practiced_chunks, practiced_chunk_id]
+            if current_stage is not None:
+                progress.current_stage = current_stage
+            if current_chunk_index is not None:
+                progress.current_chunk_index = current_chunk_index
+            if current_phase is not None:
+                progress.current_phase = current_phase
             if completed_at:
                 progress.completed_at = completed_at
             if last_attempt_at:
