@@ -24,6 +24,8 @@ from app.models.scenario_schemas import (
     ScenarioChunksResponse,
     ScenarioDetailResponse,
     ScenarioLibraryResponse,
+    ScenarioProgressStateResponse,
+    UpdateScenarioProgressRequest,
 )
 from app.services.scenario import ScenarioService
 
@@ -107,6 +109,27 @@ async def record_drill_attempt(
     """Record an ungraded listen-and-repeat chunk drill attempt or skip."""
     service = ScenarioService(db)
     return await service.record_drill(
+        scenario_id=id,
+        user_id=current_user.id,
+        data=data,
+    )
+
+
+@router.put(
+    "/scenarios/{id}/progress",
+    response_model=ScenarioProgressStateResponse,
+    tags=["Scenarios"],
+    summary="Save or update the user's current position within a scenario lesson",
+)
+async def update_scenario_progress(
+    id: uuid.UUID,
+    data: UpdateScenarioProgressRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> ScenarioProgressStateResponse:
+    """Persist lesson stage, chunk index, and drill phase so learners resume where they left off."""
+    service = ScenarioService(db)
+    return await service.update_lesson_progress(
         scenario_id=id,
         user_id=current_user.id,
         data=data,

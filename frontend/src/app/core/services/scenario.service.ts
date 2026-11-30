@@ -85,6 +85,32 @@ export interface ScenarioDetail {
   requirements: ScenarioRequirement[];
   chunks: ScenarioChunk[];
   practicedChunks: string[];
+  currentStage?: ScenarioLessonStage;
+  currentChunkIndex?: number;
+  currentPhase?: ScenarioDrillPhase;
+}
+
+export type ScenarioLessonStage = 'overview' | 'interactive_drill' | 'summary_ready';
+export type ScenarioDrillPhase =
+  | 'mcq_vi_to_en'
+  | 'pronounce_chunk'
+  | 'mcq_en_to_vi'
+  | 'listen_repeat'
+  | 'fill_blank';
+
+export interface UpdateScenarioProgressRequest {
+  stage: ScenarioLessonStage;
+  chunkIndex: number;
+  phase: ScenarioDrillPhase;
+}
+
+export interface ScenarioProgressStateResponse {
+  scenarioId: string;
+  status: string;
+  currentStage: ScenarioLessonStage;
+  currentChunkIndex: number;
+  currentPhase: ScenarioDrillPhase;
+  practicedChunks: string[];
 }
 
 export interface ScenarioChunksResponse {
@@ -267,6 +293,16 @@ export class ScenarioService {
 
   recordDrill(scenarioId: string, req: RecordDrillRequest): Observable<RecordDrillResponse> {
     return this.http.post<RecordDrillResponse>(`${this.baseUrl}/scenarios/${scenarioId}/drills`, req);
+  }
+
+  saveScenarioProgress(
+    scenarioId: string,
+    req: UpdateScenarioProgressRequest
+  ): Observable<ScenarioProgressStateResponse> {
+    return this.http.put<ScenarioProgressStateResponse>(
+      `${this.baseUrl}/scenarios/${scenarioId}/progress`,
+      req
+    );
   }
 
   startRoleplay(scenarioId: string): Observable<RoleplaySessionResponse> {

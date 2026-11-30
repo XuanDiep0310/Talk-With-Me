@@ -188,4 +188,34 @@ describe('ScenarioService', () => {
       message: 'Recorded',
     });
   });
+
+  it('should save and restore scenario lesson progress', () => {
+    service
+      .saveScenarioProgress('scen-123', {
+        stage: 'interactive_drill',
+        chunkIndex: 2,
+        phase: 'fill_blank',
+      })
+      .subscribe((res) => {
+        expect(res.currentStage).toBe('interactive_drill');
+        expect(res.currentChunkIndex).toBe(2);
+        expect(res.currentPhase).toBe('fill_blank');
+      });
+
+    const req = httpMock.expectOne(`${environment.apiUrl}/scenarios/scen-123/progress`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({
+      stage: 'interactive_drill',
+      chunkIndex: 2,
+      phase: 'fill_blank',
+    });
+    req.flush({
+      scenarioId: 'scen-123',
+      status: 'IN_PROGRESS',
+      currentStage: 'interactive_drill',
+      currentChunkIndex: 2,
+      currentPhase: 'fill_blank',
+      practicedChunks: ['chunk-1'],
+    });
+  });
 });
