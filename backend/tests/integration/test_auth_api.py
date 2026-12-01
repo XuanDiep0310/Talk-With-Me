@@ -603,6 +603,33 @@ async def test_reset_password_rejects_short_password(client: AsyncClient) -> Non
 async def test_register_enforces_name_password_and_terms_boundaries(
     client: AsyncClient,
 ) -> None:
+    short_name = await client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "short-name@example.com",
+            "fullName": "A",
+            "password": "Password123!",
+            "termsAccepted": True,
+        },
+    )
+    padded_short_name = await client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "padded-short-name@example.com",
+            "fullName": " A ",
+            "password": "Password123!",
+            "termsAccepted": True,
+        },
+    )
+    min_name = await client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "min-name@example.com",
+            "fullName": "An",
+            "password": "Password123!",
+            "termsAccepted": True,
+        },
+    )
     max_name = await client.post(
         "/api/v1/auth/register",
         json={
@@ -649,6 +676,11 @@ async def test_register_enforces_name_password_and_terms_boundaries(
         },
     )
 
+    assert short_name.status_code == 422
+    assert short_name.json()["code"] == "VALIDATION_ERROR"
+    assert padded_short_name.status_code == 422
+    assert padded_short_name.json()["code"] == "VALIDATION_ERROR"
+    assert min_name.status_code == 201
     assert max_name.status_code == 201
     assert too_long_name.status_code == 422
     assert short_password.status_code == 422

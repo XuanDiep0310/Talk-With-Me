@@ -6,9 +6,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from fastapi import HTTPException
+from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.models.auth import RefreshToken, User
+from app.models.schemas import RegisterRequest
 from app.services.auth import AuthService
 
 
@@ -208,3 +210,34 @@ async def test_forgot_password_origin_header_takes_precedence(
         email_sender.send_password_reset.assert_called_once()
         call_kwargs = email_sender.send_password_reset.call_args.kwargs
         assert call_kwargs["reset_url"].startswith("http://localhost/reset-password?token=")
+
+
+@pytest.mark.parametrize("full_name", ["", " ", "  ", "A", " A ", "N" * 121])
+def test_register_request_rejects_invalid_full_name_length(full_name: str) -> None:
+    with pytest.raises(ValidationError):
+        RegisterRequest(
+            email="user@example.com",
+            full_name=full_name,
+            password="Password123!",
+            terms_accepted=True,
+        )
+
+
+@pytest.mark.parametrize(
+    ("raw_name", "expected_name"),
+    [
+        ("An", "An"),
+        ("  An  ", "An"),
+        ("N" * 120, "N" * 120),
+    ],
+)
+def test_register_request_accepts_valid_full_name_length_and_strips(
+    raw_name: str, expected_name: str
+) -> None:
+    req = RegisterRequest(
+        email="user@example.com",
+        full_name=raw_name,
+        password="Password123!",
+        terms_accepted=True,
+    )
+    assert req.full_name == expected_name
