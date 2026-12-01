@@ -6,6 +6,7 @@ import { UserService } from '../../core/services/user.service';
 import { AppStateService } from '../../core/services/app-state.service';
 import { ToastService } from '../../core/services/toast.service';
 import { GamificationService } from '../../core/services/gamification.service';
+import { OnboardingService } from '../../core/services/onboarding.service';
 import { signal, WritableSignal } from '@angular/core';
 import { of, throwError } from 'rxjs';
 import type { MeResponse } from '../../core/services/auth.service';
@@ -23,20 +24,33 @@ describe('ProfileComponent', () => {
   let mockGamificationService: {
     getGamificationSummary: jasmine.Spy;
   };
+  let mockOnboardingService: {
+    getOptions: jasmine.Spy;
+  };
   let mockAppState: {
-    appUser: WritableSignal<{ name: string; email: string; level: string }>;
+    appUser: WritableSignal<{
+      name: string;
+      email: string;
+      level: string;
+      interests?: string[];
+      goals?: string[];
+      weaknesses?: string[];
+    }>;
     totalXp: WritableSignal<number>;
     currentStreak: WritableSignal<number>;
     updateGamification: jasmine.Spy;
   };
   let mockToast: jasmine.SpyObj<ToastService>;
 
-  const initialUser = {
+  const initialUser: MeResponse = {
     id: 'user-001',
     email: 'test@example.com',
     fullName: 'Nguyen Van A',
     avatarUrl: null,
     createdAt: '2026-01-01T00:00:00Z',
+    interests: ['travel'],
+    goals: ['daily_conversation'],
+    weakPoints: ['pronunciation'],
   };
 
   beforeEach(async () => {
@@ -61,6 +75,27 @@ describe('ProfileComponent', () => {
       })),
     };
 
+    mockOnboardingService = {
+      getOptions: jasmine.createSpy('getOptions').and.returnValue(of({
+        interests: [
+          { key: 'travel', label: 'Du lịch' },
+          { key: 'technology', label: 'Công nghệ' },
+          { key: 'food', label: 'Ẩm thực' },
+        ],
+        goals: [
+          { key: 'daily_conversation', label: 'Giao tiếp hằng ngày tự nhiên' },
+          { key: 'job_interview', label: 'Phỏng vấn xin việc' },
+        ],
+        weakPoints: [
+          { key: 'pronunciation', label: 'Phát âm' },
+          { key: 'grammar', label: 'Ngữ pháp' },
+        ],
+        cefrLevels: ['A1', 'A2', 'B1', 'B2', 'C1'],
+        placementQuestions: [],
+        scriptedPrompts: [],
+      })),
+    };
+
     mockAppState = {
       appUser: signal({ name: 'Nguyen Van A', email: 'test@example.com', level: 'B1' }),
       totalXp: signal(1250),
@@ -76,6 +111,7 @@ describe('ProfileComponent', () => {
         { provide: AuthService, useValue: mockAuthService },
         { provide: UserService, useValue: mockUserService },
         { provide: GamificationService, useValue: mockGamificationService },
+        { provide: OnboardingService, useValue: mockOnboardingService },
         { provide: AppStateService, useValue: mockAppState },
         { provide: ToastService, useValue: mockToast },
       ],
@@ -116,10 +152,66 @@ describe('ProfileComponent', () => {
 
       component.saveProfile();
 
-      expect(mockUserService.updateMe).toHaveBeenCalledWith({ fullName: 'Nguyen Van B' });
+      expect(mockUserService.updateMe).toHaveBeenCalledWith({
+        fullName: 'Nguyen Van B',
+        interests: ['travel'],
+        goals: ['daily_conversation'],
+        weakPoints: ['pronunciation'],
+      });
       expect(mockAuthService.currentUser()?.fullName).toBe('Nguyen Van B');
       expect(component.editing()).toBeFalse();
       expect(mockToast.success).toHaveBeenCalledWith('Hồ sơ đã được cập nhật thành công!');
+    });
+
+    it('edits interests, goals, and weak points and restores on cancel', () => {
+      component.startEdit();
+      expect(component.draftInterests()).toEqual(['travel']);
+      expect(component.draftGoals()).toEqual(['daily_conversation']);
+      expect(component.draftWeakPoints()).toEqual(['pronunciation']);
+
+      component.toggleSelection(component.draftInterests, 'technology');
+      component.toggleSelection(component.draftInterests, 'travel');
+      component.toggleSelection(component.draftGoals, 'job_interview');
+      component.toggleSelection(component.draftWeakPoints, 'grammar');
+
+      expect(component.draftInterests()).toEqual(['technology']);
+      expect(component.draftGoals()).toEqual(['daily_conversation', 'job_interview']);
+      expect(component.draftWeakPoints()).toEqual(['pronunciation', 'grammar']);
+
+      component.cancelEdit();
+      expect(component.editing()).toBeFalse();
+      expect(component.draftInterests()).toEqual(['travel']);
+      expect(component.draftGoals()).toEqual(['daily_conversation']);
+      expect(component.draftWeakPoints()).toEqual(['pronunciation']);
+    });
+
+    it('saves updated interests, goals, and weak points with success toast', () => {
+      component.startEdit();
+      component.toggleSelection(component.draftInterests, 'technology');
+      component.toggleSelection(component.draftGoals, 'job_interview');
+      component.toggleSelection(component.draftWeakPoints, 'grammar');
+
+      const updatedUser: MeResponse = {
+        ...initialUser,
+        interests: ['travel', 'technology'],
+        goals: ['daily_conversation', 'job_interview'],
+        weakPoints: ['pronunciation', 'grammar'],
+      };
+      mockUserService.updateMe.and.returnValue(of(updatedUser));
+
+      component.saveProfile();
+
+      expect(mockUserService.updateMe).toHaveBeenCalledWith({
+        fullName: 'Nguyen Van A',
+        interests: ['travel', 'technology'],
+        goals: ['daily_conversation', 'job_interview'],
+        weakPoints: ['pronunciation', 'grammar'],
+      });
+      expect(mockAuthService.currentUser()?.interests).toEqual(['travel', 'technology']);
+      expect(mockAuthService.currentUser()?.goals).toEqual(['daily_conversation', 'job_interview']);
+      expect(mockAuthService.currentUser()?.weakPoints).toEqual(['pronunciation', 'grammar']);
+      expect(component.editing()).toBeFalse();
+      expect(mockToast.success).toHaveBeenCalledWith('Cập nhật sở thích và mục tiêu thành công');
     });
 
     it('handles save error from API', () => {

@@ -3,6 +3,8 @@ User profile and settings endpoints: /me, /me/avatar, /me/settings, /me/change-p
 All routes require authentication via get_current_user.
 """
 
+import json
+
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 
 from app.api.deps import get_current_user, get_user_service
@@ -20,6 +22,25 @@ from app.services.user import UserService
 router = APIRouter(prefix="/me", tags=["Users"])
 
 
+def _build_me_response(user: User) -> MeResponse:
+    p = user.profile
+    return MeResponse(
+        id=user.id,
+        role=user.role,
+        email=user.email,
+        full_name=user.full_name,
+        avatar_url=user.avatar_url,
+        created_at=user.created_at,
+        cefr_level=p.cefr_level if p else None,
+        level_source=p.level_source if p else None,
+        needs_reassessment=p.needs_reassessment if p else False,
+        interests=json.loads(p.interests or "[]") if p else [],
+        goals=json.loads(p.goals or "[]") if p else [],
+        weak_points=json.loads(p.weak_points or "[]") if p else [],
+        onboarding_completed_at=p.onboarding_completed_at if p else None,
+    )
+
+
 @router.get(
     "",
     response_model=MeResponse,
@@ -29,24 +50,7 @@ router = APIRouter(prefix="/me", tags=["Users"])
 async def get_me(
     current_user: User = Depends(get_current_user),
 ) -> MeResponse:
-    p = current_user.profile
-    import json
-
-    return MeResponse(
-        id=current_user.id,
-        role=current_user.role,
-        email=current_user.email,
-        full_name=current_user.full_name,
-        avatar_url=current_user.avatar_url,
-        created_at=current_user.created_at,
-        cefr_level=p.cefr_level if p else None,
-        level_source=p.level_source if p else None,
-        needs_reassessment=p.needs_reassessment if p else False,
-        interests=json.loads(p.interests or "[]") if p else [],
-        goals=json.loads(p.goals or "[]") if p else [],
-        weak_points=json.loads(p.weak_points or "[]") if p else [],
-        onboarding_completed_at=p.onboarding_completed_at if p else None,
-    )
+    return _build_me_response(current_user)
 
 
 @router.patch(
@@ -64,25 +68,11 @@ async def update_me(
         user_id=current_user.id,
         full_name=body.full_name,
         avatar_url=body.avatar_url,
+        interests=body.interests,
+        goals=body.goals,
+        weak_points=body.weak_points,
     )
-    p = updated.profile
-    import json
-
-    return MeResponse(
-        id=updated.id,
-        role=updated.role,
-        email=updated.email,
-        full_name=updated.full_name,
-        avatar_url=updated.avatar_url,
-        created_at=updated.created_at,
-        cefr_level=p.cefr_level if p else None,
-        level_source=p.level_source if p else None,
-        needs_reassessment=p.needs_reassessment if p else False,
-        interests=json.loads(p.interests or "[]") if p else [],
-        goals=json.loads(p.goals or "[]") if p else [],
-        weak_points=json.loads(p.weak_points or "[]") if p else [],
-        onboarding_completed_at=p.onboarding_completed_at if p else None,
-    )
+    return _build_me_response(updated)
 
 
 @router.post(

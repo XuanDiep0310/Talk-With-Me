@@ -8,10 +8,11 @@ Internal Python code uses snake_case.
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 from pydantic.alias_generators import to_camel
 
 from app.models.auth import UserRole
+from app.seeds.onboarding_catalog import GOAL_KEYS, INTEREST_KEYS, WEAK_POINT_KEYS
 
 
 class _CamelModel(BaseModel):
@@ -121,6 +122,23 @@ class MeResponse(_CamelModel):
 class UpdateMeRequest(_CamelModel):
     full_name: str | None = Field(default=None, min_length=1, max_length=120)
     avatar_url: str | None = Field(default=None, max_length=500)
+    interests: list[str] | None = None
+    goals: list[str] | None = None
+    weak_points: list[str] | None = None
+
+    @model_validator(mode="after")
+    def validate_preference_keys(self) -> "UpdateMeRequest":
+        checks = (
+            ("interests", self.interests, INTEREST_KEYS),
+            ("goals", self.goals, GOAL_KEYS),
+            ("weakPoints", self.weak_points, WEAK_POINT_KEYS),
+        )
+        for field, values, valid in checks:
+            if values is not None:
+                invalid = [v for v in values if v not in valid]
+                if invalid:
+                    raise ValueError(f"Invalid {field} keys: {invalid}")
+        return self
 
 
 # ---------------------------------------------------------------------------

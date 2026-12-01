@@ -101,6 +101,51 @@ async def test_patch_profile_rejects_invalid_name_without_mutation(
 
 
 @pytest.mark.asyncio
+async def test_patch_profile_updates_interests_goals_and_weak_points(
+    client: AsyncClient,
+) -> None:
+    token, _ = await _register_user(client, "prefs-profile@example.com")
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = await client.patch(
+        "/api/v1/me",
+        headers=headers,
+        json={
+            "interests": ["travel", "technology", "travel"],
+            "goals": ["daily_conversation", "job_interview"],
+            "weakPoints": ["pronunciation", "grammar"],
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["interests"] == ["travel", "technology"]
+    assert body["goals"] == ["daily_conversation", "job_interview"]
+    assert body["weakPoints"] == ["pronunciation", "grammar"]
+
+    stored = await client.get("/api/v1/me", headers=headers)
+    assert stored.status_code == 200
+    assert stored.json()["interests"] == ["travel", "technology"]
+    assert stored.json()["goals"] == ["daily_conversation", "job_interview"]
+    assert stored.json()["weakPoints"] == ["pronunciation", "grammar"]
+
+
+@pytest.mark.asyncio
+async def test_patch_profile_rejects_invalid_preference_keys(client: AsyncClient) -> None:
+    token, _ = await _register_user(client, "invalid-prefs@example.com")
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = await client.patch(
+        "/api/v1/me",
+        headers=headers,
+        json={"interests": ["unknown_topic"]},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
+
+
+@pytest.mark.asyncio
 async def test_avatar_upload_accepts_supported_image_and_persists_url(
     client: AsyncClient, fake_storage
 ) -> None:
