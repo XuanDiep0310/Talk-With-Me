@@ -294,6 +294,17 @@ describe('AuthService', () => {
 
       expect(mapApiError(createErr('INVALID_CREDENTIALS'))).toBe('Email hoặc mật khẩu không đúng.');
       expect(mapApiError(createErr('ACCOUNT_LOCKED'))).toBe('Tài khoản tạm khóa do nhập sai quá nhiều lần.');
+      expect(
+        mapApiError(
+          new HttpErrorResponse({
+            status: 429,
+            error: {
+              code: 'TOO_MANY_REQUESTS',
+              message: 'Too many failed login attempts. Please try again later.',
+            },
+          })
+        )
+      ).toBe('Tài khoản tạm khóa do nhập sai quá nhiều lần.');
       expect(mapApiError(createErr('EMAIL_ALREADY_EXISTS'))).toBe('Email này đã có tài khoản.');
       expect(mapApiError(createErr('TERMS_NOT_ACCEPTED'))).toBe('Vui lòng chấp nhận điều khoản.');
       expect(mapApiError(createErr('PASSWORD_TOO_SHORT'))).toBe('Mật khẩu tối thiểu 6 ký tự.');

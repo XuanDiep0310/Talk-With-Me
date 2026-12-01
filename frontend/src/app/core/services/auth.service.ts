@@ -70,6 +70,7 @@ export function mapApiError(err: unknown): string {
       case 'INVALID_CREDENTIALS':
         return 'Email hoặc mật khẩu không đúng.';
       case 'ACCOUNT_LOCKED':
+      case 'TOO_MANY_REQUESTS':
         return 'Tài khoản tạm khóa do nhập sai quá nhiều lần.';
       case 'ACCOUNT_INACTIVE':
         return 'Tài khoản đã bị khóa.';
