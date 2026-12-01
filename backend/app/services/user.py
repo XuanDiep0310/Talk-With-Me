@@ -2,6 +2,7 @@
 User service: managing user profile, avatar upload, user settings, and password change.
 """
 
+import json
 import uuid
 
 from fastapi import HTTPException
@@ -45,18 +46,47 @@ class UserService:
         user_id: uuid.UUID,
         full_name: str | None = None,
         avatar_url: str | None = None,
+        interests: list[str] | None = None,
+        goals: list[str] | None = None,
+        weak_points: list[str] | None = None,
     ) -> User:
-        patch: dict[str, object] = {}
+        user_patch: dict[str, object] = {}
         if full_name is not None:
-            patch["full_name"] = full_name.strip()
+            user_patch["full_name"] = full_name.strip()
         if avatar_url is not None:
-            patch["avatar_url"] = avatar_url
+            user_patch["avatar_url"] = avatar_url
 
-        if not patch:
+        profile_patch: dict[str, object] = {}
+        for field_name, values in (
+            ("interests", interests),
+            ("goals", goals),
+            ("weak_points", weak_points),
+        ):
+            if values is not None:
+                profile_patch[field_name] = json.dumps(list(dict.fromkeys(values)))
+
+        if not user_patch and not profile_patch:
             return await self.get_me(user_id)
 
-        user = await self._user_repo.update(user_id, **patch)
-        if user is None:
+        if user_patch:
+            user = await self._user_repo.update(user_id, **user_patch)
+            if user is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail={
+                        "code": "USER_NOT_FOUND",
+                        "message": "User not found.",
+                        "details": {},
+                    },
+                )
+        else:
+            await self.get_me(user_id)
+
+        if profile_patch:
+            await self._user_repo.upsert_profile_fields(user_id, **profile_patch)
+
+        refreshed = await self._user_repo.get_by_id_with_relations(user_id)
+        if refreshed is None:
             raise HTTPException(
                 status_code=404,
                 detail={
@@ -65,7 +95,7 @@ class UserService:
                     "details": {},
                 },
             )
-        return user
+        return refreshed
 
     async def upload_avatar(
         self,
