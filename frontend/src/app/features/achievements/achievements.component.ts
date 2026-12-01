@@ -438,11 +438,11 @@ import {
                     <svg class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
-                  } @else if (m.conditionType === 'COACH' || m.conditionType === 'AI_COACH') {
+                  } @else if (isCoachMission(m.conditionType)) {
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" />
                     </svg>
-                  } @else if (m.conditionType === 'SCENARIO') {
+                  } @else if (isScenarioMission(m.conditionType)) {
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
@@ -456,7 +456,7 @@ import {
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-2 mb-0.5">
                     <span class="text-[11px] font-semibold text-slate-500">
-                      {{ m.conditionType === 'COACH' || m.conditionType === 'AI_COACH' ? 'AI Coach' : m.conditionType === 'SCENARIO' ? 'Tình huống' : 'Streak' }}
+                      {{ isCoachMission(m.conditionType) ? 'AI Coach' : isScenarioMission(m.conditionType) ? 'Tình huống' : 'Streak' }}
                     </span>
                     <span class="text-xs font-bold text-amber-600">+{{ m.xp }} XP</span>
                   </div>
@@ -858,12 +858,24 @@ export class AchievementsComponent implements OnInit {
     return Math.min(100, Math.round(((badge.progress || 0) / target) * 100));
   }
 
+  isScenarioMission(type: string | undefined): boolean {
+    const t = (type || '').toUpperCase();
+    return t.includes('SCENARIO') || t.includes('ROLEPLAY');
+  }
+
+  isCoachMission(type: string | undefined): boolean {
+    const t = (type || '').toUpperCase();
+    return t.includes('COACH');
+  }
+
   goToMissionAction(type: string): void {
-    switch (type) {
-      case 'AI_COACH': this.appState.go('ai-coach'); break;
-      case 'SCENARIO': this.appState.go('scenarios'); break;
-      case 'STREAK': this.appState.go('ai-coach'); break;
-      default: this.appState.go('ai-coach'); break;
+    const t = (type || '').toUpperCase();
+    if (t.includes('SCENARIO') || t.includes('ROLEPLAY')) {
+      this.appState.go('scenarios');
+    } else if (t.includes('COACH')) {
+      this.appState.go('ai-coach');
+    } else {
+      this.appState.go('ai-coach');
     }
   }
 

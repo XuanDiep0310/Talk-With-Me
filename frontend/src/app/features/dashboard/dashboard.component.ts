@@ -326,25 +326,19 @@ interface Shortcut {
                       <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
+                    } @else if (isCoachMission(m.conditionType)) {
+                      <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                      </svg>
+                    } @else if (isScenarioMission(m.conditionType)) {
+                      <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                      </svg>
                     } @else {
-                      @switch (m.conditionType) {
-                        @case ('COACH') {
-                          <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
-                            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                          </svg>
-                        }
-                        @case ('SCENARIO') {
-                          <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                          </svg>
-                        }
-                        @default {
-                          <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 23c-4.97 0-9-4.03-9-9 0-4.66 3.63-8.8 7.39-12.08a1 1 0 0 1 1.48.21C12.82 3.51 14 5.3 14 7.2c0 .99-.32 1.93-.88 2.7 1.41-.66 2.5-1.74 3.06-3.14a1 1 0 0 1 1.77-.18C19.78 9.5 21 12.3 21 14c0 4.97-4.03 9-9 9z" />
-                          </svg>
-                        }
-                      }
+                      <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 23c-4.97 0-9-4.03-9-9 0-4.66 3.63-8.8 7.39-12.08a1 1 0 0 1 1.48.21C12.82 3.51 14 5.3 14 7.2c0 .99-.32 1.93-.88 2.7 1.41-.66 2.5-1.74 3.06-3.14a1 1 0 0 1 1.77-.18C19.78 9.5 21 12.3 21 14c0 4.97-4.03 9-9 9z" />
+                      </svg>
                     }
                   </div>
 
@@ -352,9 +346,9 @@ interface Shortcut {
                     <div class="flex items-center gap-2 mb-0.5">
                       <span
                         class="text-[10px] font-bold px-1.5 py-0.5 rounded-md"
-                        [ngClass]="m.conditionType === 'COACH' ? 'bg-blue-50 text-blue-700' : m.conditionType === 'SCENARIO' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700'"
+                        [ngClass]="isCoachMission(m.conditionType) ? 'bg-blue-50 text-blue-700' : isScenarioMission(m.conditionType) ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700'"
                       >
-                        {{ m.conditionType === 'COACH' ? 'AI Coach' : m.conditionType === 'SCENARIO' ? 'Tình huống' : 'Chuỗi ngày' }}
+                        {{ isCoachMission(m.conditionType) ? 'AI Coach' : isScenarioMission(m.conditionType) ? 'Tình huống' : 'Chuỗi ngày' }}
                       </span>
                       <span class="text-xs font-bold text-amber-600">+{{ m.xp }} XP</span>
                     </div>
@@ -562,20 +556,31 @@ export class DashboardComponent implements OnInit {
   }
 
   getMissionIcon(type: string): string {
-    switch (type) {
-      case 'AI_COACH': return '🎙️';
-      case 'SCENARIO': return '🎭';
-      case 'STREAK': return '🔥';
-      default: return '🎯';
-    }
+    const t = (type || '').toUpperCase();
+    if (t.includes('SCENARIO') || t.includes('ROLEPLAY')) return '🎭';
+    if (t.includes('COACH')) return '🎙️';
+    if (t.includes('STREAK')) return '🔥';
+    return '🎯';
+  }
+
+  isScenarioMission(type: string | undefined): boolean {
+    const t = (type || '').toUpperCase();
+    return t.includes('SCENARIO') || t.includes('ROLEPLAY');
+  }
+
+  isCoachMission(type: string | undefined): boolean {
+    const t = (type || '').toUpperCase();
+    return t.includes('COACH');
   }
 
   goToMissionAction(type: string): void {
-    switch (type) {
-      case 'AI_COACH': this.appState.go('ai-coach'); break;
-      case 'SCENARIO': this.appState.go('scenarios'); break;
-      case 'STREAK': this.appState.go('ai-coach'); break;
-      default: this.appState.go('ai-coach'); break;
+    const t = (type || '').toUpperCase();
+    if (t.includes('SCENARIO') || t.includes('ROLEPLAY')) {
+      this.appState.go('scenarios');
+    } else if (t.includes('COACH')) {
+      this.appState.go('ai-coach');
+    } else {
+      this.appState.go('ai-coach');
     }
   }
 
