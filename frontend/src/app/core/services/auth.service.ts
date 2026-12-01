@@ -80,6 +80,14 @@ export function mapApiError(err: unknown): string {
         return 'Vui lòng chấp nhận điều khoản.';
       case 'PASSWORD_TOO_SHORT':
         return 'Mật khẩu tối thiểu 6 ký tự.';
+      case 'INVALID_TOKEN':
+        return 'Liên kết đặt lại mật khẩu không hợp lệ.';
+      case 'TOKEN_EXPIRED':
+        return 'Liên kết đặt lại mật khẩu đã hết hạn.';
+      case 'TOKEN_ALREADY_USED':
+        return 'Liên kết đặt lại mật khẩu đã được sử dụng.';
+      case 'PASSWORD_TOO_WEAK':
+        return 'Mật khẩu chưa đủ độ mạnh.';
       default:
         return body?.message ?? 'Đã có lỗi xảy ra. Vui lòng thử lại.';
     }
