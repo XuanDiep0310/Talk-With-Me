@@ -57,6 +57,11 @@
       "type": "string"
     },
     {
+      "key": "invalidToken",
+      "value": "",
+      "type": "string"
+    },
+    {
       "key": "coachTopicId",
       "value": "",
       "type": "string"
@@ -887,7 +892,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer invalid.jwt.token"
+                "value": "Bearer {{invalidToken}}"
               }
             ],
             "url": {
@@ -902,6 +907,16 @@
             "description": "Kiem tra 401 INVALID_TOKEN khi gui JWT khong hop le."
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "setVar('invalidToken', 'invalid-token-for-401-test');"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
@@ -2562,7 +2577,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer invalid.jwt.token"
+                "value": "Bearer {{invalidToken}}"
               }
             ],
             "url": {
@@ -2578,6 +2593,16 @@
             "description": "Kiem tra bao mat: Token khong hop le khi goi Admin API tra ve 401 INVALID_TOKEN."
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "setVar('invalidToken', 'invalid-token-for-401-test');"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
