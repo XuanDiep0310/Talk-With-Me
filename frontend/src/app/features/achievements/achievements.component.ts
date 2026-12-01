@@ -815,6 +815,7 @@ export class AchievementsComponent implements OnInit {
         this.missions.update(list => list.map(m => m.id === mission.id ? { ...m, status: 'CLAIMED', isClaimed: true } : m));
         this.gamificationSummary.update(s => s ? { ...s, totalXp: res.newTotalXp, xp: res.newTotalXp } : s);
         this.appState.updateGamification(res.newTotalXp, this.appState.currentStreak());
+        this.appState.requestGamificationRefresh();
         // Refresh XP history
         this.gamificationService.getXpHistory(50).subscribe({
           next: (r) => this.xpHistory.set(r.transactions)

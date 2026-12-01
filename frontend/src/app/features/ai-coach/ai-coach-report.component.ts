@@ -610,6 +610,7 @@ export class AiCoachReportComponent implements OnInit, OnDestroy {
   }
 
   private syncGamificationAfterSession(): void {
+    this.appState.requestGamificationRefresh();
     this.gamificationService.getGamificationSummary().subscribe({
       next: (summary) => {
         const xp = summary.totalXp ?? summary.xp ?? 0;
