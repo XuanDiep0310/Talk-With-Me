@@ -13106,7 +13106,7 @@
           "fullName": {
             "type": "string",
             "maxLength": 120,
-            "minLength": 1,
+            "minLength": 2,
             "title": "Fullname"
           },
           "password": {

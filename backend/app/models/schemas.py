@@ -30,7 +30,7 @@ class _CamelModel(BaseModel):
 
 class RegisterRequest(_CamelModel):
     email: EmailStr
-    full_name: str = Field(..., min_length=1, max_length=120)
+    full_name: str = Field(..., min_length=2, max_length=120)
     password: str = Field(..., min_length=6)
     terms_accepted: bool
 
@@ -38,6 +38,11 @@ class RegisterRequest(_CamelModel):
     @classmethod
     def lowercase_email(cls, v: str) -> str:
         return v.lower().strip()
+
+    @field_validator("full_name", mode="before")
+    @classmethod
+    def strip_full_name(cls, v: object) -> object:
+        return v.strip() if isinstance(v, str) else v
 
 
 class LoginRequest(_CamelModel):
