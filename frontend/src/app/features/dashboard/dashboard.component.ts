@@ -551,6 +551,7 @@ export class DashboardComponent implements OnInit {
           };
         });
         this.appState.updateGamification(res.newTotalXp, this.currentStreak());
+        this.appState.requestGamificationRefresh();
       }
     });
   }
