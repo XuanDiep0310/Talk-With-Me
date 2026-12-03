@@ -1,0 +1,340 @@
+{
+    "root_group": {
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "setup": {
+                "name": "setup",
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {},
+                "checks": {
+                        "setup: backend /health reachable (200)": {
+                            "name": "setup: backend /health reachable (200)",
+                            "path": "::setup::setup: backend /health reachable (200)",
+                            "id": "504d91e942db46d1e8ff5d5d864d0879",
+                            "passes": 1,
+                            "fails": 0
+                        }
+                    }
+            },
+            "Guest - Health Check": {
+                "checks": {
+                    "GET /health status is 200": {
+                        "fails": 0,
+                        "name": "GET /health status is 200",
+                        "path": "::Guest - Health Check::GET /health status is 200",
+                        "id": "e2c4da56e11e8694bdb65da8fe2a88ee",
+                        "passes": 526
+                    },
+                    "GET /health body status is healthy": {
+                        "fails": 0,
+                        "name": "GET /health body status is healthy",
+                        "path": "::Guest - Health Check::GET /health body status is healthy",
+                        "id": "81e515b44a4fd14cb365381a23ef291b",
+                        "passes": 526
+                    }
+                },
+                "name": "Guest - Health Check",
+                "path": "::Guest - Health Check",
+                "id": "752ef6dc3d4b0a8b903ddf3b2da342b1",
+                "groups": {}
+            },
+            "Learner - Auth Login": {
+                "checks": {
+                    "POST /auth/login status is 200": {
+                        "name": "POST /auth/login status is 200",
+                        "path": "::Learner - Auth Login::POST /auth/login status is 200",
+                        "id": "0b002c6210af1e97e19eab83c3ce2bd0",
+                        "passes": 96,
+                        "fails": 0
+                    },
+                    "POST /auth/login returns accessToken": {
+                        "name": "POST /auth/login returns accessToken",
+                        "path": "::Learner - Auth Login::POST /auth/login returns accessToken",
+                        "id": "38e5b84a1a42eb1a2c037f5be7f3eb10",
+                        "passes": 96,
+                        "fails": 0
+                    }
+                },
+                "name": "Learner - Auth Login",
+                "path": "::Learner - Auth Login",
+                "id": "0b965487f44c8c5fd9f507cfd834c997",
+                "groups": {}
+            },
+            "Learner - Core Authenticated APIs": {
+                "path": "::Learner - Core Authenticated APIs",
+                "id": "45ac8f742bf1b5fd84bbd110e639da7e",
+                "groups": {},
+                "checks": {
+                        "GET /me status is 200": {
+                            "passes": 96,
+                            "fails": 0,
+                            "name": "GET /me status is 200",
+                            "path": "::Learner - Core Authenticated APIs::GET /me status is 200",
+                            "id": "e5039d6b12f9dddf8dc8edfe94d46576"
+                        },
+                        "GET /me returns user id": {
+                            "name": "GET /me returns user id",
+                            "path": "::Learner - Core Authenticated APIs::GET /me returns user id",
+                            "id": "3aff773719f35f599b4d64d2b827a560",
+                            "passes": 96,
+                            "fails": 0
+                        },
+                        "GET /dashboard status is 200": {
+                            "passes": 96,
+                            "fails": 0,
+                            "name": "GET /dashboard status is 200",
+                            "path": "::Learner - Core Authenticated APIs::GET /dashboard status is 200",
+                            "id": "6a71e5ff7658c134a32273e885a81e61"
+                        },
+                        "GET /scenarios status is 200": {
+                            "fails": 0,
+                            "name": "GET /scenarios status is 200",
+                            "path": "::Learner - Core Authenticated APIs::GET /scenarios status is 200",
+                            "id": "1ecd452e2f29221cfb5fffebda1856f8",
+                            "passes": 96
+                        },
+                        "GET /coach/topics status is 200": {
+                            "id": "c6456e6c7e9d7d50243e539813bfac3c",
+                            "passes": 96,
+                            "fails": 0,
+                            "name": "GET /coach/topics status is 200",
+                            "path": "::Learner - Core Authenticated APIs::GET /coach/topics status is 200"
+                        },
+                        "GET /progress/summary status is 200": {
+                            "path": "::Learner - Core Authenticated APIs::GET /progress/summary status is 200",
+                            "id": "378c6b976177bbc33727a62e830e82ff",
+                            "passes": 96,
+                            "fails": 0,
+                            "name": "GET /progress/summary status is 200"
+                        },
+                        "GET /gamification/summary status is 200": {
+                            "path": "::Learner - Core Authenticated APIs::GET /gamification/summary status is 200",
+                            "id": "b2ed478a3b714235f999d4fd96cfeab8",
+                            "passes": 96,
+                            "fails": 0,
+                            "name": "GET /gamification/summary status is 200"
+                        }
+                    },
+                "name": "Learner - Core Authenticated APIs"
+            }
+        },
+        "checks": {},
+        "name": ""
+    },
+    "metrics": {
+        "http_req_sending": {
+            "p(95)": 0,
+            "p(99)": 0.5209280000000001,
+            "avg": 0.01185838198498749,
+            "min": 0,
+            "med": 0,
+            "max": 0.9162,
+            "p(90)": 0
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0
+        },
+        "http_req_waiting": {
+            "p(90)": 86.71234000000005,
+            "p(95)": 181.45058999999955,
+            "p(99)": 291.96357199999994,
+            "avg": 42.34592819015844,
+            "min": 0.5437,
+            "med": 21.9453,
+            "max": 486.4681
+        },
+        "iteration_duration": {
+            "min": 500.7529,
+            "med": 515.0233499999999,
+            "max": 1824.1239,
+            "p(90)": 1459.6861399999996,
+            "p(95)": 1550.0854399999998,
+            "p(99)": 1585.1698589999999,
+            "avg": 662.0232532154346
+        },
+        "http_req_blocked": {
+            "p(99)": 0.4212339999999992,
+            "avg": 0.02388949124270225,
+            "min": 0,
+            "med": 0,
+            "max": 11.9918,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "api_dashboard_duration": {
+            "avg": 80.89114895833332,
+            "min": 13.747,
+            "med": 80.8608,
+            "max": 284.3213,
+            "p(90)": 137.07495,
+            "p(95)": 185.958125,
+            "p(99)": 252.67622999999992
+        },
+        "learner_login_success_rate": {
+            "passes": 96,
+            "fails": 0,
+            "value": 1
+        },
+        "api_progress_duration": {
+            "max": 118.3163,
+            "p(90)": 55.040499999999994,
+            "p(95)": 66.991625,
+            "p(99)": 71.44966499999987,
+            "avg": 31.23634166666667,
+            "min": 7.1849,
+            "med": 29.4698
+        },
+        "http_req_duration": {
+            "med": 23.3809,
+            "max": 486.4681,
+            "p(90)": 89.75318000000001,
+            "p(95)": 183.36893999999972,
+            "p(99)": 292.5475819999999,
+            "avg": 43.62067689741449,
+            "min": 0.5437,
+            "thresholds": {
+                "p(95)<500": false
+            }
+        },
+        "vus_max": {
+            "value": 15,
+            "min": 15,
+            "max": 15
+        },
+        "iterations": {
+            "count": 622,
+            "rate": 17.487587734763768
+        },
+        "http_req_connecting": {
+            "avg": 0.014299833194328603,
+            "min": 0,
+            "med": 0,
+            "max": 4.729,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0.4212339999999992
+        },
+        "group_duration": {
+            "p(95)": 297.517795,
+            "p(99)": 476.8913530000001,
+            "avg": 73.06825306406687,
+            "min": 0.5437,
+            "med": 17.86085,
+            "max": 748.2169,
+            "p(90)": 273.30785000000003
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 1199,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "data_sent": {
+            "count": 231325,
+            "rate": 6503.7238468556725
+        },
+        "vus": {
+            "value": 2,
+            "min": 0,
+            "max": 15
+        },
+        "api_auth_login_duration": {
+            "p(95)": 303.536175,
+            "p(99)": 426.4734149999998,
+            "avg": 176.32887708333325,
+            "min": 54.6266,
+            "med": 188.64819999999997,
+            "max": 486.4681,
+            "p(90)": 294.92795
+        },
+        "api_health_duration": {
+            "med": 10.0139,
+            "max": 303.2245,
+            "p(90)": 39.373,
+            "p(95)": 56.771474999999995,
+            "p(99)": 130.8991,
+            "avg": 19.452148288973362,
+            "min": 0.5437
+        },
+        "api_coach_topics_duration": {
+            "p(99)": 71.59627999999995,
+            "avg": 35.876103125,
+            "min": 9.4303,
+            "med": 37.8891,
+            "max": 88.3691,
+            "p(90)": 58.29625,
+            "p(95)": 60.7526
+        },
+        "http_reqs": {
+            "count": 1199,
+            "rate": 33.70999629257517
+        },
+        "http_req_receiving": {
+            "max": 98.8801,
+            "p(90)": 2.4740800000000016,
+            "p(95)": 3.343329999999999,
+            "p(99)": 5.389101999999997,
+            "avg": 1.2628903252710597,
+            "min": 0,
+            "med": 0.5673
+        },
+        "checks": {
+            "fails": 0,
+            "passes": 1917,
+            "value": 1
+        },
+        "data_received": {
+            "count": 2411480,
+            "rate": 67798.98403637962
+        },
+        "api_gamification_duration": {
+            "p(90)": 37.6049,
+            "p(95)": 42.887075,
+            "p(99)": 49.51327,
+            "avg": 21.98212291666667,
+            "min": 2.7865,
+            "med": 21.6182,
+            "max": 49.5412
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(95)": 183.36893999999972,
+            "p(99)": 292.5475819999999,
+            "avg": 43.62067689741449,
+            "min": 0.5437,
+            "med": 23.3809,
+            "max": 486.4681,
+            "p(90)": 89.75318000000001
+        },
+        "api_me_duration": {
+            "med": 22.37075,
+            "max": 162.9212,
+            "p(90)": 76.0994,
+            "p(95)": 111.252675,
+            "p(99)": 159.24859499999997,
+            "avg": 34.06657395833334,
+            "min": 4.2746
+        },
+        "api_scenarios_duration": {
+            "min": 11.0018,
+            "med": 60.33765,
+            "max": 486.0102,
+            "p(90)": 76.0753,
+            "p(95)": 82.78245,
+            "p(99)": 124.73298999999892,
+            "avg": 57.81535208333332
+        }
+    },
+    "setup_data": {
+        "baseUrl": "http://localhost:8000/api/v1"
+    }
+}
