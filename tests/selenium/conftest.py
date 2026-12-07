@@ -283,6 +283,33 @@ def driver() -> Generator[WebDriver, None, None]:
 
 
 @pytest.fixture
+def denied_mic_driver() -> Generator[WebDriver, None, None]:
+    """Chrome WebDriver configured to DENY microphone access (used by Onboarding negative test)."""
+    options = ChromeOptions()
+    options.add_argument("--window-size=1440,900")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-notifications")
+    if _is_truthy(os.getenv("SELENIUM_HEADLESS")):
+        options.add_argument("--headless=new")
+
+    options.add_experimental_option(
+        "prefs",
+        {
+            "profile.default_content_setting_values.media_stream_mic": 2,
+            "profile.default_content_setting_values.notifications": 2,
+        },
+    )
+    web_driver = webdriver.Chrome(options=options)
+    web_driver.implicitly_wait(0)
+    web_driver.set_page_load_timeout(30)
+    try:
+        yield web_driver
+    finally:
+        web_driver.quit()
+
+
+@pytest.fixture
 def wait(driver: WebDriver, wait_timeout: int) -> WebDriverWait:
     return WebDriverWait(
         driver,

@@ -1,0 +1,61 @@
+name: Performance Tests (k6)
+
+# Manual workflow_dispatch only — does not modify or duplicate active ci.yml / cd.yml pipelines.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Backend API v1 URL"
+        required: false
+        default: "http://localhost:8000/api/v1"
+      guest_target_vus:
+        description: "Peak VUs for Guest scenario"
+        required: false
+        default: "10"
+      learner_target_vus:
+        description: "Peak VUs for Learner scenario"
+        required: false
+        default: "5"
+
+jobs:
+  k6-load-test:
+    name: Run k6 Full Web Load Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Start Backend Stack
+        run: |
+          docker compose up -d --build postgres redis backend
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/api/v1/health; then
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Run k6 Full Web Load Test
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          GUEST_TARGET_VUS: ${{ inputs.guest_target_vus }}
+          LEARNER_TARGET_VUS: ${{ inputs.learner_target_vus }}
+        run: |
+          mkdir -p testing/test-reports/performance/results
+          k6 run \
+            --summary-export=testing/test-reports/performance/results/k6-summary.json \
+            tests/k6/full_web_load_test.js
+
+      - name: Upload k6 Summary Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-performance-summary
+          path: testing/test-reports/performance/results/k6-summary.json
+
+      - name: Cleanup Containers
+        if: always()
+        run: docker compose down -v --remove-orphans
