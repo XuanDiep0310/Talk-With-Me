@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="01_M1_Auth_Profile_Settings" tests="43" time="4.581">
+  <testsuite name="M1 - Health &amp; Authentication / 01. GET /health - Application Health Check (200)" id="8b38c596-a8b7-49dc-8884-8898df0f3a15" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.024">
+    <testcase name="Status code is 200" time="0.024" classname="M1HealthAmpAuthentication01GetHealthApplicationHealthCheck200"/>
+    <testcase name="Health payload indicates healthy status" time="0.024" classname="M1HealthAmpAuthentication01GetHealthApplicationHealthCheck200"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 02. GET /health/database - Database Health Check (200)" id="a21b0dfa-c99f-4434-a4e3-8aa2f9f658ed" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="Status code is 200" time="0.007" classname="M1HealthAmpAuthentication02GetHealthDatabaseDatabaseHealthCheck200"/>
+    <testcase name="Database is healthy" time="0.007" classname="M1HealthAmpAuthentication02GetHealthDatabaseDatabaseHealthCheck200"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 03. GET /health/redis - Redis Health Check (200)" id="ecf12cf5-6f81-4d7d-a130-608c0c0877f6" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="Status code is 200" time="0.007" classname="M1HealthAmpAuthentication03GetHealthRedisRedisHealthCheck200"/>
+    <testcase name="Redis is healthy" time="0.007" classname="M1HealthAmpAuthentication03GetHealthRedisRedisHealthCheck200"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 04. POST /auth/register - Register Success (201)" id="339880cb-df39-4b79-a0b8-b379fc35879d" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.059">
+    <testcase name="Status code is 201 Created" time="0.059" classname="M1HealthAmpAuthentication04PostAuthRegisterRegisterSuccess201"/>
+    <testcase name="Response contains valid TokenResponse" time="0.059" classname="M1HealthAmpAuthentication04PostAuthRegisterRegisterSuccess201"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 05. POST /auth/register - Terms Not Accepted (400)" id="6a4b9dca-b6eb-4141-9496-85de503a5769" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="Status code is 400 Bad Request" time="0.005" classname="M1HealthAmpAuthentication05PostAuthRegisterTermsNotAccepted400"/>
+    <testcase name="Error code is TERMS_NOT_ACCEPTED" time="0.005" classname="M1HealthAmpAuthentication05PostAuthRegisterTermsNotAccepted400"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 06. POST /auth/register - Weak Password (400)" id="aa6fb709-fc5c-4f47-87bf-89720aa62bca" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="Status code is 400 Bad Request" time="0.007" classname="M1HealthAmpAuthentication06PostAuthRegisterWeakPassword400"/>
+    <testcase name="Error code is PASSWORD_TOO_WEAK" time="0.007" classname="M1HealthAmpAuthentication06PostAuthRegisterWeakPassword400"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 07. POST /auth/register - Email Already Exists (409)" id="f7951028-c4e6-4bdc-baa4-a927791654db" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="Status code is 409 Conflict" time="0.007" classname="M1HealthAmpAuthentication07PostAuthRegisterEmailAlreadyExists409"/>
+    <testcase name="Error code is EMAIL_ALREADY_EXISTS" time="0.007" classname="M1HealthAmpAuthentication07PostAuthRegisterEmailAlreadyExists409"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 08. POST /auth/register - Duplicate Email Case-Insensitive (409)" id="981dbcb2-38d7-48e7-b2e4-125f04c73e24" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="Status code is 409 Conflict for uppercase duplicate email" time="0.006" classname="M1HealthAmpAuthentication08PostAuthRegisterDuplicateEmailCaseInsensitive409"/>
+    <testcase name="Error code is EMAIL_ALREADY_EXISTS" time="0.006" classname="M1HealthAmpAuthentication08PostAuthRegisterDuplicateEmailCaseInsensitive409"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 09. POST /auth/register - Validation Error Invalid Email &amp; Short Fields (422)" id="0cda381d-7a8d-47c2-b1d5-d1ea9b06de94" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 422 Unprocessable Entity" time="0.008" classname="M1HealthAmpAuthentication09PostAuthRegisterValidationErrorInvalidEmailAmpShortFields422"/>
+    <testcase name="Response contains validation error structure" time="0.008" classname="M1HealthAmpAuthentication09PostAuthRegisterValidationErrorInvalidEmailAmpShortFields422"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 10. POST /auth/register - Missing Required Fields (422)" id="c3569a8f-05e2-47e0-bcf4-21e9cf53c11c" timestamp="2026-12-11T02:03:12.115Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="Status code is 422 Unprocessable Entity" time="0.005" classname="M1HealthAmpAuthentication10PostAuthRegisterMissingRequiredFields422"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 11. POST /auth/login - Login Success (200)" id="dd7f08aa-66c2-459a-b7f0-37d3988cda03" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.063">
+    <testcase name="Status code is 200 OK" time="0.063" classname="M1HealthAmpAuthentication11PostAuthLoginLoginSuccess200"/>
+    <testcase name="Login returns fresh access and refresh tokens" time="0.063" classname="M1HealthAmpAuthentication11PostAuthLoginLoginSuccess200"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 12. POST /auth/login - Invalid Credentials (401)" id="10f62016-bd63-4819-a87c-dee70c3f300a" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="Status code is 401 Unauthorized" time="0.011" classname="M1HealthAmpAuthentication12PostAuthLoginInvalidCredentials401"/>
+    <testcase name="Error code is INVALID_CREDENTIALS" time="0.011" classname="M1HealthAmpAuthentication12PostAuthLoginInvalidCredentials401"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 13. POST /auth/login - Invalid Email Format (422)" id="e33087bf-c74f-46d5-bd7a-333c9ab632cd" timestamp="2026-12-11T02:03:12.115Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="Status code is 422 Unprocessable Entity" time="0.005" classname="M1HealthAmpAuthentication13PostAuthLoginInvalidEmailFormat422"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 14. POST /auth/login - Rate Limit Exceeded (429)" id="6fa87ab9-3a1c-47f8-a1b7-cb0d23fd0a42" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 429 Too Many Requests" time="0.008" classname="M1HealthAmpAuthentication14PostAuthLoginRateLimitExceeded429"/>
+    <testcase name="Error code is TOO_MANY_REQUESTS with retryAfter" time="0.008" classname="M1HealthAmpAuthentication14PostAuthLoginRateLimitExceeded429"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 15. POST /auth/google - Invalid Google ID Token (400)" id="f0b724bd-d097-46cb-b907-f75682ec16b0" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.399">
+    <testcase name="Status code is 400 Bad Request" time="0.399" classname="M1HealthAmpAuthentication15PostAuthGoogleInvalidGoogleIdToken400"/>
+    <testcase name="Error code is INVALID_GOOGLE_TOKEN" time="0.399" classname="M1HealthAmpAuthentication15PostAuthGoogleInvalidGoogleIdToken400"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 16. POST /auth/refresh - Rotate Refresh Token (200)" id="da69e155-b52f-416c-a90e-4d9970ef285e" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.016">
+    <testcase name="Status code is 200 OK" time="0.016" classname="M1HealthAmpAuthentication16PostAuthRefreshRotateRefreshToken200"/>
+    <testcase name="Refresh returns rotated tokens" time="0.016" classname="M1HealthAmpAuthentication16PostAuthRefreshRotateRefreshToken200"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 17. POST /auth/refresh - Invalid Refresh Token (401)" id="2f07601f-2c87-43cd-a5aa-3df1f6f29e70" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="Status code is 401 Unauthorized" time="0.006" classname="M1HealthAmpAuthentication17PostAuthRefreshInvalidRefreshToken401"/>
+    <testcase name="Error code is INVALID_TOKEN" time="0.006" classname="M1HealthAmpAuthentication17PostAuthRefreshInvalidRefreshToken401"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 18. POST /auth/forgot-password - Registered Email (200)" id="9c6d84b8-5f3a-4476-be61-5a0605165124" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="1" errors="0" time="3.296">
+    <testcase name="Status code is 200 OK" time="3.296" classname="M1HealthAmpAuthentication18PostAuthForgotPasswordRegisteredEmail200">
+      <failure type="AssertionFailure" message="expected response to have status code 200 but got 500">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: talkwithme-01-m1-auth-profile-settings.]]>
+        <![CDATA[Collection name: 01_M1_Auth_Profile_Settings.]]>
+        <![CDATA[Request name: M1 - Health & Authentication / 18. POST /auth/forgot-password - Registered Email (200).]]>
+        <![CDATA[Test description: Status code is 200 OK.]]>
+        <![CDATA[Error message: expected response to have status code 200 but got 500.]]>
+        <![CDATA[Stacktrace: AssertionError: expected response to have status code 200 but got 500
+   at Object.eval sandbox-script.js:1:18).]]>
+      </failure>
+    </testcase>
+    <testcase name="Response includes confirmation message" time="3.296" classname="M1HealthAmpAuthentication18PostAuthForgotPasswordRegisteredEmail200"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 19. POST /auth/forgot-password - Unregistered Email Anti-Enumeration (200)" id="3256aa81-56e2-4f53-b625-ccfc21c008d2" timestamp="2026-12-11T02:03:12.115Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="Status code is 200 OK to prevent email enumeration" time="0.006" classname="M1HealthAmpAuthentication19PostAuthForgotPasswordUnregisteredEmailAntiEnumeration200"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 20. POST /auth/forgot-password - Invalid Email Format (422)" id="4d905d86-f3ca-40cd-a8af-9491c56a63c6" timestamp="2026-12-11T02:03:12.115Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="Status code is 422 Unprocessable Entity" time="0.005" classname="M1HealthAmpAuthentication20PostAuthForgotPasswordInvalidEmailFormat422"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 21. POST /auth/reset-password - Invalid Reset Token (400)" id="26041bba-0fa7-4bb1-8505-b16420af6e53" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="Status code is 400 Bad Request" time="0.007" classname="M1HealthAmpAuthentication21PostAuthResetPasswordInvalidResetToken400"/>
+    <testcase name="Error code is INVALID_TOKEN" time="0.007" classname="M1HealthAmpAuthentication21PostAuthResetPasswordInvalidResetToken400"/>
+  </testsuite>
+  <testsuite name="M1 - Health &amp; Authentication / 22. POST /auth/reset-password - Short New Password Validation (422)" id="da5819f5-75a6-41a8-8890-f74eab0888dc" timestamp="2026-12-11T02:03:12.115Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="Status code is 422 Unprocessable Entity" time="0.004" classname="M1HealthAmpAuthentication22PostAuthResetPasswordShortNewPasswordValidation422"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 23. GET /me - Unauthorized Without Token (401)" id="b5498255-f84d-47ab-b5c1-f644ebae9d52" timestamp="2026-12-11T02:03:12.115Z" tests="1" failures="0" errors="0" time="0.003">
+    <testcase name="Status code is 401 Unauthorized" time="0.003" classname="M1UserProfileAmpSettings23GetMeUnauthorizedWithoutToken401"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 24. GET /me - Invalid Bearer Token (401)" id="2a135276-2a6d-46c1-bdb4-a8cdeddda14a" timestamp="2026-12-11T02:03:12.115Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="Status code is 401 Unauthorized for invalid JWT" time="0.004" classname="M1UserProfileAmpSettings24GetMeInvalidBearerToken401"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 25. GET /me - Get Current User Profile (200)" id="cedd7d00-8064-4e10-aef8-e6173a3edab9" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 200 OK" time="0.008" classname="M1UserProfileAmpSettings25GetMeGetCurrentUserProfile200"/>
+    <testcase name="Profile matches registered user and saves userId" time="0.008" classname="M1UserProfileAmpSettings25GetMeGetCurrentUserProfile200"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 26. PATCH /me - Update Profile (200)" id="f4fa1aac-a013-41be-bd73-743f00f92d94" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.017">
+    <testcase name="Status code is 200 OK" time="0.017" classname="M1UserProfileAmpSettings26PatchMeUpdateProfile200"/>
+    <testcase name="Profile fields updated correctly" time="0.017" classname="M1UserProfileAmpSettings26PatchMeUpdateProfile200"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 27. PATCH /me - Partial Update Preserves Existing Preferences (200)" id="6b0144aa-5d84-40bf-a221-5c24f3f0c64e" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="Status code is 200 OK" time="0.012" classname="M1UserProfileAmpSettings27PatchMePartialUpdatePreservesExistingPreferences200"/>
+    <testcase name="fullName updated while interests remain intact" time="0.012" classname="M1UserProfileAmpSettings27PatchMePartialUpdatePreservesExistingPreferences200"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 28. PATCH /me - Empty fullName Validation Error (422)" id="f250daba-0d2f-4941-90e3-8878d57ee124" timestamp="2026-12-11T02:03:12.115Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 422 Unprocessable Entity" time="0.008" classname="M1UserProfileAmpSettings28PatchMeEmptyFullNameValidationError422"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 29. PATCH /me - Invalid Preference Keys (422)" id="54101310-f2e4-4a70-9445-447b9044a239" timestamp="2026-12-11T02:03:12.115Z" tests="1" failures="0" errors="0" time="0.007">
+    <testcase name="Status code is 422 Unprocessable Entity" time="0.007" classname="M1UserProfileAmpSettings29PatchMeInvalidPreferenceKeys422"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 30. GET /me/settings - Get Current User Settings (200)" id="73018fcf-3d48-47fe-90e0-42e86b7f3682" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="Status code is 200 OK" time="0.010" classname="M1UserProfileAmpSettings30GetMeSettingsGetCurrentUserSettings200"/>
+    <testcase name="Settings contain expected keys" time="0.010" classname="M1UserProfileAmpSettings30GetMeSettingsGetCurrentUserSettings200"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 31. PATCH /me/settings - Update Settings (200)" id="1f0bfda3-ba85-4980-97e0-8c67b039b783" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.014">
+    <testcase name="Status code is 200 OK" time="0.014" classname="M1UserProfileAmpSettings31PatchMeSettingsUpdateSettings200"/>
+    <testcase name="Settings updated accurately" time="0.014" classname="M1UserProfileAmpSettings31PatchMeSettingsUpdateSettings200"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 32. PATCH /me/settings - Invalid Setting Value (422)" id="6d7c90ea-cd23-4d84-9ea9-0292d15f7d02" timestamp="2026-12-11T02:03:12.115Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 422 Unprocessable Entity" time="0.009" classname="M1UserProfileAmpSettings32PatchMeSettingsInvalidSettingValue422"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 33. POST /me/avatar - Unauthorized Without Token (401)" id="ab2be2b3-99e6-4a18-a450-8298ecfc1fa0" timestamp="2026-12-11T02:03:12.115Z" tests="1" failures="0" errors="0" time="0.049">
+    <testcase name="Status code is 401 Unauthorized" time="0.049" classname="M1UserProfileAmpSettings33PostMeAvatarUnauthorizedWithoutToken401"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 34. POST /me/avatar - Invalid File Type (400)" id="f0b69781-5dd7-45c3-986b-7d098dc1e609" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.051">
+    <testcase name="Status code is 400 Bad Request" time="0.051" classname="M1UserProfileAmpSettings34PostMeAvatarInvalidFileType400"/>
+    <testcase name="Error code is INVALID_IMAGE_TYPE" time="0.051" classname="M1UserProfileAmpSettings34PostMeAvatarInvalidFileType400"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 35. POST /me/avatar - Upload Avatar Image (200)" id="0dda8d28-3ea4-431b-8123-9d0a2dcee0b9" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.057">
+    <testcase name="Status code is 200 OK" time="0.057" classname="M1UserProfileAmpSettings35PostMeAvatarUploadAvatarImage200"/>
+    <testcase name="Response contains avatarUrl" time="0.057" classname="M1UserProfileAmpSettings35PostMeAvatarUploadAvatarImage200"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 36. POST /me/change-password - Wrong Old Password (400)" id="87392597-c599-4caf-8805-52acf196f892" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.056">
+    <testcase name="Status code is 400 Bad Request" time="0.056" classname="M1UserProfileAmpSettings36PostMeChangePasswordWrongOldPassword400"/>
+    <testcase name="Error code is INVALID_OLD_PASSWORD" time="0.056" classname="M1UserProfileAmpSettings36PostMeChangePasswordWrongOldPassword400"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 37. POST /me/change-password - Same As Old Password (400)" id="ee7142c2-bb36-4401-b076-b474999b6dfe" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.055">
+    <testcase name="Status code is 400 Bad Request" time="0.055" classname="M1UserProfileAmpSettings37PostMeChangePasswordSameAsOldPassword400"/>
+    <testcase name="Error code is PASSWORD_SAME_AS_OLD" time="0.055" classname="M1UserProfileAmpSettings37PostMeChangePasswordSameAsOldPassword400"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 38. POST /me/change-password - Weak New Password (400)" id="2df8b914-68b1-4357-b3e3-cae77f2a151b" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.055">
+    <testcase name="Status code is 400 Bad Request" time="0.055" classname="M1UserProfileAmpSettings38PostMeChangePasswordWeakNewPassword400"/>
+    <testcase name="Error code is PASSWORD_TOO_WEAK" time="0.055" classname="M1UserProfileAmpSettings38PostMeChangePasswordWeakNewPassword400"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 39. POST /me/change-password - Short New Password (422)" id="2a7df037-469c-4705-bfa4-be9b4ee921dd" timestamp="2026-12-11T02:03:12.115Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 422 Unprocessable Entity" time="0.009" classname="M1UserProfileAmpSettings39PostMeChangePasswordShortNewPassword422"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 40. POST /me/change-password - Change Password Success (200)" id="06f72749-161b-49c9-9d6e-f7651904d0a5" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.097">
+    <testcase name="Status code is 200 OK" time="0.097" classname="M1UserProfileAmpSettings40PostMeChangePasswordChangePasswordSuccess200"/>
+    <testcase name="Success message returned" time="0.097" classname="M1UserProfileAmpSettings40PostMeChangePasswordChangePasswordSuccess200"/>
+  </testsuite>
+  <testsuite name="M1 - User Profile &amp; Settings / 41. POST /auth/login - Verify Login With New Password (200)" id="df7bb1d6-d6b3-4d6a-9b08-5d15866d4e79" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.050">
+    <testcase name="Status code is 200 OK with new password" time="0.050" classname="M1UserProfileAmpSettings41PostAuthLoginVerifyLoginWithNewPassword200"/>
+    <testcase name="Tokens refreshed after password change" time="0.050" classname="M1UserProfileAmpSettings41PostAuthLoginVerifyLoginWithNewPassword200"/>
+  </testsuite>
+  <testsuite name="M1 - Logout &amp; Token Revocation / 57. POST /auth/logout - Revoke Refresh Token (200)" id="ebb1e8b3-b47f-4c3a-8b3b-f44752519a24" timestamp="2026-12-11T02:03:12.115Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="Status code is 200 OK" time="0.007" classname="M1LogoutAmpTokenRevocation57PostAuthLogoutRevokeRefreshToken200"/>
+    <testcase name="Logout confirmation message returned" time="0.007" classname="M1LogoutAmpTokenRevocation57PostAuthLogoutRevokeRefreshToken200"/>
+  </testsuite>
+  <testsuite name="M1 - Logout &amp; Token Revocation / 58. POST /auth/refresh - Revoked Token Rejected (401)" id="6c83d32e-081b-4b7c-a607-f41c093687b9" timestamp="2026-12-11T02:03:12.115Z" tests="1" failures="0" errors="0" time="0.010">
+    <testcase name="Status code is 401 Unauthorized after logout" time="0.010" classname="M1LogoutAmpTokenRevocation58PostAuthRefreshRevokedTokenRejected401"/>
+  </testsuite>
+</testsuites>
