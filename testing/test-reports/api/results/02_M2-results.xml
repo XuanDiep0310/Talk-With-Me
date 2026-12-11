@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="02_M2_Onboarding_Placement" tests="16" time="0.273">
+  <testsuite name="00 - Setup Fresh Learner / 00.1 POST /auth/register - Setup Fresh Learner for M2 (201)" id="79e479b4-6fe4-40cf-a24d-66d10bfbd06f" timestamp="2026-12-11T02:03:21.524Z" tests="2" failures="0" errors="0" time="0.087">
+    <testcase name="Status code is 201 Created" time="0.087" classname="00SetupFreshLearner001PostAuthRegisterSetupFreshLearnerForM2201"/>
+    <testcase name="Response contains valid TokenResponse" time="0.087" classname="00SetupFreshLearner001PostAuthRegisterSetupFreshLearnerForM2201"/>
+  </testsuite>
+  <testsuite name="M2 - Onboarding &amp; Placement Test / 42. GET /onboarding/options - Get Onboarding Catalog (200)" id="ef8b7fd2-1970-4c84-961f-14af182e7f12" timestamp="2026-12-11T02:03:21.524Z" tests="2" failures="0" errors="0" time="0.023">
+    <testcase name="Status code is 200 OK" time="0.023" classname="M2OnboardingAmpPlacementTest42GetOnboardingOptionsGetOnboardingCatalog200"/>
+    <testcase name="Catalog contains interests, goals, weakPoints, cefrLevels, prompts" time="0.023" classname="M2OnboardingAmpPlacementTest42GetOnboardingOptionsGetOnboardingCatalog200"/>
+  </testsuite>
+  <testsuite name="M2 - Onboarding &amp; Placement Test / 43. POST /me/onboarding/complete - Fail Without Level Set (422)" id="e2581c97-f769-433f-b25a-f9e525824d08" timestamp="2026-12-11T02:03:21.524Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="Status code is 422 when CEFR level is not set yet" time="0.010" classname="M2OnboardingAmpPlacementTest43PostMeOnboardingCompleteFailWithoutLevelSet422"/>
+    <testcase name="Error code is ONBOARDING_LEVEL_MISSING" time="0.010" classname="M2OnboardingAmpPlacementTest43PostMeOnboardingCompleteFailWithoutLevelSet422"/>
+  </testsuite>
+  <testsuite name="M2 - Onboarding &amp; Placement Test / 44. PUT /me/preferences - Unauthorized Without Token (401)" id="f977660b-39a5-407e-8bda-d056327325ad" timestamp="2026-12-11T02:03:21.524Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="Status code is 401 Unauthorized" time="0.004" classname="M2OnboardingAmpPlacementTest44PutMePreferencesUnauthorizedWithoutToken401"/>
+  </testsuite>
+  <testsuite name="M2 - Onboarding &amp; Placement Test / 45. PUT /me/preferences - Empty Preferences Validation Error (422)" id="6675b4c2-33dd-4b31-9a5f-06be41ff087e" timestamp="2026-12-11T02:03:21.524Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 422 Unprocessable Entity" time="0.008" classname="M2OnboardingAmpPlacementTest45PutMePreferencesEmptyPreferencesValidationError422"/>
+  </testsuite>
+  <testsuite name="M2 - Onboarding &amp; Placement Test / 46. PUT /me/preferences - Save Onboarding Preferences (200)" id="f891d736-b835-4eb8-8c11-369946869751" timestamp="2026-12-11T02:03:21.524Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 200 OK" time="0.009" classname="M2OnboardingAmpPlacementTest46PutMePreferencesSaveOnboardingPreferences200"/>
+    <testcase name="Preferences saved and echoed" time="0.009" classname="M2OnboardingAmpPlacementTest46PutMePreferencesSaveOnboardingPreferences200"/>
+  </testsuite>
+  <testsuite name="M2 - Onboarding &amp; Placement Test / 47. POST /placement-tests - Unauthorized Without Token (401)" id="4183ed19-215e-4172-bf0f-6b8cc20bd5a6" timestamp="2026-12-11T02:03:21.524Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="Status code is 401 Unauthorized" time="0.005" classname="M2OnboardingAmpPlacementTest47PostPlacementTestsUnauthorizedWithoutToken401"/>
+  </testsuite>
+  <testsuite name="M2 - Onboarding &amp; Placement Test / 48. POST /placement-tests - Create Placement Test (201)" id="46244aec-dcd6-419e-97e2-6a0e8e2935a1" timestamp="2026-12-11T02:03:21.524Z" tests="2" failures="0" errors="0" time="0.017">
+    <testcase name="Status code is 201 Created" time="0.017" classname="M2OnboardingAmpPlacementTest48PostPlacementTestsCreatePlacementTest201"/>
+    <testcase name="Placement test created and placementTestId saved" time="0.017" classname="M2OnboardingAmpPlacementTest48PostPlacementTestsCreatePlacementTest201"/>
+  </testsuite>
+  <testsuite name="M2 - Onboarding &amp; Placement Test / 49. POST /placement-tests/:id/answers - Non-existent Test ID (404)" id="eb1952b1-639c-4383-b0f2-d3358af936fa" timestamp="2026-12-11T02:03:21.524Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="Status code is 404 Not Found" time="0.012" classname="M2OnboardingAmpPlacementTest49PostPlacementTestsIdAnswersNonExistentTestId404"/>
+    <testcase name="Error code is PLACEMENT_TEST_NOT_FOUND" time="0.012" classname="M2OnboardingAmpPlacementTest49PostPlacementTestsIdAnswersNonExistentTestId404"/>
+  </testsuite>
+  <testsuite name="M2 - Onboarding &amp; Placement Test / 50. POST /placement-tests/:id/answers - Submit Placement Answer (200)" id="369a8808-eaa8-4010-90b4-6f7891175867" timestamp="2026-12-11T02:03:21.524Z" tests="2" failures="0" errors="0" time="0.022">
+    <testcase name="Status code is 200 OK" time="0.022" classname="M2OnboardingAmpPlacementTest50PostPlacementTestsIdAnswersSubmitPlacementAnswer200"/>
+    <testcase name="Answer recorded with estimated level and saves answerId" time="0.022" classname="M2OnboardingAmpPlacementTest50PostPlacementTestsIdAnswersSubmitPlacementAnswer200"/>
+  </testsuite>
+  <testsuite name="M2 - Onboarding &amp; Placement Test / 51. POST /placement-tests/:id/answers - Idempotent Retry Same requestId (200)" id="b0841649-0641-4e70-8bb6-8b2cc9e9eccf" timestamp="2026-12-11T02:03:21.524Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="Status code is 200 OK on idempotent retry" time="0.012" classname="M2OnboardingAmpPlacementTest51PostPlacementTestsIdAnswersIdempotentRetrySameRequestId200"/>
+    <testcase name="Returns the exact same answer id without duplication" time="0.012" classname="M2OnboardingAmpPlacementTest51PostPlacementTestsIdAnswersIdempotentRetrySameRequestId200"/>
+  </testsuite>
+  <testsuite name="M2 - Onboarding &amp; Placement Test / 52. POST /placement-tests/:id/complete - Complete Placement Test (200)" id="7ec21a4d-b39d-43cb-8c3d-673609ead02b" timestamp="2026-12-11T02:03:21.524Z" tests="2" failures="0" errors="0" time="0.025">
+    <testcase name="Status code is 200 OK" time="0.025" classname="M2OnboardingAmpPlacementTest52PostPlacementTestsIdCompleteCompletePlacementTest200"/>
+    <testcase name="Placement completion returns estimatedLevel and score" time="0.025" classname="M2OnboardingAmpPlacementTest52PostPlacementTestsIdCompleteCompletePlacementTest200"/>
+  </testsuite>
+  <testsuite name="M2 - Onboarding &amp; Placement Test / 53. POST /placement-tests/:id/complete - Idempotent Retry on Completed Test (200)" id="16504aa9-89c6-4e04-ba4c-056fc0469936" timestamp="2026-12-11T02:03:21.524Z" tests="2" failures="0" errors="0" time="0.014">
+    <testcase name="Status code is 200 OK (idempotent completion)" time="0.014" classname="M2OnboardingAmpPlacementTest53PostPlacementTestsIdCompleteIdempotentRetryOnCompletedTest200"/>
+    <testcase name="Returns consistent testId and estimatedLevel" time="0.014" classname="M2OnboardingAmpPlacementTest53PostPlacementTestsIdCompleteIdempotentRetryOnCompletedTest200"/>
+  </testsuite>
+  <testsuite name="M2 - Onboarding &amp; Placement Test / 54. PUT /me/level - Invalid CEFR Level (422)" id="351a22f8-9c18-4e26-b8f9-019da87b5e0f" timestamp="2026-12-11T02:03:21.524Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="Status code is 422 Unprocessable Entity" time="0.007" classname="M2OnboardingAmpPlacementTest54PutMeLevelInvalidCefrLevel422"/>
+    <testcase name="Error code is INVALID_LEVEL" time="0.007" classname="M2OnboardingAmpPlacementTest54PutMeLevelInvalidCefrLevel422"/>
+  </testsuite>
+  <testsuite name="M2 - Onboarding &amp; Placement Test / 55. PUT /me/level - Self Assign CEFR Level (200)" id="9078b6ea-bd36-42c8-ae7a-eafbdc1a14cd" timestamp="2026-12-11T02:03:21.524Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 200 OK" time="0.009" classname="M2OnboardingAmpPlacementTest55PutMeLevelSelfAssignCefrLevel200"/>
+    <testcase name="CEFR level updated to B1" time="0.009" classname="M2OnboardingAmpPlacementTest55PutMeLevelSelfAssignCefrLevel200"/>
+  </testsuite>
+  <testsuite name="M2 - Onboarding &amp; Placement Test / 56. POST /me/onboarding/complete - Complete Onboarding (200)" id="e374af50-b66c-4648-8836-6c3a03828a3a" timestamp="2026-12-11T02:03:21.524Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 200 OK" time="0.009" classname="M2OnboardingAmpPlacementTest56PostMeOnboardingCompleteCompleteOnboarding200"/>
+    <testcase name="Onboarding marked as completed" time="0.009" classname="M2OnboardingAmpPlacementTest56PostMeOnboardingCompleteCompleteOnboarding200"/>
+  </testsuite>
+</testsuites>
