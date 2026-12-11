@@ -1,161 +1,163 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="05_M5_Dashboard_Gamification" tests="25" time="0.425">
-  <testsuite name="00 - Setup &amp; Authentication / 00.1 Register Fresh Learner" id="1236790c-689c-416e-9d18-bdb117f5c8ad" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.074">
-    <testcase name="Status code is 201 Created" time="0.074" classname="00SetupAmpAuthentication001RegisterFreshLearner"/>
-    <testcase name="Content-Type is application/json" time="0.074" classname="00SetupAmpAuthentication001RegisterFreshLearner"/>
-    <testcase name="Returns accessToken and refreshToken" time="0.074" classname="00SetupAmpAuthentication001RegisterFreshLearner"/>
+<testsuites name="05_M5_Dashboard_Gamification" tests="32" time="4.819">
+  <testsuite name="00 - Setup &amp; Authentication / 00.1 Register Fresh Learner" id="7b4c25ec-1ca9-4fa2-884d-9b3be13ceb38" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.085">
+    <testcase name="Status code is 201 Created" time="0.085" classname="00SetupAmpAuthentication001RegisterFreshLearner"/>
+    <testcase name="Content-Type is application/json" time="0.085" classname="00SetupAmpAuthentication001RegisterFreshLearner"/>
+    <testcase name="Returns accessToken and refreshToken" time="0.085" classname="00SetupAmpAuthentication001RegisterFreshLearner"/>
   </testsuite>
-  <testsuite name="00 - Setup &amp; Authentication / 00.2 Get Current Learner Profile" id="99a5166d-4dca-4c2c-99e0-0b6ca646613d" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.007">
-    <testcase name="Status code is 200 OK" time="0.007" classname="00SetupAmpAuthentication002GetCurrentLearnerProfile"/>
-    <testcase name="Content-Type is application/json" time="0.007" classname="00SetupAmpAuthentication002GetCurrentLearnerProfile"/>
-    <testcase name="Role is LEARNER and onboarding not completed yet" time="0.007" classname="00SetupAmpAuthentication002GetCurrentLearnerProfile"/>
+  <testsuite name="00 - Setup &amp; Authentication / 00.2 Get Current Learner Profile" id="239e002d-03b1-47b2-92b1-e7a46419c8d9" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 200 OK" time="0.009" classname="00SetupAmpAuthentication002GetCurrentLearnerProfile"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="00SetupAmpAuthentication002GetCurrentLearnerProfile"/>
+    <testcase name="Role is LEARNER and onboarding not completed yet" time="0.009" classname="00SetupAmpAuthentication002GetCurrentLearnerProfile"/>
   </testsuite>
-  <testsuite name="00 - Setup &amp; Authentication / 00.3 [Negative] Create Coach Session Before Onboarding" id="73571d91-adda-479c-b77e-dead031ba4e5" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.008">
-    <testcase name="Status code is 400 Bad Request" time="0.008" classname="00SetupAmpAuthentication003NegativeCreateCoachSessionBeforeOnboarding"/>
-    <testcase name="Content-Type is application/json" time="0.008" classname="00SetupAmpAuthentication003NegativeCreateCoachSessionBeforeOnboarding"/>
-    <testcase name="Unified error body explains onboarding requirement" time="0.008" classname="00SetupAmpAuthentication003NegativeCreateCoachSessionBeforeOnboarding"/>
+  <testsuite name="00 - Setup &amp; Authentication / 00.3 [Negative] Create Coach Session Before Onboarding" id="d50b5df7-bc1d-4378-a715-8dd675e12a2c" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 400 Bad Request" time="0.009" classname="00SetupAmpAuthentication003NegativeCreateCoachSessionBeforeOnboarding"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="00SetupAmpAuthentication003NegativeCreateCoachSessionBeforeOnboarding"/>
+    <testcase name="Unified error body explains onboarding requirement" time="0.009" classname="00SetupAmpAuthentication003NegativeCreateCoachSessionBeforeOnboarding"/>
   </testsuite>
-  <testsuite name="00 - Setup &amp; Authentication / 00.4 Save Learner Preferences" id="f9eb07fa-8fa5-4e35-93c9-8e035182e31a" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.008">
-    <testcase name="Status code is 200 OK" time="0.008" classname="00SetupAmpAuthentication004SaveLearnerPreferences"/>
-    <testcase name="Content-Type is application/json" time="0.008" classname="00SetupAmpAuthentication004SaveLearnerPreferences"/>
-    <testcase name="Preferences saved as arrays (D-04)" time="0.008" classname="00SetupAmpAuthentication004SaveLearnerPreferences"/>
+  <testsuite name="00 - Setup &amp; Authentication / 00.4 Save Learner Preferences" id="739e1b3f-159a-4fb8-afe9-e4546cb9fb2d" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 200 OK" time="0.009" classname="00SetupAmpAuthentication004SaveLearnerPreferences"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="00SetupAmpAuthentication004SaveLearnerPreferences"/>
+    <testcase name="Preferences saved as arrays (D-04)" time="0.009" classname="00SetupAmpAuthentication004SaveLearnerPreferences"/>
   </testsuite>
-  <testsuite name="00 - Setup &amp; Authentication / 00.5 Set Learner Self Level" id="b191dd37-84a7-4598-9244-cba7e1f2b29a" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.011">
+  <testsuite name="00 - Setup &amp; Authentication / 00.5 Set Learner Self Level" id="47801dbd-4109-452b-944e-1b80c99832ba" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.011">
     <testcase name="Status code is 200 OK" time="0.011" classname="00SetupAmpAuthentication005SetLearnerSelfLevel"/>
     <testcase name="Content-Type is application/json" time="0.011" classname="00SetupAmpAuthentication005SetLearnerSelfLevel"/>
     <testcase name="CEFR level set to B1 with SELF source" time="0.011" classname="00SetupAmpAuthentication005SetLearnerSelfLevel"/>
   </testsuite>
-  <testsuite name="00 - Setup &amp; Authentication / 00.6 Complete Learner Onboarding" id="78483d01-bfeb-4358-8ab2-541edbc6a8f8" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.008">
-    <testcase name="Status code is 200 OK" time="0.008" classname="00SetupAmpAuthentication006CompleteLearnerOnboarding"/>
-    <testcase name="Content-Type is application/json" time="0.008" classname="00SetupAmpAuthentication006CompleteLearnerOnboarding"/>
-    <testcase name="Onboarding timestamp is populated" time="0.008" classname="00SetupAmpAuthentication006CompleteLearnerOnboarding"/>
+  <testsuite name="00 - Setup &amp; Authentication / 00.6 Complete Learner Onboarding" id="b7f2d491-ebcb-49c4-ba7f-5065ace90989" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 200 OK" time="0.009" classname="00SetupAmpAuthentication006CompleteLearnerOnboarding"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="00SetupAmpAuthentication006CompleteLearnerOnboarding"/>
+    <testcase name="Onboarding timestamp is populated" time="0.009" classname="00SetupAmpAuthentication006CompleteLearnerOnboarding"/>
   </testsuite>
-  <testsuite name="00 - Setup &amp; Authentication / 00.7 Admin Login" id="8d91e37b-4a0d-4f68-bf90-16cde1ca930e" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.050">
-    <testcase name="Status code is 200 OK" time="0.050" classname="00SetupAmpAuthentication007AdminLogin"/>
-    <testcase name="Content-Type is application/json" time="0.050" classname="00SetupAmpAuthentication007AdminLogin"/>
-    <testcase name="Admin accessToken is returned" time="0.050" classname="00SetupAmpAuthentication007AdminLogin"/>
+  <testsuite name="00 - Setup &amp; Authentication / 00.7 Admin Login" id="22529641-4405-4261-98be-a61de1b07f2a" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.054">
+    <testcase name="Status code is 200 OK" time="0.054" classname="00SetupAmpAuthentication007AdminLogin"/>
+    <testcase name="Content-Type is application/json" time="0.054" classname="00SetupAmpAuthentication007AdminLogin"/>
+    <testcase name="Admin accessToken is returned" time="0.054" classname="00SetupAmpAuthentication007AdminLogin"/>
   </testsuite>
-  <testsuite name="00 - Setup &amp; Authentication / 00.8 Get Admin Profile" id="2e7c0a88-8308-4518-a50f-49012992d199" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.007">
+  <testsuite name="00 - Setup &amp; Authentication / 00.8 Get Admin Profile" id="74dabf00-0ad6-444c-bfe5-962f4b7c91bf" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.007">
     <testcase name="Status code is 200 OK" time="0.007" classname="00SetupAmpAuthentication008GetAdminProfile"/>
     <testcase name="Content-Type is application/json" time="0.007" classname="00SetupAmpAuthentication008GetAdminProfile"/>
     <testcase name="Authenticated user has ADMIN role" time="0.007" classname="00SetupAmpAuthentication008GetAdminProfile"/>
   </testsuite>
-  <testsuite name="00 - Setup &amp; Authentication / 00.9 Setup: Get Coach Topics" id="2012cab4-071d-4821-97db-140b53b4ff1d" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.014">
+  <testsuite name="00 - Setup &amp; Authentication / 00.9 Setup: Get Coach Topics" id="fca4e952-3439-4a4b-a473-fce3492b2cd2" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.014">
     <testcase name="Status code is 200 OK" time="0.014" classname="00SetupAmpAuthentication009SetupGetCoachTopics"/>
     <testcase name="Content-Type is application/json" time="0.014" classname="00SetupAmpAuthentication009SetupGetCoachTopics"/>
     <testcase name="Topics response contains recommended and groups" time="0.014" classname="00SetupAmpAuthentication009SetupGetCoachTopics"/>
   </testsuite>
-  <testsuite name="00 - Setup &amp; Authentication / 00.10 Setup: Create Coach Session for Daily Mission" id="7de866b9-15ef-4cd1-abcb-2a029cc9e4a0" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.028">
-    <testcase name="Status code is 201 Created" time="0.028" classname="00SetupAmpAuthentication0010SetupCreateCoachSessionForDailyMission"/>
-    <testcase name="Content-Type is application/json" time="0.028" classname="00SetupAmpAuthentication0010SetupCreateCoachSessionForDailyMission"/>
-    <testcase name="Session created with AI greeting and CREATED state" time="0.028" classname="00SetupAmpAuthentication0010SetupCreateCoachSessionForDailyMission"/>
+  <testsuite name="00 - Setup &amp; Authentication / 00.10 Setup: Create Coach Session for Daily Mission" id="e5ed1da0-9458-470a-8c2c-10a0077ace0c" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.030">
+    <testcase name="Status code is 201 Created" time="0.030" classname="00SetupAmpAuthentication0010SetupCreateCoachSessionForDailyMission"/>
+    <testcase name="Content-Type is application/json" time="0.030" classname="00SetupAmpAuthentication0010SetupCreateCoachSessionForDailyMission"/>
+    <testcase name="Session created with AI greeting and CREATED state" time="0.030" classname="00SetupAmpAuthentication0010SetupCreateCoachSessionForDailyMission"/>
   </testsuite>
-  <testsuite name="00 - Setup &amp; Authentication / 00.11 Setup: End Coach Session to Complete Daily Mission" id="2b31b921-ee59-44bd-a3eb-d3d8306edc78" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.016">
-    <testcase name="Status code is 200 OK" time="0.016" classname="00SetupAmpAuthentication0011SetupEndCoachSessionToCompleteDailyMission"/>
-    <testcase name="Content-Type is application/json" time="0.016" classname="00SetupAmpAuthentication0011SetupEndCoachSessionToCompleteDailyMission"/>
-    <testcase name="Session transitioned to ENDED" time="0.016" classname="00SetupAmpAuthentication0011SetupEndCoachSessionToCompleteDailyMission"/>
+  <testsuite name="00 - Setup &amp; Authentication / 00.11 Setup: End Coach Session to Complete Daily Mission" id="8ddabcd0-66ec-4931-9741-6eaed46e470f" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.019">
+    <testcase name="Status code is 200 OK" time="0.019" classname="00SetupAmpAuthentication0011SetupEndCoachSessionToCompleteDailyMission"/>
+    <testcase name="Content-Type is application/json" time="0.019" classname="00SetupAmpAuthentication0011SetupEndCoachSessionToCompleteDailyMission"/>
+    <testcase name="Session transitioned to ENDED" time="0.019" classname="00SetupAmpAuthentication0011SetupEndCoachSessionToCompleteDailyMission"/>
   </testsuite>
-  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.1 Get Dashboard" id="141a80c0-a58b-4b61-979e-38dc4a870e86" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.036">
-    <testcase name="Status code is 200 OK" time="0.036" classname="M5DashboardProgressAmpGamificationM51GetDashboard"/>
-    <testcase name="Content-Type is application/json" time="0.036" classname="M5DashboardProgressAmpGamificationM51GetDashboard"/>
-    <testcase name="Dashboard returns all required widgets" time="0.036" classname="M5DashboardProgressAmpGamificationM51GetDashboard"/>
+  <testsuite name="00 - Setup &amp; Authentication / 00.12 Setup: Pick Scenario for Daily Mission" id="ce57fdfd-e48e-4698-ae2a-7c6d25aef478" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.023">
+    <testcase name="Status code is 200 OK" time="0.023" classname="00SetupAmpAuthentication0012SetupPickScenarioForDailyMission"/>
+    <testcase name="Content-Type is application/json" time="0.023" classname="00SetupAmpAuthentication0012SetupPickScenarioForDailyMission"/>
+    <testcase name="Scenario library is not empty" time="0.023" classname="00SetupAmpAuthentication0012SetupPickScenarioForDailyMission"/>
   </testsuite>
-  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.2 [Negative] Get Dashboard Without Token" id="76dd0d12-4083-45a6-a4f0-dfe28b7b1fe2" timestamp="2026-12-11T02:03:35.493Z" tests="2" failures="0" errors="0" time="0.004">
-    <testcase name="Status code is 401 Unauthorized" time="0.004" classname="M5DashboardProgressAmpGamificationM52NegativeGetDashboardWithoutToken"/>
-    <testcase name="Content-Type is application/json" time="0.004" classname="M5DashboardProgressAmpGamificationM52NegativeGetDashboardWithoutToken"/>
+  <testsuite name="00 - Setup &amp; Authentication / 00.13 Setup: Start Roleplay Session" id="f2cb68eb-4a06-46b6-bb1b-b6afe988e76b" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.029">
+    <testcase name="Status code is 201 Created" time="0.029" classname="00SetupAmpAuthentication0013SetupStartRoleplaySession"/>
+    <testcase name="Content-Type is application/json" time="0.029" classname="00SetupAmpAuthentication0013SetupStartRoleplaySession"/>
+    <testcase name="Roleplay session created" time="0.029" classname="00SetupAmpAuthentication0013SetupStartRoleplaySession"/>
   </testsuite>
-  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.3 Get Progress Summary" id="fe7043b5-0a60-476f-b20d-2e9b89d1f2b9" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.016">
-    <testcase name="Status code is 200 OK" time="0.016" classname="M5DashboardProgressAmpGamificationM53GetProgressSummary"/>
-    <testcase name="Content-Type is application/json" time="0.016" classname="M5DashboardProgressAmpGamificationM53GetProgressSummary"/>
-    <testcase name="Progress summary includes XP, streak, level, and session counts" time="0.016" classname="M5DashboardProgressAmpGamificationM53GetProgressSummary"/>
+  <testsuite name="00 - Setup &amp; Authentication / 00.13.1 Setup: Add Roleplay User Transcript Segment 1" id="93885417-01f4-4cd2-932c-cb48af5478bd" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.024">
+    <testcase name="Status code is 201 Created" time="0.024" classname="00SetupAmpAuthentication00131SetupAddRoleplayUserTranscriptSegment1"/>
+    <testcase name="Content-Type is application/json" time="0.024" classname="00SetupAmpAuthentication00131SetupAddRoleplayUserTranscriptSegment1"/>
+    <testcase name="Segment saved" time="0.024" classname="00SetupAmpAuthentication00131SetupAddRoleplayUserTranscriptSegment1"/>
   </testsuite>
-  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.4 Get Progress Skills" id="b0bd13b1-f6d1-4a15-9f3a-8610b9bcf884" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.010">
-    <testcase name="Status code is 200 OK" time="0.010" classname="M5DashboardProgressAmpGamificationM54GetProgressSkills"/>
-    <testcase name="Content-Type is application/json" time="0.010" classname="M5DashboardProgressAmpGamificationM54GetProgressSkills"/>
-    <testcase name="Returns 5 communication skills" time="0.010" classname="M5DashboardProgressAmpGamificationM54GetProgressSkills"/>
+  <testsuite name="00 - Setup &amp; Authentication / 00.13.2 Setup: Add Roleplay User Transcript Segment 2" id="0ce6dde3-2f2e-4d61-a9ae-f758641d921b" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.018">
+    <testcase name="Status code is 201 Created" time="0.018" classname="00SetupAmpAuthentication00132SetupAddRoleplayUserTranscriptSegment2"/>
+    <testcase name="Content-Type is application/json" time="0.018" classname="00SetupAmpAuthentication00132SetupAddRoleplayUserTranscriptSegment2"/>
+    <testcase name="Segment saved" time="0.018" classname="00SetupAmpAuthentication00132SetupAddRoleplayUserTranscriptSegment2"/>
   </testsuite>
-  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.5 Get Progress History" id="5e1d80b1-d7c5-48ac-bf0c-548748e04aff" timestamp="2026-12-11T02:03:35.493Z" tests="4" failures="0" errors="0" time="0.010">
-    <testcase name="Status code is 200 OK" time="0.010" classname="M5DashboardProgressAmpGamificationM55GetProgressHistory"/>
-    <testcase name="Content-Type is application/json" time="0.010" classname="M5DashboardProgressAmpGamificationM55GetProgressHistory"/>
-    <testcase name="Cache-Control enforces no-store" time="0.010" classname="M5DashboardProgressAmpGamificationM55GetProgressHistory"/>
-    <testcase name="Paginated history includes items and hasMore flag" time="0.010" classname="M5DashboardProgressAmpGamificationM55GetProgressHistory"/>
+  <testsuite name="00 - Setup &amp; Authentication / 00.13.3 Setup: Add Roleplay User Transcript Segment 3" id="5992ce9d-b216-40af-87aa-00ff92e12142" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.020">
+    <testcase name="Status code is 201 Created" time="0.020" classname="00SetupAmpAuthentication00133SetupAddRoleplayUserTranscriptSegment3"/>
+    <testcase name="Content-Type is application/json" time="0.020" classname="00SetupAmpAuthentication00133SetupAddRoleplayUserTranscriptSegment3"/>
+    <testcase name="Segment saved" time="0.020" classname="00SetupAmpAuthentication00133SetupAddRoleplayUserTranscriptSegment3"/>
   </testsuite>
-  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.6 Get Learner Model" id="9c4b50ae-845f-499f-a429-3dedd5973abb" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.025">
-    <testcase name="Status code is 200 OK" time="0.025" classname="M5DashboardProgressAmpGamificationM56GetLearnerModel"/>
-    <testcase name="Content-Type is application/json" time="0.025" classname="M5DashboardProgressAmpGamificationM56GetLearnerModel"/>
-    <testcase name="Learner model includes estimatedCefr and recommendations" time="0.025" classname="M5DashboardProgressAmpGamificationM56GetLearnerModel"/>
+  <testsuite name="00 - Setup &amp; Authentication / 00.14 Setup: End Roleplay Session" id="dbe83559-c46e-4243-ac92-7046a7a08b8c" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="4.259">
+    <testcase name="Status code is 200 OK" time="4.259" classname="00SetupAmpAuthentication0014SetupEndRoleplaySession"/>
+    <testcase name="Content-Type is application/json" time="4.259" classname="00SetupAmpAuthentication0014SetupEndRoleplaySession"/>
+    <testcase name="Roleplay session ENDED" time="4.259" classname="00SetupAmpAuthentication0014SetupEndRoleplaySession"/>
   </testsuite>
-  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.7 Get Gamification Summary" id="78911118-8986-4183-a4fc-e5d94c7f0ef0" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.016">
-    <testcase name="Status code is 200 OK" time="0.016" classname="M5DashboardProgressAmpGamificationM57GetGamificationSummary"/>
-    <testcase name="Content-Type is application/json" time="0.016" classname="M5DashboardProgressAmpGamificationM57GetGamificationSummary"/>
-    <testcase name="Gamification summary follows D-02 level conditions" time="0.016" classname="M5DashboardProgressAmpGamificationM57GetGamificationSummary"/>
+  <testsuite name="00 - Setup &amp; Authentication / 00.15 Setup: Await Roleplay Evaluation Completed" id="61328137-2800-4798-9066-3ef6a402e0f5" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.016">
+    <testcase name="Status code is 200 OK" time="0.016" classname="00SetupAmpAuthentication0015SetupAwaitRoleplayEvaluationCompleted"/>
+    <testcase name="Content-Type is application/json" time="0.016" classname="00SetupAmpAuthentication0015SetupAwaitRoleplayEvaluationCompleted"/>
+    <testcase name="Evaluation completed with an overall score" time="0.016" classname="00SetupAmpAuthentication0015SetupAwaitRoleplayEvaluationCompleted"/>
   </testsuite>
-  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.8 Get Today's Missions" id="a1bb42c6-fb0f-4077-876b-5584c296be84" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.011">
-    <testcase name="Status code is 200 OK" time="0.011" classname="M5DashboardProgressAmpGamificationM58GetTodaysMissions"/>
-    <testcase name="Content-Type is application/json" time="0.011" classname="M5DashboardProgressAmpGamificationM58GetTodaysMissions"/>
-    <testcase name="Returns 3 daily missions with progress metadata" time="0.011" classname="M5DashboardProgressAmpGamificationM58GetTodaysMissions"/>
+  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.1 Get Dashboard" id="1f33c057-cf37-4230-9eba-e0b49278e644" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.030">
+    <testcase name="Status code is 200 OK" time="0.030" classname="M5DashboardProgressAmpGamificationM51GetDashboard"/>
+    <testcase name="Content-Type is application/json" time="0.030" classname="M5DashboardProgressAmpGamificationM51GetDashboard"/>
+    <testcase name="Dashboard returns all required widgets" time="0.030" classname="M5DashboardProgressAmpGamificationM51GetDashboard"/>
   </testsuite>
-  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.9 Claim Completed Daily Mission" id="9d8aea92-70fb-4964-8aea-3c8ea8534d20" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="2" errors="0" time="0.012">
-    <testcase name="Status code is 200 OK" time="0.012" classname="M5DashboardProgressAmpGamificationM59ClaimCompletedDailyMission">
-      <failure type="AssertionFailure" message="expected response to have status code 200 but got 409">
-        <![CDATA[Failed 1 times.]]>
-        <![CDATA[Collection JSON ID: talkwithme-05-m5-dashboard-gamification.]]>
-        <![CDATA[Collection name: 05_M5_Dashboard_Gamification.]]>
-        <![CDATA[Request name: M5 - Dashboard, Progress & Gamification / M5.9 Claim Completed Daily Mission.]]>
-        <![CDATA[Test description: Status code is 200 OK.]]>
-        <![CDATA[Error message: expected response to have status code 200 but got 409.]]>
-        <![CDATA[Stacktrace: AssertionError: expected response to have status code 200 but got 409
-   at Object.eval sandbox-script.js:1:20).]]>
-      </failure>
-    </testcase>
-    <testcase name="Content-Type is application/json" time="0.012" classname="M5DashboardProgressAmpGamificationM59ClaimCompletedDailyMission"/>
-    <testcase name="Mission claimed and XP awarded" time="0.012" classname="M5DashboardProgressAmpGamificationM59ClaimCompletedDailyMission">
-      <failure type="AssertionFailure" message="expected undefined to deeply equal '2ca687c0-546d-405c-99df-463b8f35cc12'">
-        <![CDATA[Failed 1 times.]]>
-        <![CDATA[Collection JSON ID: talkwithme-05-m5-dashboard-gamification.]]>
-        <![CDATA[Collection name: 05_M5_Dashboard_Gamification.]]>
-        <![CDATA[Request name: M5 - Dashboard, Progress & Gamification / M5.9 Claim Completed Daily Mission.]]>
-        <![CDATA[Test description: Mission claimed and XP awarded.]]>
-        <![CDATA[Error message: expected undefined to deeply equal '2ca687c0-546d-405c-99df-463b8f35cc12'.]]>
-        <![CDATA[Stacktrace: AssertionError: expected undefined to deeply equal '2ca687c0-546d-405c-99df-463b8f35cc12'
-   at Object.eval sandbox-script.js:3:20).]]>
-      </failure>
-    </testcase>
+  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.2 [Negative] Get Dashboard Without Token" id="6a3a2f12-7939-4895-9616-d354a8470d23" timestamp="2026-12-11T02:25:19.073Z" tests="2" failures="0" errors="0" time="0.003">
+    <testcase name="Status code is 401 Unauthorized" time="0.003" classname="M5DashboardProgressAmpGamificationM52NegativeGetDashboardWithoutToken"/>
+    <testcase name="Content-Type is application/json" time="0.003" classname="M5DashboardProgressAmpGamificationM52NegativeGetDashboardWithoutToken"/>
   </testsuite>
-  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.10 [Negative] Re-claim Already Claimed Mission (409)" id="c5408a92-878c-4487-b294-f68493dd48c0" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="1" errors="0" time="0.011">
-    <testcase name="Status code is 409 Conflict" time="0.011" classname="M5DashboardProgressAmpGamificationM510NegativeReClaimAlreadyClaimedMission409"/>
-    <testcase name="Content-Type is application/json" time="0.011" classname="M5DashboardProgressAmpGamificationM510NegativeReClaimAlreadyClaimedMission409"/>
-    <testcase name="Error code is MISSION_ALREADY_CLAIMED" time="0.011" classname="M5DashboardProgressAmpGamificationM510NegativeReClaimAlreadyClaimedMission409">
-      <failure type="AssertionFailure" message="expected 'MISSION_NOT_COMPLETED' to deeply equal 'MISSION_ALREADY_CLAIMED'">
-        <![CDATA[Failed 1 times.]]>
-        <![CDATA[Collection JSON ID: talkwithme-05-m5-dashboard-gamification.]]>
-        <![CDATA[Collection name: 05_M5_Dashboard_Gamification.]]>
-        <![CDATA[Request name: M5 - Dashboard, Progress & Gamification / M5.10 [Negative] Re-claim Already Claimed Mission (409).]]>
-        <![CDATA[Test description: Error code is MISSION_ALREADY_CLAIMED.]]>
-        <![CDATA[Error message: expected 'MISSION_NOT_COMPLETED' to deeply equal 'MISSION_ALREADY_CLAIMED'.]]>
-        <![CDATA[Stacktrace: AssertionError: expected 'MISSION_NOT_COMPLETED' to deeply equal 'MISSION_ALREADY_CLAIMED'
-   at Object.eval sandbox-script.js:3:21).]]>
-      </failure>
-    </testcase>
+  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.3 Get Progress Summary" id="ff3c0e85-4447-4f3a-a076-5588f1a0b0c9" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="Status code is 200 OK" time="0.011" classname="M5DashboardProgressAmpGamificationM53GetProgressSummary"/>
+    <testcase name="Content-Type is application/json" time="0.011" classname="M5DashboardProgressAmpGamificationM53GetProgressSummary"/>
+    <testcase name="Progress summary includes XP, streak, level, and session counts" time="0.011" classname="M5DashboardProgressAmpGamificationM53GetProgressSummary"/>
   </testsuite>
-  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.11 [Negative] Claim Non-existent Mission (404)" id="9b5cbbf2-7825-4791-998b-0da2b42676e3" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.010">
-    <testcase name="Status code is 404 Not Found" time="0.010" classname="M5DashboardProgressAmpGamificationM511NegativeClaimNonExistentMission404"/>
-    <testcase name="Content-Type is application/json" time="0.010" classname="M5DashboardProgressAmpGamificationM511NegativeClaimNonExistentMission404"/>
-    <testcase name="Error code is MISSION_NOT_FOUND" time="0.010" classname="M5DashboardProgressAmpGamificationM511NegativeClaimNonExistentMission404"/>
+  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.4 Get Progress Skills" id="d7509466-6dfc-4f53-bc2e-887e5cab8e95" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.013">
+    <testcase name="Status code is 200 OK" time="0.013" classname="M5DashboardProgressAmpGamificationM54GetProgressSkills"/>
+    <testcase name="Content-Type is application/json" time="0.013" classname="M5DashboardProgressAmpGamificationM54GetProgressSkills"/>
+    <testcase name="Returns 5 communication skills" time="0.013" classname="M5DashboardProgressAmpGamificationM54GetProgressSkills"/>
   </testsuite>
-  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.12 Get Badges" id="3f018d9c-e0bd-4640-b771-628443ce437f" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.012">
-    <testcase name="Status code is 200 OK" time="0.012" classname="M5DashboardProgressAmpGamificationM512GetBadges"/>
-    <testcase name="Content-Type is application/json" time="0.012" classname="M5DashboardProgressAmpGamificationM512GetBadges"/>
-    <testcase name="Badges catalog returned with earnedCount and totalCount" time="0.012" classname="M5DashboardProgressAmpGamificationM512GetBadges"/>
+  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.5 Get Progress History" id="7a3210ac-7368-4aab-a527-1da97e6def30" timestamp="2026-12-11T02:25:19.073Z" tests="4" failures="0" errors="0" time="0.012">
+    <testcase name="Status code is 200 OK" time="0.012" classname="M5DashboardProgressAmpGamificationM55GetProgressHistory"/>
+    <testcase name="Content-Type is application/json" time="0.012" classname="M5DashboardProgressAmpGamificationM55GetProgressHistory"/>
+    <testcase name="Cache-Control enforces no-store" time="0.012" classname="M5DashboardProgressAmpGamificationM55GetProgressHistory"/>
+    <testcase name="Paginated history includes items and hasMore flag" time="0.012" classname="M5DashboardProgressAmpGamificationM55GetProgressHistory"/>
   </testsuite>
-  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.13 Get XP History" id="7f1e0bfb-db3e-47f8-8680-a216b667056e" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.011">
-    <testcase name="Status code is 200 OK" time="0.011" classname="M5DashboardProgressAmpGamificationM513GetXpHistory"/>
-    <testcase name="Content-Type is application/json" time="0.011" classname="M5DashboardProgressAmpGamificationM513GetXpHistory"/>
-    <testcase name="XP ledger invariant: totalXp equals sum of transactions" time="0.011" classname="M5DashboardProgressAmpGamificationM513GetXpHistory"/>
+  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.6 Get Learner Model" id="ee7d60a3-7451-4e07-9cbf-9b8b5acc44ab" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.017">
+    <testcase name="Status code is 200 OK" time="0.017" classname="M5DashboardProgressAmpGamificationM56GetLearnerModel"/>
+    <testcase name="Content-Type is application/json" time="0.017" classname="M5DashboardProgressAmpGamificationM56GetLearnerModel"/>
+    <testcase name="Learner model includes estimatedCefr and recommendations" time="0.017" classname="M5DashboardProgressAmpGamificationM56GetLearnerModel"/>
   </testsuite>
-  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.14 Get Notifications" id="a60ef614-62ef-4ce6-bf5d-82a97c909a48" timestamp="2026-12-11T02:03:35.493Z" tests="3" failures="0" errors="0" time="0.010">
-    <testcase name="Status code is 200 OK" time="0.010" classname="M5DashboardProgressAmpGamificationM514GetNotifications"/>
-    <testcase name="Content-Type is application/json" time="0.010" classname="M5DashboardProgressAmpGamificationM514GetNotifications"/>
-    <testcase name="Notifications response contains list and unreadCount" time="0.010" classname="M5DashboardProgressAmpGamificationM514GetNotifications"/>
+  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.7 Get Gamification Summary" id="27f577a9-d1df-4923-8f71-4ef1816b66ab" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.012">
+    <testcase name="Status code is 200 OK" time="0.012" classname="M5DashboardProgressAmpGamificationM57GetGamificationSummary"/>
+    <testcase name="Content-Type is application/json" time="0.012" classname="M5DashboardProgressAmpGamificationM57GetGamificationSummary"/>
+    <testcase name="Gamification summary follows D-02 level conditions" time="0.012" classname="M5DashboardProgressAmpGamificationM57GetGamificationSummary"/>
+  </testsuite>
+  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.8 Get Today's Missions" id="4f775300-1d6d-416b-b335-bf5d44d6ecf1" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.012">
+    <testcase name="Status code is 200 OK" time="0.012" classname="M5DashboardProgressAmpGamificationM58GetTodaysMissions"/>
+    <testcase name="Content-Type is application/json" time="0.012" classname="M5DashboardProgressAmpGamificationM58GetTodaysMissions"/>
+    <testcase name="Returns 3 daily missions with progress metadata" time="0.012" classname="M5DashboardProgressAmpGamificationM58GetTodaysMissions"/>
+  </testsuite>
+  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.9 Claim Completed Daily Mission" id="fbf024bc-fa63-4d01-aaa6-5c36f1e33fb1" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.013">
+    <testcase name="Status code is 200 OK" time="0.013" classname="M5DashboardProgressAmpGamificationM59ClaimCompletedDailyMission"/>
+    <testcase name="Content-Type is application/json" time="0.013" classname="M5DashboardProgressAmpGamificationM59ClaimCompletedDailyMission"/>
+    <testcase name="Mission claimed and XP awarded" time="0.013" classname="M5DashboardProgressAmpGamificationM59ClaimCompletedDailyMission"/>
+  </testsuite>
+  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.10 [Negative] Re-claim Already Claimed Mission (409)" id="9a09f2a6-f538-4d2f-9fd5-4bd5c2534837" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.010">
+    <testcase name="Status code is 409 Conflict" time="0.010" classname="M5DashboardProgressAmpGamificationM510NegativeReClaimAlreadyClaimedMission409"/>
+    <testcase name="Content-Type is application/json" time="0.010" classname="M5DashboardProgressAmpGamificationM510NegativeReClaimAlreadyClaimedMission409"/>
+    <testcase name="Error code is MISSION_ALREADY_CLAIMED" time="0.010" classname="M5DashboardProgressAmpGamificationM510NegativeReClaimAlreadyClaimedMission409"/>
+  </testsuite>
+  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.11 [Negative] Claim Non-existent Mission (404)" id="7f2e6389-0d72-4894-8f77-72b65ee2ea23" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 404 Not Found" time="0.009" classname="M5DashboardProgressAmpGamificationM511NegativeClaimNonExistentMission404"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="M5DashboardProgressAmpGamificationM511NegativeClaimNonExistentMission404"/>
+    <testcase name="Error code is MISSION_NOT_FOUND" time="0.009" classname="M5DashboardProgressAmpGamificationM511NegativeClaimNonExistentMission404"/>
+  </testsuite>
+  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.12 Get Badges" id="23bc6f44-a6ee-4c1c-842b-47c7db96b91a" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.014">
+    <testcase name="Status code is 200 OK" time="0.014" classname="M5DashboardProgressAmpGamificationM512GetBadges"/>
+    <testcase name="Content-Type is application/json" time="0.014" classname="M5DashboardProgressAmpGamificationM512GetBadges"/>
+    <testcase name="Badges catalog returned with earnedCount and totalCount" time="0.014" classname="M5DashboardProgressAmpGamificationM512GetBadges"/>
+  </testsuite>
+  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.13 Get XP History" id="3c3a4f9c-675f-4567-b585-e5afa4456c62" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 200 OK" time="0.009" classname="M5DashboardProgressAmpGamificationM513GetXpHistory"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="M5DashboardProgressAmpGamificationM513GetXpHistory"/>
+    <testcase name="XP ledger invariant: totalXp equals sum of transactions" time="0.009" classname="M5DashboardProgressAmpGamificationM513GetXpHistory"/>
+  </testsuite>
+  <testsuite name="M5 - Dashboard, Progress &amp; Gamification / M5.14 Get Notifications" id="d4cadcab-fd61-4138-8642-aa4827abf5c7" timestamp="2026-12-11T02:25:19.073Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 200 OK" time="0.009" classname="M5DashboardProgressAmpGamificationM514GetNotifications"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="M5DashboardProgressAmpGamificationM514GetNotifications"/>
+    <testcase name="Notifications response contains list and unreadCount" time="0.009" classname="M5DashboardProgressAmpGamificationM514GetNotifications"/>
   </testsuite>
 </testsuites>
