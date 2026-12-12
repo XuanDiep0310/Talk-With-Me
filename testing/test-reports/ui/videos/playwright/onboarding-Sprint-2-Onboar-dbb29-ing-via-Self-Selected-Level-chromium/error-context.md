@@ -1,0 +1,128 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e4]:
+  - complementary [ref=e5]:
+    - button "TalkWithMe AI Luyện nói phản xạ 1-1" [ref=e6] [cursor=pointer]:
+      - img [ref=e8] [cursor=pointer]
+      - generic [ref=e11] [cursor=pointer]:
+        - generic [ref=e12] [cursor=pointer]:
+          - text: TalkWithMe
+          - generic [ref=e13] [cursor=pointer]: AI
+        - generic [ref=e14] [cursor=pointer]: Luyện nói phản xạ 1-1
+    - navigation "Main navigation" [ref=e15]:
+      - generic [ref=e16]: Luyện tập
+      - button "Dashboard" [ref=e17] [cursor=pointer]:
+        - img [ref=e19] [cursor=pointer]
+        - generic [ref=e24] [cursor=pointer]: Dashboard
+      - button "AI Coach" [ref=e25] [cursor=pointer]:
+        - img [ref=e27] [cursor=pointer]
+        - generic [ref=e30] [cursor=pointer]: AI Coach
+      - button "Tình huống" [ref=e31] [cursor=pointer]:
+        - img [ref=e33] [cursor=pointer]
+        - generic [ref=e35] [cursor=pointer]: Tình huống
+      - button "Tiến độ" [ref=e36] [cursor=pointer]:
+        - img [ref=e38] [cursor=pointer]
+        - generic [ref=e39] [cursor=pointer]: Tiến độ
+      - button "Thành tích" [ref=e40] [cursor=pointer]:
+        - img [ref=e42] [cursor=pointer]
+        - generic [ref=e47] [cursor=pointer]: Thành tích
+    - generic [ref=e48]:
+      - generic [ref=e49]:
+        - generic [ref=e51]: Level B2
+        - generic [ref=e52]:
+          - img [ref=e53]
+          - generic [ref=e55]: 0 XP
+      - generic [ref=e57]:
+        - generic [ref=e58]: Lên Level C1
+        - generic [ref=e59]: 0/4 đạt
+    - navigation "Account navigation" [ref=e60]:
+      - button "Hồ sơ" [ref=e61] [cursor=pointer]:
+        - img [ref=e63] [cursor=pointer]
+        - generic [ref=e66] [cursor=pointer]: Hồ sơ
+      - button "Cài đặt" [ref=e67] [cursor=pointer]:
+        - img [ref=e69] [cursor=pointer]
+        - generic [ref=e72] [cursor=pointer]: Cài đặt
+      - button "Trợ giúp" [ref=e73] [cursor=pointer]:
+        - img [ref=e75] [cursor=pointer]
+        - generic [ref=e78] [cursor=pointer]: Trợ giúp
+    - button "U Self Selection User Level B2" [ref=e79] [cursor=pointer]:
+      - generic [ref=e80] [cursor=pointer]: U
+      - generic [ref=e81] [cursor=pointer]:
+        - generic [ref=e82] [cursor=pointer]: Self Selection User
+        - generic [ref=e83] [cursor=pointer]: Level B2
+      - img [ref=e85] [cursor=pointer]
+  - generic [ref=e87]:
+    - banner [ref=e88]:
+      - generic [ref=e89]:
+        - img [ref=e90]
+        - generic [ref=e92]: 0 ngày liên tiếp
+      - button "Notifications" [ref=e94] [cursor=pointer]:
+        - img [ref=e95] [cursor=pointer]
+      - button "User profile" [ref=e97] [cursor=pointer]:
+        - generic [ref=e98] [cursor=pointer]: U
+    - main [ref=e99]:
+      - generic [ref=e101]:
+        - generic [ref=e102]:
+          - heading "Hồ sơ cá nhân" [level=1] [ref=e103]
+          - button "✏️ Chỉnh sửa thông tin" [ref=e104] [cursor=pointer]
+        - generic [ref=e106]:
+          - button "Đổi ảnh đại diện" [ref=e108] [cursor=pointer]:
+            - generic [ref=e109] [cursor=pointer]: U
+            - img [ref=e111] [cursor=pointer]
+            - img [ref=e115] [cursor=pointer]
+          - generic [ref=e118]:
+            - generic [ref=e119]:
+              - generic [ref=e120]:
+                - generic [ref=e121]: HỌ VÀ TÊN
+                - generic [ref=e122]: Self Selection User
+              - generic [ref=e123]:
+                - generic [ref=e124]: EMAIL
+                - generic [ref=e125]: onboard_self_1797080201059@example.com
+            - generic [ref=e126]: Nhấn vào ảnh đại diện hoặc biểu tượng máy ảnh để tải ảnh mới (JPEG, PNG, WebP tối đa 2 MB).
+        - generic [ref=e127]:
+          - generic [ref=e128]:
+            - generic [ref=e129]: 🎓
+            - generic [ref=e130]: B2
+            - generic [ref=e131]: Level hiện tại
+          - generic [ref=e132]:
+            - generic [ref=e133]: ⭐
+            - generic [ref=e134]: 0 XP
+            - generic [ref=e135]: Tổng XP
+          - generic [ref=e136]:
+            - generic [ref=e137]: 🔥
+            - generic [ref=e138]: 0 ngày
+            - generic [ref=e139]: Streak
+        - generic [ref=e140]:
+          - heading "🔒 Đổi mật khẩu" [level=2] [ref=e142]
+          - generic [ref=e143]:
+            - generic [ref=e144]:
+              - generic [ref=e145]: Mật khẩu hiện tại
+              - textbox "Mật khẩu hiện tại" [ref=e146]
+            - generic [ref=e147]:
+              - generic [ref=e148]: Mật khẩu mới
+              - textbox "Mật khẩu mới" [ref=e149]
+              - generic [ref=e155]:
+                - text: "Độ mạnh:"
+                - generic [ref=e156]: Nhập mật khẩu
+            - generic [ref=e157]:
+              - generic [ref=e158]: Xác nhận mật khẩu mới
+              - textbox "Xác nhận mật khẩu mới" [ref=e159]
+          - button "Cập nhật mật khẩu" [disabled] [ref=e161] [cursor=pointer]
+        - generic [ref=e162]:
+          - heading "🎯 Sở thích" [level=2] [ref=e164]
+          - generic [ref=e165]:
+            - generic [ref=e166]: Du lịch
+            - generic [ref=e167]: Công nghệ
+        - generic [ref=e168]:
+          - heading "🚀 Mục tiêu học tập" [level=2] [ref=e170]
+          - generic [ref=e172]:
+            - generic [ref=e173]: ✓
+            - generic [ref=e174]: Giao tiếp hằng ngày tự nhiên
+        - generic [ref=e175]:
+          - heading "💡 Kỹ năng cần cải thiện" [level=2] [ref=e177]
+          - generic [ref=e179]: Phát âm
+        - button "Đăng xuất tài khoản" [ref=e181] [cursor=pointer]:
+          - img [ref=e182] [cursor=pointer]
+          - text: Đăng xuất tài khoản
+```
