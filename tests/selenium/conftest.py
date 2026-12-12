@@ -8,6 +8,7 @@ import time
 import uuid
 from collections.abc import Generator
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin
 
@@ -272,18 +273,46 @@ def chrome_options() -> ChromeOptions:
     return build_chrome_options()
 
 
+SCREENSHOT_DIR = Path(
+    os.getenv("SELENIUM_SCREENSHOT_DIR")
+    or Path(__file__).resolve().parents[2] / "testing" / "test-reports" / "ui" / "screenshots" / "selenium"
+)
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[None]):  # type: ignore[no-untyped-def]
+    outcome = yield
+    report = outcome.get_result()
+    setattr(item, f"rep_{report.when}", report)
+
+
+def _save_evidence_screenshot(web_driver: WebDriver, request: pytest.FixtureRequest) -> None:
+    """Save the final browser state of every test as PASSED_/FAILED_ evidence."""
+    if not _is_truthy(os.getenv("SELENIUM_SCREENSHOTS", "true")):
+        return
+    call_report = getattr(request.node, "rep_call", None)
+    status = "NORUN" if call_report is None else ("PASSED" if call_report.passed else "FAILED")
+    safe_name = re.sub(r"[^A-Za-z0-9_.-]+", "_", request.node.name)
+    try:
+        SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
+        web_driver.save_screenshot(str(SCREENSHOT_DIR / f"{status}_{safe_name}.png"))
+    except Exception:  # noqa: BLE001 - evidence capture must never fail a test
+        pass
+
+
 @pytest.fixture
-def driver() -> Generator[WebDriver, None, None]:
+def driver(request: pytest.FixtureRequest) -> Generator[WebDriver, None, None]:
     """Per-test isolated Chrome WebDriver instance."""
     web_driver = create_chrome_driver()
     try:
         yield web_driver
     finally:
+        _save_evidence_screenshot(web_driver, request)
         web_driver.quit()
 
 
 @pytest.fixture
-def denied_mic_driver() -> Generator[WebDriver, None, None]:
+def denied_mic_driver(request: pytest.FixtureRequest) -> Generator[WebDriver, None, None]:
     """Chrome WebDriver configured to DENY microphone access (used by Onboarding negative test)."""
     options = ChromeOptions()
     options.add_argument("--window-size=1440,900")
@@ -306,6 +335,7 @@ def denied_mic_driver() -> Generator[WebDriver, None, None]:
     try:
         yield web_driver
     finally:
+        _save_evidence_screenshot(web_driver, request)
         web_driver.quit()
 
 
@@ -465,6 +495,32 @@ def admin_account(ensure_app_running: None, api_url: str) -> AccountCredentials:
         pytest.skip(
             f"BLOCKED: Account {email} does not have ADMIN role (current role: {me_data.get('role')})."
         )
+
+    if not me_data.get("onboardingCompleted"):
+        options_resp = requests.get(f"{api_url}/onboarding/options", headers=headers, timeout=10)
+        options_resp.raise_for_status()
+        options = options_resp.json()
+        requests.put(
+            f"{api_url}/me/level",
+            headers=headers,
+            json={"level": "B1", "source": "SELF"},
+            timeout=10,
+        ).raise_for_status()
+        requests.put(
+            f"{api_url}/me/preferences",
+            headers=headers,
+            json={
+                "interests": [options["interests"][0]["key"]],
+                "goals": [options["goals"][0]["key"]],
+                "weakPoints": [options["weakPoints"][0]["key"]],
+            },
+            timeout=10,
+        ).raise_for_status()
+        requests.post(
+            f"{api_url}/me/onboarding/complete",
+            headers=headers,
+            timeout=10,
+        ).raise_for_status()
 
     return AccountCredentials(
         email=email,
