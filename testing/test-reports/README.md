@@ -10,7 +10,8 @@ Thư mục `testing/` lưu trữ tập trung **tài liệu thiết kế test cas
 Talk-With-Me/
 ├── testing/                                 # Tài liệu thiết kế test case & báo cáo kết quả
 │   ├── test-cases/
-│   │   ├── blackbox/                        # 11 file Excel gốc giữ nguyên định dạng, đổi tên theo mẫu test_case_<chức_năng>(<loại_test>).xlsx
+│   │   ├── blackbox/                        # 14 file Excel (11 file M1–M3 gốc + 3 file M4–M6 mới + audit M1–M3)
+│   │   │   ├── review_M1_M3_blackbox_audit.xlsx
 │   │   │   ├── test_case_M1_auth_profile_settings(api).xlsx
 │   │   │   ├── test_case_M1_auth_profile_settings(screen_ui).xlsx
 │   │   │   ├── test_case_M1_auth_profile_settings(viewpoint).xlsx
@@ -21,10 +22,13 @@ Talk-With-Me/
 │   │   │   ├── test_case_M2_placement_test(logic_flow).xlsx
 │   │   │   ├── test_case_M3_session_state_machine(unit_invariant).xlsx
 │   │   │   ├── test_case_M3_websocket_realtime_stt(unit_integration).xlsx
-│   │   │   └── test_case_M3_ai_coach_behaviour(unit_ux).xlsx
-│   │   │                                    # (M4, M5, M6: CHƯA CÓ FILE EXCEL GỐC)
-│   │   └── whitebox/                        # Phân tích CFG, V(G), Branch Coverage (CHƯA CÓ DỮ LIỆU)
+│   │   │   ├── test_case_M3_ai_coach_behaviour(unit_ux).xlsx
+│   │   │   ├── test_case_M4_scenarios_roleplay(functional_blackbox).xlsx
+│   │   │   ├── test_case_M5_dashboard_gamification(functional_blackbox).xlsx
+│   │   │   └── test_case_M6_admin_portal(functional_blackbox).xlsx
+│   │   └── whitebox/                        # Phân tích CFG, V(G) (CFG_analysis.xlsx + 7 CFG_diagrams/*.png; chờ branch_coverage.xlsx từ T-07)
 │   │       ├── README.md
+│   │       ├── CFG_analysis.xlsx
 │   │       └── CFG_diagrams/
 │   └── test-reports/                        # Báo cáo phân loại theo cấp độ/loại kiểm thử
 │       ├── README.md                        # File này
