@@ -51,9 +51,9 @@ test.describe('Sprint 2: Onboarding Flows (Self-Selected & Voice Test)', () => {
 
     // 8. Verify Profile reflects selected interests and level
     await page.goto('/profile');
-    await expect(page.locator('text=B2')).toBeVisible();
-    await expect(page.locator('text=Du lịch')).toBeVisible();
-    await expect(page.locator('text=Công nghệ')).toBeVisible();
+    await expect(page.getByText('B2', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('Du lịch').first()).toBeVisible();
+    await expect(page.getByText('Công nghệ').first()).toBeVisible();
   });
 
   test('Flow 2: Complete Onboarding via Voice Test (Dev Mock / Fake STT)', async ({ page }) => {
@@ -75,21 +75,49 @@ test.describe('Sprint 2: Onboarding Flows (Self-Selected & Voice Test)', () => {
 
     // Mic check step
     await page.click('button:has-text("Kiểm tra micro")');
-    await expect(page.locator('text=Micro đã sẵn sàng')).toBeVisible();
+    await expect(page.getByText('Micro đã sẵn sàng', { exact: true })).toBeVisible();
     await page.click('button:has-text("Bắt đầu Voice Test →")');
 
-    // 3. Question answering
-    await expect(page.locator('h1')).toContainText('Voice Test');
-    await page.click('button:has-text("Nhấn để bắt đầu nói")');
-    await expect(page.locator('text=Đang lắng nghe câu trả lời')).toBeVisible();
-    await page.click('button:has-text("Hoàn tất câu trả lời")');
+    // 3. Stage 1 & Stage 2 Placement Test via coach-mic-btn
+    await expect(page.locator('h1')).toContainText(/Giai đoạn 1\/2|Voice Test/);
+    const micBtn = page.getByTestId('coach-mic-btn');
+    const resultHeading = page.locator('h1:has-text("Level đề xuất")');
 
-    // Result of answer recognized
-    await expect(page.locator('text=Transcript nhận dạng được')).toBeVisible();
-    await page.click('button:has-text("Xem kết quả đánh giá →")');
+    for (let turn = 0; turn < 12; turn++) {
+      if (await resultHeading.isVisible().catch(() => false)) {
+        break;
+      }
+      await expect(micBtn).toBeVisible({ timeout: 10000 });
+      await micBtn.click();
+      await expect(page.getByText('Đang thu âm...')).toBeVisible({ timeout: 5000 });
+      await page.waitForTimeout(300);
+      await micBtn.click();
+      await expect(page.getByText('Đã chấm xong!')).toBeVisible({ timeout: 15000 });
+
+      const viewResultBtn = page.locator('button:has-text("Xem kết quả đánh giá")');
+      if (await viewResultBtn.isVisible().catch(() => false)) {
+        await viewResultBtn.click();
+        break;
+      }
+      const nextStage2Btn = page.locator('button:has-text("Sang Giai đoạn 2")');
+      if (await nextStage2Btn.isVisible().catch(() => false)) {
+        await nextStage2Btn.click();
+        continue;
+      }
+      const nextPromptBtn = page.locator('button:has-text("Câu mẫu tiếp theo")');
+      if (await nextPromptBtn.isVisible().catch(() => false)) {
+        await nextPromptBtn.click();
+        continue;
+      }
+      const nextQuestionBtn = page.locator('button:has-text("Câu hỏi tiếp theo")');
+      if (await nextQuestionBtn.isVisible().catch(() => false)) {
+        await nextQuestionBtn.click();
+        continue;
+      }
+    }
 
     // 4. Proposed Level result page
-    await expect(page.locator('h1')).toContainText('Level đề xuất');
+    await expect(page.locator('h1')).toContainText('Level đề xuất', { timeout: 15000 });
     await page.click('button:has-text("Dùng level đề xuất")');
 
     // 5. Select Interests

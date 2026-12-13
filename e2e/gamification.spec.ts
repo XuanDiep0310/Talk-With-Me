@@ -36,7 +36,12 @@ test.describe('Sprint 6: Gamification, Streak, XP & Dashboard Flow', () => {
     // 2. Navigate to AI Coach and complete a session
     await page.goto('/ai-coach');
     await expect(page).toHaveURL(/\/ai-coach/);
-    await page.click('button:has-text("Bắt đầu nói")');
+    const firstTopic = page.locator('button[aria-pressed]').first();
+    await expect(firstTopic).toBeVisible();
+    await firstTopic.click();
+    const selectedSection = page.locator('section[aria-label="Chủ đề đã chọn"]');
+    await expect(selectedSection).toBeVisible();
+    await selectedSection.locator('button:has-text("Bắt đầu nói")').click();
     await expect(page).toHaveURL(/\/ai-coach-session/);
 
     // Wait for initial greeting
@@ -72,22 +77,22 @@ test.describe('Sprint 6: Gamification, Streak, XP & Dashboard Flow', () => {
     await expect(page).toHaveURL(/\/dashboard/);
 
     // Verify streak and XP cards exist and are rendered
-    await expect(page.locator('text=XP tích lũy')).toBeVisible();
-    await expect(page.locator('text=Streak')).toBeVisible();
-    await expect(page.locator('text=Điểm giao tiếp')).toBeVisible();
+    await expect(page.getByText('XP tích lũy').first()).toBeVisible();
+    await expect(page.getByText('Chuỗi Streak', { exact: true })).toBeVisible();
+    await expect(page.getByText('Điểm giao tiếp').first()).toBeVisible();
 
     // 4. Navigate to Achievements & verify badges & missions tabs
     await page.goto('/achievements');
     await expect(page).toHaveURL(/\/achievements/);
-    await expect(page.locator('text=Huy hiệu')).toBeVisible();
-    await expect(page.locator('text=Nhiệm vụ ngày')).toBeVisible();
-    await expect(page.locator('text=Lịch sử XP')).toBeVisible();
+    await expect(page.getByText('Huy hiệu').first()).toBeVisible();
+    await expect(page.getByText('Nhiệm vụ ngày').first()).toBeVisible();
+    await expect(page.getByText('Lịch sử XP').first()).toBeVisible();
 
     // 5. Navigate to Progress & verify Skills, History, Roadmap
     await page.goto('/progress');
     await expect(page).toHaveURL(/\/progress/);
-    await expect(page.locator('text=Kỹ năng')).toBeVisible();
-    await expect(page.locator('text=Lịch sử')).toBeVisible();
-    await expect(page.locator('text=Lộ trình')).toBeVisible();
+    await expect(page.getByText('Kỹ năng').first()).toBeVisible();
+    await expect(page.getByText('Lịch sử').first()).toBeVisible();
+    await expect(page.getByText('Lộ trình').first()).toBeVisible();
   });
 });

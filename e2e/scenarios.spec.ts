@@ -39,7 +39,7 @@ test.describe('Sprint 5: Scenario Lessons, Chunks, Reflex Drill & Roleplay Evalu
     await expect(page.locator('text=Giao tiếp xã hội').first()).toBeVisible();
 
     // Search for supermarket scenario
-    const searchInput = page.locator('input[placeholder*="Tìm"]');
+    const searchInput = page.locator('input[aria-label="Search scenarios"], input[placeholder*="Tìm"]').first();
     await searchInput.fill('siêu thị');
 
     // Click on Supermarket scenario card
@@ -47,55 +47,59 @@ test.describe('Sprint 5: Scenario Lessons, Chunks, Reflex Drill & Roleplay Evalu
     await expect(scenarioCard).toBeVisible();
     await scenarioCard.click();
 
-    // 3. Scenario Detail (Screen 18 & 19)
+    // 3. Scenario Detail
     await expect(page).toHaveURL(/\/scenarios\/|\/scenario-detail/);
-    await expect(page.locator('text=Mua sắm tại siêu thị')).toBeVisible();
+    await expect(page.getByText('Mua sắm tại siêu thị').first()).toBeVisible();
+    await expect(page.getByText('Bạn cần nhớ các cụm sau:')).toBeVisible();
 
-    // Tab 1: Context & Goals
-    await expect(page.locator('text=Bối cảnh & Mục tiêu')).toBeVisible();
-    await expect(page.locator('text=Mục tiêu nhiệm vụ cần đạt')).toBeVisible();
+    // Start chunk drill and advance until Roleplay button appears
+    await page.locator('button:has-text("Bắt đầu nạp cụm"), button:has-text("Tiếp tục học"), button:has-text("Tiếp tục vào Roleplay")').first().click();
 
-    // Switch to Tab 2: Chunks
-    await page.click('button:has-text("2. Mẫu câu (Chunks)")');
-    await expect(page.locator('text=Các mẫu câu (Language Chunks) quan trọng')).toBeVisible();
-
-    // Switch to Tab 3: Reflex Drill
-    await page.click('button:has-text("3. Luyện phản xạ")');
-    await expect(page.locator('text=Luyện phản xạ trước khi Roleplay')).toBeVisible();
-    await expect(page.locator('text=Nói lại')).toBeVisible();
-    await expect(page.locator('text=Bỏ qua')).toBeVisible();
-
-    // Click "Bỏ qua" to advance chunk in drill
-    await page.click('button:has-text("Bỏ qua")');
+    const enterRoleplayBtn = page.locator('button:has-text("Vào hội thoại thực hành")');
+    for (let step = 0; step < 30; step++) {
+      if (await enterRoleplayBtn.isVisible().catch(() => false)) {
+        break;
+      }
+      const skipBtn = page.locator('button:has-text("Bỏ qua câu này")').first();
+      if (await skipBtn.isVisible().catch(() => false)) {
+        await skipBtn.click({ timeout: 3000 }).catch(() => {});
+        await page.waitForTimeout(250);
+        continue;
+      }
+      const optionBtn = page.locator('div.space-y-3 > button:not([disabled])').first();
+      if (await optionBtn.isVisible().catch(() => false)) {
+        await optionBtn.click({ timeout: 3000 }).catch(() => {});
+        await page.locator('button:text-is("Tiếp tục")').click({ timeout: 3000 }).catch(() => {});
+        await page.waitForTimeout(250);
+      } else {
+        await page.waitForTimeout(250);
+      }
+    }
 
     // 4. Start Roleplay
-    const startRoleplayBtn = page.locator('button:has-text("Bắt đầu Roleplay ngay")');
-    await expect(startRoleplayBtn).toBeVisible();
-    await startRoleplayBtn.click();
+    await expect(enterRoleplayBtn).toBeVisible({ timeout: 15000 });
+    await enterRoleplayBtn.click();
 
     await expect(page).toHaveURL(/\/scenario-roleplay/);
 
     // 5. Roleplay Screen
-    await expect(page.locator('text=Roleplay Tình huống')).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('text=Mẫu câu gợi ý')).toBeVisible();
+    await expect(page.getByText('Bối cảnh tình huống:')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Mẫu câu gợi ý')).toBeVisible();
 
-    // Type a message in fallback input
-    const input = page.locator('input[placeholder*="Gõ câu thoại"]');
-    if (await input.isVisible()) {
-      await input.fill('Excuse me, where can I find the fresh produce section?');
-      await page.click('button:has-text("Gửi")');
-    }
+    const roleplayMic = page.getByTestId('roleplay-mic-btn');
+    await expect(roleplayMic).toBeVisible();
+    await roleplayMic.click();
+    await expect(page.getByText('Đang lắng nghe').first()).toBeVisible({ timeout: 10000 });
+    await roleplayMic.click();
 
     // 6. Complete Roleplay
     await page.click('button:has-text("Hoàn thành")');
-    await expect(page.locator('text=Kết thúc phiên Roleplay?')).toBeVisible();
+    await expect(page.getByText('Kết thúc phiên Roleplay?')).toBeVisible();
     await page.click('button:has-text("Xác nhận hoàn thành")');
 
     // 7. Mission Evaluation Report
-    await expect(page).toHaveURL(/\/scenario-result/);
-    await expect(page.locator('text=Đánh giá kết quả Roleplay')).toBeVisible();
-    await expect(page.locator('text=Đánh giá từng mục tiêu nhiệm vụ')).toBeVisible();
-    await expect(page.locator('text=Chunk bạn đã dùng tốt')).toBeVisible();
-    await expect(page.locator('text=Chunk nên luyện thêm')).toBeVisible();
+    await expect(page).toHaveURL(/\/scenario-result\//, { timeout: 20000 });
+    await expect(page.getByText('Đánh giá từng tiêu chí nhiệm vụ')).toBeVisible({ timeout: 20000 });
+    await expect(page.getByText('Điểm giao tiếp').first()).toBeVisible();
   });
 });
