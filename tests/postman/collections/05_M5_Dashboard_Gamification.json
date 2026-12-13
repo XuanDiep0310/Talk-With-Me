@@ -696,6 +696,370 @@
               }
             }
           ]
+        },
+        {
+          "name": "00.12 Setup: Pick Scenario for Daily Mission",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/scenarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scenarios"
+              ]
+            },
+            "description": "Lay scenario dau tien. Luong REST Roleplay (khong can WebSocket) duoc dung de hoan thanh nhiem vu ngay SCENARIO_LESSON."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Scenario library is not empty', function () {",
+                  "  pm.expect(json.scenarios).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "setVar('scenarioId', json.scenarios[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.13 Setup: Start Roleplay Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/scenarios/{{scenarioId}}/roleplays",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scenarios",
+                "{{scenarioId}}",
+                "roleplays"
+              ]
+            },
+            "description": "Bat dau phien Roleplay qua REST.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Roleplay session created', function () {",
+                  "  pm.expect(json.sessionId).to.be.a('string').and.not.empty;",
+                  "});",
+                  "setVar('roleplaySessionId', json.sessionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.13.1 Setup: Add Roleplay User Transcript Segment 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roleplays/{{roleplaySessionId}}/transcript",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roleplays",
+                "{{roleplaySessionId}}",
+                "transcript"
+              ]
+            },
+            "description": "Ghi lai luot noi cua nguoi hoc (REST, idempotent theo segment id) de du du lieu toi thieu (AGENTS.md Rule 1).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{roleplaySegmentId1}}\",\n  \"speaker\": \"USER\",\n  \"text\": \"Hello! I would like to reserve a table for two people at seven pm tonight please.\",\n  \"startMs\": 1000,\n  \"endMs\": 7000,\n  \"confidence\": 0.92,\n  \"isFinal\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('roleplaySegmentId1', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "pm.test('Segment saved', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.id).to.eql(pm.collectionVariables.get('roleplaySegmentId1'));",
+                  "  pm.expect(json.speaker).to.eql('USER');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.13.2 Setup: Add Roleplay User Transcript Segment 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roleplays/{{roleplaySessionId}}/transcript",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roleplays",
+                "{{roleplaySessionId}}",
+                "transcript"
+              ]
+            },
+            "description": "Ghi lai luot noi cua nguoi hoc (REST, idempotent theo segment id) de du du lieu toi thieu (AGENTS.md Rule 1).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{roleplaySegmentId2}}\",\n  \"speaker\": \"USER\",\n  \"text\": \"Could you tell me what the special dish is today and do you have a vegetarian option?\",\n  \"startMs\": 9000,\n  \"endMs\": 15000,\n  \"confidence\": 0.92,\n  \"isFinal\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('roleplaySegmentId2', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "pm.test('Segment saved', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.id).to.eql(pm.collectionVariables.get('roleplaySegmentId2'));",
+                  "  pm.expect(json.speaker).to.eql('USER');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.13.3 Setup: Add Roleplay User Transcript Segment 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roleplays/{{roleplaySessionId}}/transcript",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roleplays",
+                "{{roleplaySessionId}}",
+                "transcript"
+              ]
+            },
+            "description": "Ghi lai luot noi cua nguoi hoc (REST, idempotent theo segment id) de du du lieu toi thieu (AGENTS.md Rule 1).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{roleplaySegmentId3}}\",\n  \"speaker\": \"USER\",\n  \"text\": \"Thank you very much, that sounds great. I will pay by card at the end of the meal.\",\n  \"startMs\": 17000,\n  \"endMs\": 23000,\n  \"confidence\": 0.92,\n  \"isFinal\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('roleplaySegmentId3', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "pm.test('Segment saved', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.id).to.eql(pm.collectionVariables.get('roleplaySegmentId3'));",
+                  "  pm.expect(json.speaker).to.eql('USER');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.14 Setup: End Roleplay Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roleplays/{{roleplaySessionId}}/end",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roleplays",
+                "{{roleplaySessionId}}",
+                "end"
+              ]
+            },
+            "description": "Ket thuc Roleplay: kich hoat danh gia + RoleplayEvaluated -> cong XP/Streak va hoan thanh nhiem vu ngay."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "pm.test('Roleplay session ENDED', function () {",
+                  "  pm.expect(pm.response.json().status).to.eql('ENDED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.15 Setup: Await Roleplay Evaluation Completed",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roleplays/{{roleplaySessionId}}/evaluation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roleplays",
+                "{{roleplaySessionId}}",
+                "evaluation"
+              ]
+            },
+            "description": "Cho danh gia hoan tat (co diem tong) de gamification ghi nhan hoan thanh nhiem vu truoc khi claim."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "pm.test('Evaluation completed with an overall score', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.status).to.eql('COMPLETED');",
+                  "  pm.expect(json.overallScore).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
