@@ -1,0 +1,41 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e2]:
+  - main [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - generic [ref=e7]:
+          - generic [ref=e8]: 🎙️
+          - strong [ref=e9]: TalkWithMe
+        - generic [ref=e10]:
+          - generic [ref=e11]: Bước 1 / 5
+          - generic [ref=e12]: •
+          - generic [ref=e13]: Kiểm tra micro
+      - generic [ref=e16]:
+        - heading "Kiểm tra micro" [level=1] [ref=e17]
+        - paragraph [ref=e18]: Cho phép truy cập microphone để luyện nói với Coach Alex.
+        - generic [ref=e19]:
+          - generic [ref=e20]: ✅
+          - strong [ref=e21]: Micro đã sẵn sàng
+          - paragraph [ref=e22]: Micro hoạt động tốt. Hãy sẵn sàng trả lời bằng tiếng Anh.
+        - generic [ref=e23]:
+          - button "Quay lại" [ref=e24] [cursor=pointer]
+          - button "Bắt đầu Voice Test →" [active] [ref=e25] [cursor=pointer]
+  - generic:
+    - generic:
+      - generic [ref=e26]:
+        - generic [ref=e28]: ✓
+        - generic [ref=e29]:
+          - generic [ref=e30]: Thành công
+          - generic [ref=e31]: Đăng ký tài khoản thành công!
+        - button "Đóng" [ref=e32] [cursor=pointer]:
+          - img [ref=e33] [cursor=pointer]
+      - generic [ref=e35]:
+        - generic [ref=e37]: ✓
+        - generic [ref=e38]:
+          - generic [ref=e39]: Thành công
+          - generic [ref=e40]: Micro đã sẵn sàng!
+        - button "Đóng" [ref=e41] [cursor=pointer]:
+          - img [ref=e42] [cursor=pointer]
+```

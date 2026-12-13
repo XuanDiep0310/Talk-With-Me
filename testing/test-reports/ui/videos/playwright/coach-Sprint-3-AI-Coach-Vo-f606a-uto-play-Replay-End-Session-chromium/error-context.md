@@ -1,0 +1,283 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e4]:
+  - complementary [ref=e5]:
+    - button "TalkWithMe AI Luyện nói phản xạ 1-1" [ref=e6] [cursor=pointer]:
+      - img [ref=e8] [cursor=pointer]
+      - generic [ref=e11] [cursor=pointer]:
+        - generic [ref=e12] [cursor=pointer]:
+          - text: TalkWithMe
+          - generic [ref=e13] [cursor=pointer]: AI
+        - generic [ref=e14] [cursor=pointer]: Luyện nói phản xạ 1-1
+    - navigation "Main navigation" [ref=e15]:
+      - generic [ref=e16]: Luyện tập
+      - button "Dashboard" [ref=e17] [cursor=pointer]:
+        - img [ref=e19] [cursor=pointer]
+        - generic [ref=e24] [cursor=pointer]: Dashboard
+      - button "AI Coach" [ref=e25] [cursor=pointer]:
+        - img [ref=e27] [cursor=pointer]
+        - generic [ref=e30] [cursor=pointer]: AI Coach
+      - button "Tình huống" [ref=e31] [cursor=pointer]:
+        - img [ref=e33] [cursor=pointer]
+        - generic [ref=e35] [cursor=pointer]: Tình huống
+      - button "Tiến độ" [ref=e36] [cursor=pointer]:
+        - img [ref=e38] [cursor=pointer]
+        - generic [ref=e39] [cursor=pointer]: Tiến độ
+      - button "Thành tích" [ref=e40] [cursor=pointer]:
+        - img [ref=e42] [cursor=pointer]
+        - generic [ref=e47] [cursor=pointer]: Thành tích
+    - generic [ref=e48]:
+      - generic [ref=e49]:
+        - generic [ref=e51]: Level B1
+        - generic [ref=e52]:
+          - img [ref=e53]
+          - generic [ref=e55]: 0 XP
+      - generic [ref=e57]:
+        - generic [ref=e58]: Lên Level B2
+        - generic [ref=e59]: 0/4 đạt
+    - navigation "Account navigation" [ref=e60]:
+      - button "Hồ sơ" [ref=e61] [cursor=pointer]:
+        - img [ref=e63] [cursor=pointer]
+        - generic [ref=e66] [cursor=pointer]: Hồ sơ
+      - button "Cài đặt" [ref=e67] [cursor=pointer]:
+        - img [ref=e69] [cursor=pointer]
+        - generic [ref=e72] [cursor=pointer]: Cài đặt
+      - button "Trợ giúp" [ref=e73] [cursor=pointer]:
+        - img [ref=e75] [cursor=pointer]
+        - generic [ref=e78] [cursor=pointer]: Trợ giúp
+    - button "U Coach Test User Level B1" [ref=e79] [cursor=pointer]:
+      - generic [ref=e80] [cursor=pointer]: U
+      - generic [ref=e81] [cursor=pointer]:
+        - generic [ref=e82] [cursor=pointer]: Coach Test User
+        - generic [ref=e83] [cursor=pointer]: Level B1
+      - img [ref=e85] [cursor=pointer]
+  - generic [ref=e87]:
+    - banner [ref=e88]:
+      - generic [ref=e89]:
+        - img [ref=e90]
+        - generic [ref=e92]: 0 ngày liên tiếp
+      - button "Notifications" [ref=e94] [cursor=pointer]:
+        - img [ref=e95] [cursor=pointer]
+      - button "User profile" [ref=e97] [cursor=pointer]:
+        - generic [ref=e98] [cursor=pointer]: U
+    - main [ref=e99]:
+      - generic [ref=e101]:
+        - generic [ref=e102]:
+          - generic [ref=e103]:
+            - generic [ref=e104]:
+              - img [ref=e105]
+              - text: Communication-First AI
+            - heading "AI Coach 1-1" [level=1] [ref=e108]
+            - paragraph [ref=e109]: Luyện nói phản xạ tự nhiên cùng Coach Alex bằng giọng nói, không áp lực và không bị ngắt lời.
+          - generic [ref=e111]: "Mục tiêu: B1"
+        - generic [ref=e112]:
+          - img [ref=e113]
+          - searchbox "Tìm chủ đề luyện nói" [ref=e116]
+        - group "Lọc theo nhóm chủ đề" [ref=e117]:
+          - button "Tất cả nhóm" [ref=e118] [cursor=pointer]
+          - button "Giao tiếp xã hội (3)" [ref=e119] [cursor=pointer]
+          - button "Nơi làm việc (2)" [ref=e120] [cursor=pointer]
+          - button "Du lịch & Mua sắm (3)" [ref=e121] [cursor=pointer]
+          - button "Đời sống hằng ngày (4)" [ref=e122] [cursor=pointer]
+        - region "Chủ đề đã chọn" [ref=e123]:
+          - img [ref=e125]
+          - generic [ref=e128]:
+            - generic [ref=e129]:
+              - generic [ref=e130]: Favorite Travel Experiences
+              - generic [ref=e131]: +100 XP
+              - generic [ref=e132]: Level B1+
+            - paragraph [ref=e133]: Talk about memorable destinations you have visited, local cuisines you enjoyed, and dream journeys for the future.
+            - generic [ref=e134]:
+              - generic [ref=e135]: "Nhóm: Du lịch & Mua sắm"
+              - generic [ref=e136]: •
+              - generic [ref=e137]: Vocabulary
+              - generic [ref=e138]: Fluency
+          - generic [ref=e139]:
+            - button "Đổi chủ đề" [ref=e140] [cursor=pointer]
+            - button "Bắt đầu nói" [ref=e141] [cursor=pointer]:
+              - img [ref=e142] [cursor=pointer]
+              - generic [ref=e145] [cursor=pointer]: Bắt đầu nói
+        - generic [ref=e146]:
+          - generic [ref=e147]:
+            - img [ref=e149]
+            - heading "Gợi ý cho bạn" [level=2] [ref=e151]
+            - generic [ref=e152]: (Theo trình độ hiện tại và điểm cần cải thiện)
+          - generic [ref=e153]:
+            - button "Favorite Travel Experiences +100 XP Talk about memorable destinations you have visited, local cuisines you enjoyed, and dream journeys for the future. B1+ Vocabulary Fluency" [pressed] [ref=e154] [cursor=pointer]:
+              - generic [ref=e155] [cursor=pointer]:
+                - generic [ref=e156] [cursor=pointer]:
+                  - generic [ref=e157] [cursor=pointer]: Favorite Travel Experiences
+                  - generic [ref=e158] [cursor=pointer]: +100 XP
+                - paragraph [ref=e159] [cursor=pointer]: Talk about memorable destinations you have visited, local cuisines you enjoyed, and dream journeys for the future.
+              - generic [ref=e160] [cursor=pointer]:
+                - generic [ref=e161] [cursor=pointer]: B1+
+                - generic [ref=e162] [cursor=pointer]:
+                  - generic [ref=e163] [cursor=pointer]: Vocabulary
+                  - generic [ref=e164] [cursor=pointer]: Fluency
+            - button "Talking About Your Job +100 XP Describe your daily work responsibilities, industry trends, and what you find most rewarding in your professional role. B1+ Fluency Vocabulary" [ref=e165] [cursor=pointer]:
+              - generic [ref=e166] [cursor=pointer]:
+                - generic [ref=e167] [cursor=pointer]:
+                  - generic [ref=e168] [cursor=pointer]: Talking About Your Job
+                  - generic [ref=e169] [cursor=pointer]: +100 XP
+                - paragraph [ref=e170] [cursor=pointer]: Describe your daily work responsibilities, industry trends, and what you find most rewarding in your professional role.
+              - generic [ref=e171] [cursor=pointer]:
+                - generic [ref=e172] [cursor=pointer]: B1+
+                - generic [ref=e173] [cursor=pointer]:
+                  - generic [ref=e174] [cursor=pointer]: Fluency
+                  - generic [ref=e175] [cursor=pointer]: Vocabulary
+            - button "Technology in Everyday Life +100 XP Share your thoughts on smartphones, AI gadgets, social media habits, and the future of online communication. B1+ Vocabulary Fluency" [ref=e176] [cursor=pointer]:
+              - generic [ref=e177] [cursor=pointer]:
+                - generic [ref=e178] [cursor=pointer]:
+                  - generic [ref=e179] [cursor=pointer]: Technology in Everyday Life
+                  - generic [ref=e180] [cursor=pointer]: +100 XP
+                - paragraph [ref=e181] [cursor=pointer]: Share your thoughts on smartphones, AI gadgets, social media habits, and the future of online communication.
+              - generic [ref=e182] [cursor=pointer]:
+                - generic [ref=e183] [cursor=pointer]: B1+
+                - generic [ref=e184] [cursor=pointer]:
+                  - generic [ref=e185] [cursor=pointer]: Vocabulary
+                  - generic [ref=e186] [cursor=pointer]: Fluency
+        - generic [ref=e187]:
+          - generic [ref=e188]:
+            - generic [ref=e189]:
+              - img [ref=e191]
+              - heading "Giao tiếp xã hội" [level=2] [ref=e193]
+            - generic [ref=e194]:
+              - button "Self-Introduction & Background A2+ Introduce yourself, share where you come from, your interests, and your English learning goals with Coach Alex. Fluency Vocabulary" [ref=e195] [cursor=pointer]:
+                - img [ref=e197] [cursor=pointer]
+                - generic [ref=e200] [cursor=pointer]:
+                  - generic [ref=e201] [cursor=pointer]:
+                    - generic [ref=e202] [cursor=pointer]: Self-Introduction & Background
+                    - generic [ref=e203] [cursor=pointer]: A2+
+                  - paragraph [ref=e204] [cursor=pointer]: Introduce yourself, share where you come from, your interests, and your English learning goals with Coach Alex.
+                  - generic [ref=e205] [cursor=pointer]:
+                    - generic [ref=e206] [cursor=pointer]: Fluency
+                    - generic [ref=e207] [cursor=pointer]: Vocabulary
+              - button "Hobbies & Passion Projects A2+ Discuss your creative hobbies, sports, music tastes, and how you relax after a busy study or workday. Fluency Vocabulary" [ref=e208] [cursor=pointer]:
+                - img [ref=e210] [cursor=pointer]
+                - generic [ref=e213] [cursor=pointer]:
+                  - generic [ref=e214] [cursor=pointer]:
+                    - generic [ref=e215] [cursor=pointer]: Hobbies & Passion Projects
+                    - generic [ref=e216] [cursor=pointer]: A2+
+                  - paragraph [ref=e217] [cursor=pointer]: Discuss your creative hobbies, sports, music tastes, and how you relax after a busy study or workday.
+                  - generic [ref=e218] [cursor=pointer]:
+                    - generic [ref=e219] [cursor=pointer]: Fluency
+                    - generic [ref=e220] [cursor=pointer]: Vocabulary
+              - button "Future Plans & Aspirations B2+ Discuss your long-term career aspirations, personal goals, and where you envision yourself in 5 years. Fluency Grammar" [ref=e221] [cursor=pointer]:
+                - img [ref=e223] [cursor=pointer]
+                - generic [ref=e226] [cursor=pointer]:
+                  - generic [ref=e227] [cursor=pointer]:
+                    - generic [ref=e228] [cursor=pointer]: Future Plans & Aspirations
+                    - generic [ref=e229] [cursor=pointer]: B2+
+                  - paragraph [ref=e230] [cursor=pointer]: Discuss your long-term career aspirations, personal goals, and where you envision yourself in 5 years.
+                  - generic [ref=e231] [cursor=pointer]:
+                    - generic [ref=e232] [cursor=pointer]: Fluency
+                    - generic [ref=e233] [cursor=pointer]: Grammar
+          - generic [ref=e234]:
+            - generic [ref=e235]:
+              - img [ref=e237]
+              - heading "Nơi làm việc" [level=2] [ref=e239]
+            - generic [ref=e240]:
+              - button "Talking About Your Job B1+ Describe your daily work responsibilities, industry trends, and what you find most rewarding in your professional role. Fluency Vocabulary Response Speed" [ref=e241] [cursor=pointer]:
+                - img [ref=e243] [cursor=pointer]
+                - generic [ref=e246] [cursor=pointer]:
+                  - generic [ref=e247] [cursor=pointer]:
+                    - generic [ref=e248] [cursor=pointer]: Talking About Your Job
+                    - generic [ref=e249] [cursor=pointer]: B1+
+                  - paragraph [ref=e250] [cursor=pointer]: Describe your daily work responsibilities, industry trends, and what you find most rewarding in your professional role.
+                  - generic [ref=e251] [cursor=pointer]:
+                    - generic [ref=e252] [cursor=pointer]: Fluency
+                    - generic [ref=e253] [cursor=pointer]: Vocabulary
+                    - generic [ref=e254] [cursor=pointer]: Response Speed
+              - 'button "Handling Unexpected Situations B2+ React flexibly in challenging workplace scenarios: rescheduling urgent meetings, handling client complaints. Response Speed Fluency" [ref=e255] [cursor=pointer]':
+                - img [ref=e257] [cursor=pointer]
+                - generic [ref=e260] [cursor=pointer]:
+                  - generic [ref=e261] [cursor=pointer]:
+                    - generic [ref=e262] [cursor=pointer]: Handling Unexpected Situations
+                    - generic [ref=e263] [cursor=pointer]: B2+
+                  - paragraph [ref=e264] [cursor=pointer]: "React flexibly in challenging workplace scenarios: rescheduling urgent meetings, handling client complaints."
+                  - generic [ref=e265] [cursor=pointer]:
+                    - generic [ref=e266] [cursor=pointer]: Response Speed
+                    - generic [ref=e267] [cursor=pointer]: Fluency
+          - generic [ref=e268]:
+            - generic [ref=e269]:
+              - img [ref=e271]
+              - heading "Du lịch & Mua sắm" [level=2] [ref=e273]
+            - generic [ref=e274]:
+              - button "Favorite Travel Experiences B1+ Talk about memorable destinations you have visited, local cuisines you enjoyed, and dream journeys for the future. Vocabulary Fluency" [pressed] [ref=e275] [cursor=pointer]:
+                - img [ref=e277] [cursor=pointer]
+                - generic [ref=e280] [cursor=pointer]:
+                  - generic [ref=e281] [cursor=pointer]:
+                    - generic [ref=e282] [cursor=pointer]: Favorite Travel Experiences
+                    - generic [ref=e283] [cursor=pointer]: B1+
+                  - paragraph [ref=e284] [cursor=pointer]: Talk about memorable destinations you have visited, local cuisines you enjoyed, and dream journeys for the future.
+                  - generic [ref=e285] [cursor=pointer]:
+                    - generic [ref=e286] [cursor=pointer]: Vocabulary
+                    - generic [ref=e287] [cursor=pointer]: Fluency
+                - img [ref=e289] [cursor=pointer]
+              - button "Shopping & Placing Orders A2+ Practice conversational exchanges when inquiring about prices, bargaining politely, and asking for discounts in English. Listening Response Speed" [ref=e291] [cursor=pointer]:
+                - img [ref=e293] [cursor=pointer]
+                - generic [ref=e296] [cursor=pointer]:
+                  - generic [ref=e297] [cursor=pointer]:
+                    - generic [ref=e298] [cursor=pointer]: Shopping & Placing Orders
+                    - generic [ref=e299] [cursor=pointer]: A2+
+                  - paragraph [ref=e300] [cursor=pointer]: Practice conversational exchanges when inquiring about prices, bargaining politely, and asking for discounts in English.
+                  - generic [ref=e301] [cursor=pointer]:
+                    - generic [ref=e302] [cursor=pointer]: Listening
+                    - generic [ref=e303] [cursor=pointer]: Response Speed
+              - button "Asking for Directions & Transport A2+ Learn to ask for wayfinding guidance, navigate public transit systems, and give clear road directions. Vocabulary Listening" [ref=e304] [cursor=pointer]:
+                - img [ref=e306] [cursor=pointer]
+                - generic [ref=e309] [cursor=pointer]:
+                  - generic [ref=e310] [cursor=pointer]:
+                    - generic [ref=e311] [cursor=pointer]: Asking for Directions & Transport
+                    - generic [ref=e312] [cursor=pointer]: A2+
+                  - paragraph [ref=e313] [cursor=pointer]: Learn to ask for wayfinding guidance, navigate public transit systems, and give clear road directions.
+                  - generic [ref=e314] [cursor=pointer]:
+                    - generic [ref=e315] [cursor=pointer]: Vocabulary
+                    - generic [ref=e316] [cursor=pointer]: Listening
+          - generic [ref=e317]:
+            - generic [ref=e318]:
+              - img [ref=e320]
+              - heading "Đời sống hằng ngày" [level=2] [ref=e322]
+            - generic [ref=e323]:
+              - button "Talking About Your Weekend A2+ Share how you spend your free Saturdays and Sundays, hobbies you pursue, and plans for the upcoming weekend. Fluency Vocabulary" [ref=e324] [cursor=pointer]:
+                - img [ref=e326] [cursor=pointer]
+                - generic [ref=e329] [cursor=pointer]:
+                  - generic [ref=e330] [cursor=pointer]:
+                    - generic [ref=e331] [cursor=pointer]: Talking About Your Weekend
+                    - generic [ref=e332] [cursor=pointer]: A2+
+                  - paragraph [ref=e333] [cursor=pointer]: Share how you spend your free Saturdays and Sundays, hobbies you pursue, and plans for the upcoming weekend.
+                  - generic [ref=e334] [cursor=pointer]:
+                    - generic [ref=e335] [cursor=pointer]: Fluency
+                    - generic [ref=e336] [cursor=pointer]: Vocabulary
+              - button "Weather & Daily News B1+ Small-talk about current seasonal weather, forecasts, and exchanging thoughts on interesting news topics. Vocabulary Listening" [ref=e337] [cursor=pointer]:
+                - img [ref=e339] [cursor=pointer]
+                - generic [ref=e342] [cursor=pointer]:
+                  - generic [ref=e343] [cursor=pointer]:
+                    - generic [ref=e344] [cursor=pointer]: Weather & Daily News
+                    - generic [ref=e345] [cursor=pointer]: B1+
+                  - paragraph [ref=e346] [cursor=pointer]: Small-talk about current seasonal weather, forecasts, and exchanging thoughts on interesting news topics.
+                  - generic [ref=e347] [cursor=pointer]:
+                    - generic [ref=e348] [cursor=pointer]: Vocabulary
+                    - generic [ref=e349] [cursor=pointer]: Listening
+              - button "Dining Out & Ordering Food A1+ Order food at an English-speaking restaurant, ask about menu recommendations, and give dietary preferences. Vocabulary Response Speed" [ref=e350] [cursor=pointer]:
+                - img [ref=e352] [cursor=pointer]
+                - generic [ref=e355] [cursor=pointer]:
+                  - generic [ref=e356] [cursor=pointer]:
+                    - generic [ref=e357] [cursor=pointer]: Dining Out & Ordering Food
+                    - generic [ref=e358] [cursor=pointer]: A1+
+                  - paragraph [ref=e359] [cursor=pointer]: Order food at an English-speaking restaurant, ask about menu recommendations, and give dietary preferences.
+                  - generic [ref=e360] [cursor=pointer]:
+                    - generic [ref=e361] [cursor=pointer]: Vocabulary
+                    - generic [ref=e362] [cursor=pointer]: Response Speed
+              - button "Technology in Everyday Life B1+ Share your thoughts on smartphones, AI gadgets, social media habits, and the future of online communication. Vocabulary Fluency" [ref=e363] [cursor=pointer]:
+                - img [ref=e365] [cursor=pointer]
+                - generic [ref=e368] [cursor=pointer]:
+                  - generic [ref=e369] [cursor=pointer]:
+                    - generic [ref=e370] [cursor=pointer]: Technology in Everyday Life
+                    - generic [ref=e371] [cursor=pointer]: B1+
+                  - paragraph [ref=e372] [cursor=pointer]: Share your thoughts on smartphones, AI gadgets, social media habits, and the future of online communication.
+                  - generic [ref=e373] [cursor=pointer]:
+                    - generic [ref=e374] [cursor=pointer]: Vocabulary
+                    - generic [ref=e375] [cursor=pointer]: Fluency
+```

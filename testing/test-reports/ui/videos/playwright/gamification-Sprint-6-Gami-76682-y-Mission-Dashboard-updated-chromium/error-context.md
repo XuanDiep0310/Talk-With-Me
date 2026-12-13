@@ -1,0 +1,214 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e4]:
+  - complementary [ref=e5]:
+    - button "TalkWithMe AI Luyện nói phản xạ 1-1" [ref=e6] [cursor=pointer]:
+      - img [ref=e8] [cursor=pointer]
+      - generic [ref=e11] [cursor=pointer]:
+        - generic [ref=e12] [cursor=pointer]:
+          - text: TalkWithMe
+          - generic [ref=e13] [cursor=pointer]: AI
+        - generic [ref=e14] [cursor=pointer]: Luyện nói phản xạ 1-1
+    - navigation "Main navigation" [ref=e15]:
+      - generic [ref=e16]: Luyện tập
+      - button "Dashboard" [ref=e17] [cursor=pointer]:
+        - img [ref=e19] [cursor=pointer]
+        - generic [ref=e24] [cursor=pointer]: Dashboard
+      - button "AI Coach" [ref=e25] [cursor=pointer]:
+        - img [ref=e27] [cursor=pointer]
+        - generic [ref=e30] [cursor=pointer]: AI Coach
+      - button "Tình huống" [ref=e31] [cursor=pointer]:
+        - img [ref=e33] [cursor=pointer]
+        - generic [ref=e35] [cursor=pointer]: Tình huống
+      - button "Tiến độ" [ref=e36] [cursor=pointer]:
+        - img [ref=e38] [cursor=pointer]
+        - generic [ref=e39] [cursor=pointer]: Tiến độ
+      - button "Thành tích" [ref=e40] [cursor=pointer]:
+        - img [ref=e42] [cursor=pointer]
+        - generic [ref=e47] [cursor=pointer]: Thành tích
+    - generic [ref=e48]:
+      - generic [ref=e49]:
+        - generic [ref=e51]: Level B1
+        - generic [ref=e52]:
+          - img [ref=e53]
+          - generic [ref=e55]: 0 XP
+      - generic [ref=e57]:
+        - generic [ref=e58]: Lên Level B2
+        - generic [ref=e59]: 0/4 đạt
+    - navigation "Account navigation" [ref=e60]:
+      - button "Hồ sơ" [ref=e61] [cursor=pointer]:
+        - img [ref=e63] [cursor=pointer]
+        - generic [ref=e66] [cursor=pointer]: Hồ sơ
+      - button "Cài đặt" [ref=e67] [cursor=pointer]:
+        - img [ref=e69] [cursor=pointer]
+        - generic [ref=e72] [cursor=pointer]: Cài đặt
+      - button "Trợ giúp" [ref=e73] [cursor=pointer]:
+        - img [ref=e75] [cursor=pointer]
+        - generic [ref=e78] [cursor=pointer]: Trợ giúp
+    - button "U Gamer Test User Level B1" [ref=e79] [cursor=pointer]:
+      - generic [ref=e80] [cursor=pointer]: U
+      - generic [ref=e81] [cursor=pointer]:
+        - generic [ref=e82] [cursor=pointer]: Gamer Test User
+        - generic [ref=e83] [cursor=pointer]: Level B1
+      - img [ref=e85] [cursor=pointer]
+  - generic [ref=e87]:
+    - banner [ref=e88]:
+      - generic [ref=e89]:
+        - img [ref=e90]
+        - generic [ref=e92]: 0 ngày liên tiếp
+      - button "Notifications" [ref=e94] [cursor=pointer]:
+        - img [ref=e95] [cursor=pointer]
+      - button "User profile" [ref=e97] [cursor=pointer]:
+        - generic [ref=e98] [cursor=pointer]: U
+    - main [ref=e99]:
+      - generic [ref=e101]:
+        - generic [ref=e102]:
+          - generic [ref=e103]:
+            - generic [ref=e104]: "Hôm nay: 12/12/2026"
+            - heading "Xin chào, Gamer Test User! 👋" [level=1] [ref=e106]
+            - paragraph [ref=e107]: Bắt đầu hành trình phản xạ tiếng Anh tự tin ngay hôm nay chỉ với một buổi luyện 10 phút.
+          - button "Bắt đầu nói với AI" [ref=e109] [cursor=pointer]:
+            - img [ref=e110] [cursor=pointer]
+            - generic [ref=e113] [cursor=pointer]: Bắt đầu nói với AI
+        - generic [ref=e114]:
+          - generic [ref=e115]:
+            - generic [ref=e116]:
+              - generic [ref=e117]: Điểm giao tiếp
+              - img [ref=e119]
+            - generic [ref=e121]:
+              - generic [ref=e122]: "0"
+              - generic [ref=e123]: /100
+          - generic [ref=e124]:
+            - generic [ref=e125]:
+              - generic [ref=e126]: XP tích lũy
+              - img [ref=e128]
+            - generic [ref=e130]:
+              - generic [ref=e131]: "0"
+              - generic [ref=e132]: XP
+          - generic [ref=e133]:
+            - generic [ref=e134]:
+              - generic [ref=e135]: Chuỗi Streak
+              - img [ref=e137]
+            - generic [ref=e139]:
+              - generic [ref=e140]: "0"
+              - generic [ref=e141]: ngày
+          - generic [ref=e142]:
+            - generic [ref=e143]:
+              - generic [ref=e144]: Cấp độ CEFR
+              - img [ref=e146]
+            - generic [ref=e150]: B1
+        - generic [ref=e151]:
+          - generic [ref=e152]:
+            - generic [ref=e153]:
+              - generic [ref=e154]:
+                - heading "Luyện tập mục tiêu" [level=2] [ref=e155]
+                - generic [ref=e156]: Chọn chế độ học phù hợp hôm nay
+              - generic [ref=e157]:
+                - button "Phổ biến AI Coach 1-1 Hội thoại phản xạ tự nhiên cùng Coach Alex" [ref=e158] [cursor=pointer]:
+                  - generic [ref=e159] [cursor=pointer]:
+                    - img [ref=e161] [cursor=pointer]
+                    - generic [ref=e164] [cursor=pointer]: Phổ biến
+                  - generic [ref=e165] [cursor=pointer]:
+                    - generic [ref=e166] [cursor=pointer]: AI Coach 1-1
+                    - generic [ref=e167] [cursor=pointer]: Hội thoại phản xạ tự nhiên cùng Coach Alex
+                - button "20 tình huống Tình huống giao tiếp Luyện kịch bản đời thực theo phương pháp Chunking" [ref=e168] [cursor=pointer]:
+                  - generic [ref=e169] [cursor=pointer]:
+                    - img [ref=e171] [cursor=pointer]
+                    - generic [ref=e175] [cursor=pointer]: 20 tình huống
+                  - generic [ref=e176] [cursor=pointer]:
+                    - generic [ref=e177] [cursor=pointer]: Tình huống giao tiếp
+                    - generic [ref=e178] [cursor=pointer]: Luyện kịch bản đời thực theo phương pháp Chunking
+                - button "Gamification Thành tích & Huy hiệu Mở khóa huy hiệu và theo dõi sổ cái XP" [ref=e179] [cursor=pointer]:
+                  - generic [ref=e180] [cursor=pointer]:
+                    - img [ref=e182] [cursor=pointer]
+                    - generic [ref=e185] [cursor=pointer]: Gamification
+                  - generic [ref=e186] [cursor=pointer]:
+                    - generic [ref=e187] [cursor=pointer]: Thành tích & Huy hiệu
+                    - generic [ref=e188] [cursor=pointer]: Mở khóa huy hiệu và theo dõi sổ cái XP
+                - button "Phân tích AI Tiến độ & Chẩn đoán Biểu đồ phân tích 5 trụ cột kỹ năng CEFR" [ref=e189] [cursor=pointer]:
+                  - generic [ref=e190] [cursor=pointer]:
+                    - img [ref=e192] [cursor=pointer]
+                    - generic [ref=e194] [cursor=pointer]: Phân tích AI
+                  - generic [ref=e195] [cursor=pointer]:
+                    - generic [ref=e196] [cursor=pointer]: Tiến độ & Chẩn đoán
+                    - generic [ref=e197] [cursor=pointer]: Biểu đồ phân tích 5 trụ cột kỹ năng CEFR
+            - generic [ref=e198]:
+              - generic [ref=e199]:
+                - generic [ref=e200]:
+                  - heading "Kỹ năng giao tiếp" [level=2] [ref=e201]
+                  - paragraph [ref=e202]: 5 trụ cột cốt lõi theo khung CEFR
+                - button "Chẩn đoán chi tiết" [ref=e203] [cursor=pointer]:
+                  - generic [ref=e204] [cursor=pointer]: Chẩn đoán chi tiết
+                  - img [ref=e205] [cursor=pointer]
+              - generic [ref=e207]:
+                - generic [ref=e209]:
+                  - generic [ref=e210]:
+                    - generic [ref=e211]: Phát âm
+                    - generic [ref=e212]: tham khảo
+                  - generic [ref=e213]: N/A
+                - generic [ref=e216]:
+                  - generic [ref=e218]: Độ lưu loát
+                  - generic [ref=e219]: N/A
+                - generic [ref=e222]:
+                  - generic [ref=e224]: Vốn từ vựng
+                  - generic [ref=e225]: N/A
+                - generic [ref=e228]:
+                  - generic [ref=e230]: Ngữ pháp
+                  - generic [ref=e231]: N/A
+                - generic [ref=e234]:
+                  - generic [ref=e236]: Tương tác & Mạch lạc
+                  - generic [ref=e237]: N/A
+            - generic [ref=e239]:
+              - generic [ref=e240]:
+                - heading "Buổi luyện gần đây" [level=2] [ref=e241]
+                - button "Xem tất cả" [ref=e242] [cursor=pointer]:
+                  - generic [ref=e243] [cursor=pointer]: Xem tất cả
+                  - img [ref=e244] [cursor=pointer]
+              - generic [ref=e247]:
+                - img [ref=e249]
+                - generic [ref=e252]: Chưa có buổi luyện nào
+                - generic [ref=e253]: Bắt đầu ngay hôm nay để nhận phản hồi phân tích chi tiết!
+          - generic [ref=e254]:
+            - generic [ref=e255]:
+              - generic [ref=e256]:
+                - generic [ref=e257]:
+                  - img [ref=e259]
+                  - heading "Nhiệm vụ hôm nay" [level=2] [ref=e263]
+                - generic [ref=e264]: Rương +100 XP
+              - generic [ref=e266]:
+                - generic [ref=e267]:
+                  - generic [ref=e268]: "Tiến độ Rương Ngày:"
+                  - generic [ref=e269]: 0/3 hoàn thành
+                - generic [ref=e270]: 0%
+              - generic [ref=e272]:
+                - generic [ref=e273]:
+                  - img [ref=e275]
+                  - generic [ref=e277]:
+                    - generic [ref=e278]:
+                      - generic [ref=e279]: Chuỗi ngày
+                      - generic [ref=e280]: + XP
+                    - generic [ref=e281]: Duy trì streak
+                  - button "Luyện ngay" [ref=e282] [cursor=pointer]
+                - generic [ref=e283]:
+                  - img [ref=e285]
+                  - generic [ref=e288]:
+                    - generic [ref=e289]:
+                      - generic [ref=e290]: AI Coach
+                      - generic [ref=e291]: + XP
+                    - generic [ref=e292]: Hoàn thành 1 buổi AI Coach
+                  - button "Luyện ngay" [ref=e293] [cursor=pointer]
+                - generic [ref=e294]:
+                  - img [ref=e296]
+                  - generic [ref=e298]:
+                    - generic [ref=e299]:
+                      - generic [ref=e300]: Tình huống
+                      - generic [ref=e301]: + XP
+                    - generic [ref=e302]: Luyện 1 tình huống mới
+                  - button "Luyện ngay" [ref=e303] [cursor=pointer]
+            - generic [ref=e305]:
+              - img [ref=e307]
+              - generic [ref=e310]: Cố lên, Gamer Test User! 🚀
+              - paragraph [ref=e311]: Còn 20 buổi luyện tập và +70.0 điểm để chạm mốc B2.
+              - button "Bắt đầu ngay hôm nay" [ref=e312] [cursor=pointer]
+```

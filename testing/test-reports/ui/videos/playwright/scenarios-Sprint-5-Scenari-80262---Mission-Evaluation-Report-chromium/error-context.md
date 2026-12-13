@@ -1,0 +1,108 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e4]:
+  - complementary [ref=e5]:
+    - button "TalkWithMe AI Luyện nói phản xạ 1-1" [ref=e6] [cursor=pointer]:
+      - img [ref=e8] [cursor=pointer]
+      - generic [ref=e11] [cursor=pointer]:
+        - generic [ref=e12] [cursor=pointer]:
+          - text: TalkWithMe
+          - generic [ref=e13] [cursor=pointer]: AI
+        - generic [ref=e14] [cursor=pointer]: Luyện nói phản xạ 1-1
+    - navigation "Main navigation" [ref=e15]:
+      - generic [ref=e16]: Luyện tập
+      - button "Dashboard" [ref=e17] [cursor=pointer]:
+        - img [ref=e19] [cursor=pointer]
+        - generic [ref=e24] [cursor=pointer]: Dashboard
+      - button "AI Coach" [ref=e25] [cursor=pointer]:
+        - img [ref=e27] [cursor=pointer]
+        - generic [ref=e30] [cursor=pointer]: AI Coach
+      - button "Tình huống" [ref=e31] [cursor=pointer]:
+        - img [ref=e33] [cursor=pointer]
+        - generic [ref=e35] [cursor=pointer]: Tình huống
+      - button "Tiến độ" [ref=e36] [cursor=pointer]:
+        - img [ref=e38] [cursor=pointer]
+        - generic [ref=e39] [cursor=pointer]: Tiến độ
+      - button "Thành tích" [ref=e40] [cursor=pointer]:
+        - img [ref=e42] [cursor=pointer]
+        - generic [ref=e47] [cursor=pointer]: Thành tích
+    - generic [ref=e48]:
+      - generic [ref=e49]:
+        - generic [ref=e51]: Level B1
+        - generic [ref=e52]:
+          - img [ref=e53]
+          - generic [ref=e55]: 0 XP
+      - generic [ref=e57]:
+        - generic [ref=e58]: Lên Level B2
+        - generic [ref=e59]: 0/4 đạt
+    - navigation "Account navigation" [ref=e60]:
+      - button "Hồ sơ" [ref=e61] [cursor=pointer]:
+        - img [ref=e63] [cursor=pointer]
+        - generic [ref=e66] [cursor=pointer]: Hồ sơ
+      - button "Cài đặt" [ref=e67] [cursor=pointer]:
+        - img [ref=e69] [cursor=pointer]
+        - generic [ref=e72] [cursor=pointer]: Cài đặt
+      - button "Trợ giúp" [ref=e73] [cursor=pointer]:
+        - img [ref=e75] [cursor=pointer]
+        - generic [ref=e78] [cursor=pointer]: Trợ giúp
+    - button "L Scenario Learner Level B1" [ref=e79] [cursor=pointer]:
+      - generic [ref=e80] [cursor=pointer]: L
+      - generic [ref=e81] [cursor=pointer]:
+        - generic [ref=e82] [cursor=pointer]: Scenario Learner
+        - generic [ref=e83] [cursor=pointer]: Level B1
+      - img [ref=e85] [cursor=pointer]
+  - generic [ref=e87]:
+    - banner [ref=e88]:
+      - generic [ref=e89]:
+        - img [ref=e90]
+        - generic [ref=e92]: 0 ngày liên tiếp
+      - button "Notifications" [ref=e94] [cursor=pointer]:
+        - img [ref=e95] [cursor=pointer]
+      - button "User profile" [ref=e97] [cursor=pointer]:
+        - generic [ref=e98] [cursor=pointer]: L
+    - main [ref=e99]:
+      - generic [ref=e102]:
+        - generic [ref=e103]:
+          - button "Quay lại" [ref=e104] [cursor=pointer]:
+            - img [ref=e105] [cursor=pointer]
+          - generic [ref=e107]: 5 cụm cần nhớ
+        - generic [ref=e108]:
+          - generic [ref=e109]: "Để trả lời câu hỏi:"
+          - heading "Supermarket Shopping" [level=1] [ref=e110]
+          - paragraph [ref=e111]: Mua sắm tại siêu thị
+        - generic [ref=e112]:
+          - generic [ref=e113]: "Bạn cần nhớ các cụm sau:"
+          - generic [ref=e114]:
+            - generic [ref=e115]:
+              - button "Nghe phát âm mẫu" [ref=e116] [cursor=pointer]:
+                - img [ref=e117] [cursor=pointer]
+              - generic [ref=e119]:
+                - generic [ref=e120]: Excuse me, where can I find...?
+                - generic [ref=e121]: Xin lỗi, tôi có thể tìm... ở đâu?
+            - generic [ref=e122]:
+              - button "Nghe phát âm mẫu" [ref=e123] [cursor=pointer]:
+                - img [ref=e124] [cursor=pointer]
+              - generic [ref=e126]:
+                - generic [ref=e127]: How much is this...?
+                - generic [ref=e128]: Cái này giá bao nhiêu?
+            - generic [ref=e129]:
+              - button "Nghe phát âm mẫu" [ref=e130] [cursor=pointer]:
+                - img [ref=e131] [cursor=pointer]
+              - generic [ref=e133]:
+                - generic [ref=e134]: Do you accept credit cards?
+                - generic [ref=e135]: Ở đây có chấp nhận thẻ tín dụng không?
+            - generic [ref=e136]:
+              - button "Nghe phát âm mẫu" [ref=e137] [cursor=pointer]:
+                - img [ref=e138] [cursor=pointer]
+              - generic [ref=e140]:
+                - generic [ref=e141]: That sounds good, I'll take it.
+                - generic [ref=e142]: Nghe được đấy, tôi sẽ lấy món này.
+            - generic [ref=e143]:
+              - button "Nghe phát âm mẫu" [ref=e144] [cursor=pointer]:
+                - img [ref=e145] [cursor=pointer]
+              - generic [ref=e147]:
+                - generic [ref=e148]: Thank you for your help!
+                - generic [ref=e149]: Cảm ơn bạn rất nhiều vì đã giúp đỡ!
+        - button "Bắt đầu nạp cụm" [ref=e151] [cursor=pointer]
+```
