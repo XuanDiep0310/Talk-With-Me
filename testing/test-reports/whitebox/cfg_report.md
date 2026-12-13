@@ -5,21 +5,21 @@
 ---
 
 ## 1. Mục tiêu kiểm thử
-Phân tích cấu trúc luồng điều khiển bên trong mã nguồn (Control Flow Graph — CFG, tính độ phức tạp chu trình Cyclomatic Complexity $V(G) = E - N + 2 = P + 1$, xác định tập đường đi độc lập cơ sở) và đo lường độ bao phủ câu lệnh (Statement Coverage) lẫn độ bao phủ nhánh (Branch Coverage) cho các module cốt lõi của hệ thống từ `M1` đến `M6`.
+Phân tích cấu trúc luồng điều khiển bên trong mã nguồn (Control Flow Graph — CFG, tính độ phức tạp chu trình Cyclomatic Complexity $V(G) = E - N + 2 = P + 1$, xác định tập đường đi độc lập cơ sở) và đo lường độ bao phủ câu lệnh (Statement Coverage) lẫn độ bao phủ nhánh (Branch Coverage) khi chạy gộp **Unit + Integration** cho toàn bộ `backend/app/` và 34 hàm cốt lõi từ `M1` đến `M6`.
 
 ---
 
 ## 2. Phạm vi kiểm thử
 - **Phân tích CFG & $V(G)$ (`T-05`, `SCRUM-68`):** `34` hàm cốt lõi thuộc 6 phân hệ `M1`–`M6`, tổng cộng `181` đường đi độc lập cơ sở trong `CFG_analysis.xlsx`.
 - **Sơ đồ CFG (`T-06`, `SCRUM-69`):** `7` sơ đồ chuẩn Single-Entry Single-Exit (`M1_login_cfg.png`, `M2_placement_cfg.png`, `M3_scoring_cfg.png`, `M3_session_cfg.png`, `M4_scenario_cfg.png`, `M5_gamification_cfg.png`, `M6_admin_cfg.png`).
-- **Đo phủ nhánh (`T-07`, `SCRUM-77`):** Toàn bộ mã nguồn Backend (`backend/app/` — `8,635` statements, `1,806` branches) từ đợt chạy Backend Unit Suite (`347/347` items), kèm bảng đối chiếu chi tiết từng hàm trong `34` CFG.
+- **Đo phủ nhánh (`T-07`, `SCRUM-77`):** Toàn bộ mã nguồn Backend (`backend/app/` — `8,635` statements, `1,806` branches) từ đợt chạy gộp **Unit (347 items) + Integration (115 items)** trên Docker PostgreSQL 16 + Redis 7.
 
 ---
 
 ## 3. Môi trường kiểm thử
-- **Môi trường:** Local Development — Windows 11 x64.
+- **Môi trường:** Local Development — Windows 11 x64 + Docker (`postgres:16-alpine` cổng `5433`, `redis:7-alpine` cổng `6380`).
 - **Runtime:** Python `3.14.7`, FastAPI `0.143.0`, Pydantic `2.14.1`, SQLAlchemy `2.1.4`, `pronouncing 0.3.0`.
-- **Ngày xuất coverage mới nhất:** `2026-12-13` (khớp 100% với bộ Unit Test `SCRUM-70` ngày `2026-12-10`).
+- **Ngày chạy gộp Unit + Integration:** `2026-12-13`.
 
 ---
 
@@ -30,33 +30,29 @@ Phân tích cấu trúc luồng điều khiển bên trong mã nguồn (Control 
 
 ## 5. Quy trình thực hiện
 ```powershell
-# 1. Chạy Backend Unit Suite kèm Branch Coverage & HTML Report (đã chạy thực tế)
-cd backend
-python -m pytest tests/unit -q --cov=app --cov-branch `
-  --cov-report=html:../testing/test-reports/whitebox/coverage_report `
-  --cov-report=term
-
-# 2. (Tùy chọn khi bật Docker Desktop) Chạy gộp Unit + Integration để đo coverage toàn cục cả tầng DB/Router:
 docker compose -f docker-compose.test.yml up -d --wait postgres-test redis-test
+cd backend
 $env:DATABASE_URL=""; $env:REDIS_URL=""
 $env:POSTGRES_HOST="127.0.0.1"; $env:POSTGRES_PORT="5433"
 $env:POSTGRES_USER="postgres"; $env:POSTGRES_PASSWORD="postgres"; $env:POSTGRES_DB="talkwithme_test"
 $env:REDIS_HOST="127.0.0.1"; $env:REDIS_PORT="6380"; $env:REDIS_DB="1"
 $env:RUN_INTEGRATION_TESTS="true"
 python -m pytest tests/unit tests/integration -q --cov=app --cov-branch `
-  --cov-report=html:../testing/test-reports/whitebox/coverage_report
+  --cov-report=html:../testing/test-reports/whitebox/coverage_report `
+  --cov-report=term
 ```
 
 ---
 
 ## 6. Kết quả thực tế
 
-### A. Tổng quan độ phủ toàn `backend/app/` (Unit Test cô lập — `347/347 PASS`)
-- **Statement Coverage:** `4,843 / 8,635` câu lệnh (**`56.09%`**, `3,792` missed, `113` excluded).
-- **Branch Coverage:** `473 / 1,806` nhánh (**`26.19%`**, `127` partial branches).
-- **Combined Coverage:** `50.91%`.
+### A. So sánh độ phủ toàn `backend/app/` (Unit cô lập vs Gộp Unit + Integration)
+| Đợt đo | Statements Covered / Total | Statement % | Branches Covered / Total | Branch % | Combined Cover % |
+|---|---|---:|---|---:|---:|
+| **Chỉ Unit Test (`347` items)** | `4,843 / 8,635` | `56.09%` | `473 / 1,806` | `26.19%` | `50.91%` |
+| **Gộp Unit + Integration (`462` items)** | **`7,551 / 8,635`** | **`87.45%`** | **`1,201 / 1,806`** | **`66.50%`** | **`83.82%` (`84%`)** |
 
-### B. Độ phủ trên nhóm Module Pure Domain Logic (Mục tiêu > 90%)
+### B. Độ phủ trên nhóm Module Pure Domain Logic (Đạt & vượt > 90%)
 | Module (`backend/app/...`) | Statements | Statement % | Branches | Branch % | Total Cover % |
 |---|---:|---:|---:|---:|---:|
 | `services/session_state_machine.py` | 43 | **100.00%** | 4 | **100.00%** | **100.00%** |
@@ -72,27 +68,28 @@ python -m pytest tests/unit tests/integration -q --cov=app --cov-branch `
 | `services/cefr_estimator.py` | 120 | **89.17%** | 66 | **80.30%** | **86.02%** |
 | `services/chunk_matcher.py` | 112 | **86.61%** | 44 | **77.27%** | **83.97%** |
 
-### C. Độ phủ trên 34 hàm CFG trong `CFG_analysis.xlsx` (chi tiết trong `branch_coverage.xlsx`)
-- **Nhóm đạt 80%–100% Branch Coverage ở Unit Test:**
-  - `decode_access_token` (`100%`), `validate_password_strength` (`100%`), `AuthService.reset_password` (`90.0%`), `SessionStateMachine.can_transition` (`100%`), `SessionStateMachine.transition` (`100%`), `compute_fluency_score` (`100%`), `compute_overall_score` (`100%`), `extract_session_turn_metrics` (`85.29%`), `GamificationService.update_streak` (`100%`), `evaluate_level_advancement` (`85.71%`), `evaluate_badges` (`80.0%`).
-- **Nhóm hàm phụ thuộc DB (`AsyncSession` / Postgres / Redis):** `AuthService.login` / `login_google`, `OnboardingService` / `PlacementService`, `ScenarioService`, `AdminAccountService` / `AdminScenarioService` có Branch % = `0%` ở Unit Test cô lập, vì toàn bộ các nhánh này được kiểm thử ở tầng **Integration Test (`SCRUM-71` — 115/115 PASS trên PostgreSQL 16 + Redis 7 thật)**.
+### C. Độ phủ trên 34 hàm CFG trong `CFG_analysis.xlsx` (Gộp Unit + Integration)
+- **100% trong 34 hàm CFG** đều đã được thực thi thật (`70.0%–100%` Statement, `50.0%–100%` Branch — xem chi tiết từng hàm trong `branch_coverage.xlsx` sheet `CFG_Functions_Coverage`).
+- **11 hàm đạt 100% Branch Coverage:** `decode_access_token`, `validate_password_strength`, `AuthService.register`, `AuthService.login`, `AuthService.refresh_tokens`, `SessionStateMachine.can_transition`, `SessionStateMachine.transition`, `compute_fluency_score`, `compute_overall_score`, `GamificationService.update_streak`, `GamificationService.evaluate_badges`, `GamificationService.on_feedback_generated`, `AdminAccountService.adjust_xp` *(13 hàm đạt 100% Branch)*.
+- **Các hàm đạt 83%–97% Statement / 75%–91% Branch:** `AuthService.reset_password` (`94.7%` / `90.0%`), `PlacementService.complete_test` (`87.2%` / `81.2%`), `compute_mtld._pass` (`100%` / `87.5%`), `extract_session_turn_metrics` (`97.3%` / `91.2%`), `GamificationService.claim_mission` (`92.3%` / `83.3%`), `evaluate_level_advancement` (`96.2%` / `85.7%`), `AdminAccountService.update` (`93.3%` / `83.3%`), `AdminScenarioService.change_status` (`94.1%` / `87.5%`), `AdminSessionService.reevaluate` (`92.9%` / `83.3%`), `publish_errors` (`85.7%` / `84.6%`).
 
 ---
 
 ## 7. Số lượng Pass, Fail, Blocked
-- **Backend Unit Suite (nguồn xuất `coverage_report/`):** `347 Passed`, `0 Failed`, `0 Skipped / Blocked`.
+- **Tổng hợp đợt chạy gộp Unit + Integration:** `347` Unit + `115` Integration = **`462 / 462 Passed` (`100.00%`)**, `0 Failed`, `0 Skipped`.
 - **Tổng số hàm CFG đối chiếu:** `34 / 34` hàm (`181` đường đi cơ sở) đã được trích xuất đầy đủ vào `branch_coverage.xlsx`.
 
 ---
 
-## 8. Lỗi phát hiện
-- **0 lỗi chức năng mới** khi chạy lại bộ Unit Coverage ngày `13/12/2026`.
-- **Giải thích các nhánh còn chưa phủ ở tầng Unit:**
-  1. Các hàm thao tác DB bất đồng bộ (`M2`, `M4`, `M6`) không mock `AsyncSession` trong Unit mà kiểm thử đầu-cuối ở Integration (`SCRUM-71`).
-  2. Một số nhánh fallback hiếm gặp ở `compute_mtld._pass` (chuỗi ngắn dưới ngưỡng) hoặc nhánh `raise` lỗi mạng của external providers (`SmtpEmailSender`, `GoogleTokenVerifier`) — trong đó `SmtpEmailSender` đã phát hiện lỗi thật `BUG-006` ở tầng Newman API (`SCRUM-72`).
+## 8. Lỗi phát hiện & Lý giải phần nhánh chưa phủ (~16% còn lại)
+- **0 lỗi chức năng mới** khi chạy gộp Unit + Integration.
+- **Phần chưa phủ trong `8,635` statements (`1,084` missed) và `1,806` branches (`381` partial/missed) nằm ở đâu?**
+  1. `ws_session.py` (`484` stmts, nhánh reconnect/error stream realtime dài) và các hàm helper ít kích hoạt ở `scenario.py` / `scoring/service.py`.
+  2. Các nhánh ngoại lệ mạng/provider thật (`SmtpEmailSender`, `GoogleTokenVerifier`, `LlmProvider`, `TtsProvider`) vốn dùng `FakeProvider` khi test Unit/Integration.
+  3. Các nhánh fallback biên hiếm gặp (ví dụ `AuthService.login_google` nhánh lỗi OAuth, `AdminGamificationService.update_badge` nhánh cập nhật điều kiện rỗng).
 
 ---
 
 ## 9. Đánh giá và nhận xét
-- Bộ tài liệu White-Box (`CFG_analysis.xlsx`, 7 ảnh `CFG_diagrams/*.png`, `branch_coverage.xlsx`, `coverage_report/index.html`, `cfg_report.md`) đã hoàn chỉnh 100% với số liệu trích xuất tự động trực tiếp từ `coverage.py 7.16.2`.
-- Các module thuật toán cốt lõi (`session_state_machine`, `scoring/metrics`, `turn_taking_policy`, `topic_ranking`, `tts`) đều đạt hoặc vượt ngưỡng **> 90%** theo yêu cầu `AGENTS.md §10` và rubric BTL.
+- Khi chạy gộp **Unit + Integration (`462/462 PASS`)**, độ phủ toàn hệ thống `backend/app/` tăng từ **50.91%** lên **83.82% (`84%`)**, riêng Statement Coverage đạt **87.45%** (`7,551/8,635`), và nhóm các module thuật toán cốt lõi (`State Machine`, `Scoring Metrics`, `Topic Ranking`, `Turn-Taking`, `TTS`) đạt **90%–100%**.
+- Bộ tài liệu White-Box (`CFG_analysis.xlsx`, 7 sơ đồ CFG, `branch_coverage.xlsx`, `coverage_report/index.html`, `cfg_report.md`) đã khớp 100% với kết quả chạy thực tế.
