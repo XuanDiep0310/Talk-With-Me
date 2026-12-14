@@ -229,6 +229,65 @@ ruff check backend --fix
 ruff format backend
 ```
 
+### 5. Chạy 5 tầng kiểm thử (BTL Kiểm thử Phần mềm)
+> Chuẩn bị môi trường Local Docker cho tầng **API / UI / Performance** trước khi chạy:
+> ```powershell
+> docker compose up -d postgres redis backend frontend
+> docker exec talkwithme-backend python scripts/seed.py
+> ```
+
+1. **Tầng 1 — Unit Test & Branch Coverage (Backend + Frontend):**
+   ```powershell
+   # Backend Unit (347 items) + xuất JUnit XML & HTML Branch Coverage
+   cd backend
+   python -m pytest tests/unit -v --junitxml=../testing/test-reports/unit/results/unit-results.xml --cov=app --cov-branch --cov-report=html:../testing/test-reports/whitebox/coverage_report --cov-report=term-missing
+
+   # Frontend Unit (132 it() cases, ChromeHeadless)
+   cd ../frontend
+   npm run test -- --watch=false --browsers=ChromeHeadless
+   ```
+
+2. **Tầng 2 — Integration Test (PostgreSQL 16 + Redis 7 thật):**
+   ```powershell
+   docker compose -f docker-compose.test.yml up -d --wait postgres-test redis-test
+   cd backend
+   $env:DATABASE_URL=""; $env:REDIS_URL=""
+   $env:POSTGRES_HOST="127.0.0.1"; $env:POSTGRES_PORT="5433"
+   $env:POSTGRES_USER="postgres"; $env:POSTGRES_PASSWORD="postgres"; $env:POSTGRES_DB="talkwithme_test"
+   $env:REDIS_HOST="127.0.0.1"; $env:REDIS_PORT="6380"; $env:REDIS_DB="1"
+   $env:RUN_INTEGRATION_TESTS="true"
+   python -m pytest tests/integration -v --junitxml=../testing/test-reports/integration/results/integration-results.xml
+   cd ..
+   docker compose -f docker-compose.test.yml down -v --remove-orphans
+   ```
+
+3. **Tầng 3 — API Test (Postman / Newman CLI — 6 Collections M1–M6):**
+   ```powershell
+   @("01_M1_Auth_Profile_Settings.json","02_M2_Onboarding_Placement.json","03_M3_AI_Coach_Voice.json","04_M4_Scenarios_Roleplay.json","05_M5_Dashboard_Gamification.json","06_M6_Admin_Portal.json") | ForEach-Object {
+     npx newman run "tests/postman/collections/$_" -e "tests/postman/environments/TalkWithMe_Local.postman_environment.json" --env-var "baseUrl=http://localhost/api/v1"
+   }
+   ```
+
+4. **Tầng 4 — Automation UI / E2E Test (Selenium POM & Playwright):**
+   ```powershell
+   # Selenium POM (24 tests phủ M1–M6; đổi SELENIUM_HEADLESS="false" để xem trình duyệt chạy trực tiếp)
+   $env:SELENIUM_HEADLESS="true"
+   $env:SELENIUM_BASE_URL="http://localhost"
+   $env:SELENIUM_API_URL="http://localhost/api/v1"
+   python -m pytest tests/selenium/test_cases -v --junitxml=testing/test-reports/ui/results/selenium-results.xml
+
+   # Playwright E2E (12 tests)
+   $env:PLAYWRIGHT_BASE_URL="http://localhost"
+   npx playwright test --reporter=list
+   ```
+
+5. **Tầng 5 — Performance / Load Test (Grafana k6):**
+   ```powershell
+   k6 run --summary-export=testing/test-reports/performance/results/k6-summary.json tests/k6/full_web_load_test.js
+   ```
+
+> Xem chi tiết toàn bộ báo cáo, test cases và bảng tổng hợp lỗi tại [`testing/test-reports/README.md`](./testing/test-reports/README.md) và [`testing/test-reports/summary/overall_test_summary.md`](./testing/test-reports/summary/overall_test_summary.md).
+
 ---
 
 ## 🐙 CI/CD Pipelines (GitHub Actions)
