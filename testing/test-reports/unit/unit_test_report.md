@@ -90,6 +90,15 @@ npm run test -- --watch=false --browsers=ChromeHeadless 2>&1 | `
   - `app/services/cefr_estimator.py`: **86%** (120 stmts, 66 branches)
   - `app/services/chunk_matcher.py`: **84%** (112 stmts, 44 branches)
 
+### B.2. Tóm tắt độ phủ mã nguồn Frontend (`ng test --code-coverage`, Karma + Istanbul — `13/12/2026`)
+- **Kết quả chạy:** `132 / 132 SUCCESS` (`0.538s`, lưu trong [`results/frontend-unit-results.txt`](./results/frontend-unit-results.txt)).
+- **Coverage Summary toàn `frontend/src/app/`:**
+  - **Statements:** `51.46%` (`1,001 / 1,945`)
+  - **Branches:** `31.40%` (`271 / 863`)
+  - **Functions:** `43.33%` (`169 / 390`)
+  - **Lines:** `52.56%` (`921 / 1,752`)
+  *(Theo `AGENTS.md §10`, Frontend tập trung Unit Test cho guards, interceptors, services và form logic; các component UI thuần trình bày được kiểm thử bằng Selenium POM và Playwright E2E.)*
+
 ### C. Đối chiếu các đợt chạy Unit riêng lẻ trước đây *(tham chiếu lịch sử, không cộng gộp trùng với mục A)*
 - **SCRUM-45:** `test_session_state_machine.py` — 70/70 Passed (`0.12s`); Regression kèm Coach + Scoring — 160/160 Passed (`0.23s`).
 - **SCRUM-46:** `test_ws_realtime_stt.py` — 20/20 Passed (`0.04s`).
