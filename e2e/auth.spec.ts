@@ -24,10 +24,24 @@ test.describe('Sprint 1: Auth, Profile, and Settings E2E', () => {
     // Should redirect to onboarding or dashboard
     await expect(page).toHaveURL(/\/(onboarding|dashboard)/);
 
+    // Complete onboarding if redirected (required by onboardingGuard before /profile)
+    if (page.url().includes('/onboarding')) {
+      await page.click('button:has-text("Bỏ qua, tôi tự chọn level")');
+      await page.click('button:has-text("B1 — Trung cấp")');
+      await page.click('button:has-text("Tiếp tục →")');
+      await page.click('button:has-text("Du lịch")');
+      await page.click('button:has-text("Tiếp tục →")');
+      await page.click('button:has-text("Giao tiếp hằng ngày tự nhiên")');
+      await page.click('button:has-text("Tiếp tục →")');
+      await page.click('button:has-text("Phát âm")');
+      await page.click('button:has-text("Hoàn tất & Vào Dashboard")');
+      await expect(page).toHaveURL(/\/dashboard/);
+    }
+
     // 2. Open Profile page
     await page.goto('/profile');
     await expect(page.locator('h1')).toContainText('Hồ sơ cá nhân');
-    await expect(page.locator('text=' + fullName).first()).toBeVisible();
+    await expect(page.getByText(fullName).first()).toBeVisible();
 
     // Edit profile
     await page.click('button:has-text("Chỉnh sửa")');
@@ -42,17 +56,19 @@ test.describe('Sprint 1: Auth, Profile, and Settings E2E', () => {
     await page.goto('/settings');
     await expect(page.locator('h1')).toContainText('Cài đặt');
 
-    // Toggle daily reminder
-    const reminderToggle = page.locator('button').nth(1);
-    await reminderToggle.click();
+    // Toggle notifications switch
+    const notifSwitch = page.locator("button[role='switch'][aria-label='Notifications']");
+    await expect(notifSwitch).toBeVisible();
+    await notifSwitch.click();
 
     // Change AI voice to male
-    const voiceSelect = page.locator('select').first();
+    const voiceSelect = page.locator('select[aria-label="AI voice"]');
+    await expect(voiceSelect).toBeVisible();
     await voiceSelect.selectOption('male');
     await expect(voiceSelect).toHaveValue('male');
 
     // Logout
-    await page.click('button:has-text("Đăng xuất tài khoản")');
+    await page.locator('button:has-text("Đăng xuất tài khoản")').click({ force: true });
     await expect(page).toHaveURL(/\/login/);
   });
 });
