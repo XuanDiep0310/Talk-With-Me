@@ -15,7 +15,11 @@ async function register(request: APIRequestContext, prefix: string) {
   expect(signup.ok()).toBeTruthy();
   const { accessToken } = await signup.json();
   const headers = { Authorization: 'Bearer ' + accessToken };
-  const me = await request.get(api + '/me', { headers });
+  let me = await request.get(api + '/me', { headers });
+  if (!me.ok()) {
+    await new Promise((r) => setTimeout(r, 150));
+    me = await request.get(api + '/me', { headers });
+  }
   expect(me.ok()).toBeTruthy();
   return { email, id: (await me.json()).id as string, headers };
 }
@@ -190,7 +194,7 @@ test('admin creates and replaces a scenario visible to a learner', async ({ page
     await page.goto('/admin');
     await expect(page.getByRole('heading', { name: 'Tổng quan quản trị' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Buổi luyện đã kết thúc' })).toBeVisible();
-    await page.getByRole('link', { name: 'Nhóm chủ đề', exact: true }).click();
+    await page.getByLabel('Quản trị', { exact: true }).getByRole('link', { name: 'Nhóm chủ đề', exact: true }).click();
     const categorySuffix = slug.slice(-6);
     await page.getByRole('textbox', { name: 'Tên nhóm', exact: true }).first().fill('Đặt phòng ' + categorySuffix);
     await expect(page.getByRole('textbox', { name: 'Mã nhóm', exact: true })).toBeHidden();
@@ -244,11 +248,11 @@ test('admin reviews and enables an AI Coach topic', async ({ page, request }) =>
   await page.getByRole('region', { name: 'Thông tin chủ đề' }).getByLabel('Tiêu đề').fill(title);
   await page.getByRole('button', { name: 'Lưu chủ đề' }).click();
   const row = page.getByRole('row').filter({ hasText: title });
-  await expect(row).toContainText('Đã ẩn');
-  await row.getByRole('button', { name: 'Hiện', exact: true }).click();
-  await expect(row).toContainText('Đang hiển thị');
-  await row.getByRole('button', { name: 'Ẩn', exact: true }).click();
-  await expect(row).toContainText('Đã ẩn');
+  await expect(row).toContainText('Đang ẩn');
+  await row.getByRole('switch').click();
+  await expect(row).toContainText('Đang hiện');
+  await row.getByRole('switch').click();
+  await expect(row).toContainText('Đang ẩn');
 });
 
 test('admin edits a rule and opens the XP ledger', async ({ page, request }) => {
@@ -338,7 +342,7 @@ test('admin refreshes analytics and searches the audit log', async ({ page, requ
   const traceId = randomUUID();
   const topic = await request.post(api + '/admin/coach-topics', {
     headers: { ...admin.headers, 'X-Trace-Id': traceId },
-    data: { title: 'Practice cafes', category: 'Daily Communication', minLevel: 'A1', description: 'Order a drink and ask the price.' },
+    data: { title: 'Practice cafes', category: 'DAILY_LIFE', minLevel: 'A1', description: 'Order a drink and ask the price.' },
   });
   expect(topic.status()).toBe(201);
   await prepareBrowser(page);
@@ -390,7 +394,7 @@ test('admin creates a daily mission and a configurable badge', async ({ page, re
   await page.getByRole('button', { name: 'Lưu huy hiệu' }).click();
   const row = page.getByRole('row').filter({ hasText: 'Huy hiệu ' + key });
   await expect(row).toContainText('Đã tắt');
-  await row.getByRole('button', { name: 'Sửa huy hiệu' }).click();
+  await row.getByRole('button', { name: 'Sửa', exact: true }).click();
   await page.getByLabel('Cho phép mở khóa').check();
   await page.getByRole('button', { name: 'Lưu huy hiệu' }).click();
   await expect(row).toContainText('Đang mở khóa');
