@@ -36,6 +36,8 @@ declare const google: {
   };
 };
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -210,7 +212,7 @@ export class LoginComponent {
 
   async handleLogin(): Promise<void> {
     const email = this.email().trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || this.password().length < 6) {
+    if (!EMAIL_REGEX.test(email) || this.password().length < 6) {
       this.toast.error('Vui lòng nhập email hợp lệ và mật khẩu ít nhất 6 ký tự.');
       return;
     }
@@ -236,6 +238,10 @@ export class LoginComponent {
     const email = this.email().trim();
     if (!email) {
       this.toast.error('Vui lòng nhập email.');
+      return;
+    }
+    if (!EMAIL_REGEX.test(email)) {
+      this.toast.error('Email không đúng định dạng');
       return;
     }
     this.error.set('');

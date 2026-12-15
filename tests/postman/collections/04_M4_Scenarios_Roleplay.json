@@ -1,0 +1,1211 @@
+{
+  "info": {
+    "_postman_id": "talkwithme-04-m4-scenarios-roleplay",
+    "name": "04_M4_Scenarios_Roleplay",
+    "description": "Tach tu 02_M3_M6_Learning_Gamification_Admin.postman_collection.json.\nPham vi M4: Scenario Library, Filter, Detail, Chunks, Reflex Drill, Lesson Progress, Roleplay & Evaluation.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@talkwithme.vn",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin123!",
+      "type": "string"
+    },
+    {
+      "key": "learnerEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "learnerPassword",
+      "value": "Learner123!",
+      "type": "string"
+    },
+    {
+      "key": "learnerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "learnerRefreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "learnerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "invalidToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "coachTopicId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "coachSessionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "wsTicket",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "scenarioId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "scenarioSlug",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "scenarioChunkId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "roleplaySessionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "roleplaySegmentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "claimableMissionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tempCategoryCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tempScenarioSlug",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminScenarioId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminScenarioRevision",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "xpRequestId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Setup & Authentication",
+      "description": "Dang ky Learner dong, kiem tra rang buoc onboarding, hoan tat onboarding va dang nhap Admin.",
+      "item": [
+        {
+          "name": "00.1 Register Fresh Learner",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Dang ky tai khoan Learner moi bang email dong de chay test doc lap, khong phu thuoc ID co dinh.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{learnerEmail}}\",\n  \"fullName\": \"Postman Learner\",\n  \"password\": \"{{learnerPassword}}\",\n  \"termsAccepted\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "const uniqueSuffix = Date.now() + '_' + Math.floor(Math.random() * 10000);",
+                  "setVar('learnerEmail', 'postman_learner_' + uniqueSuffix + '@talkwithme.vn');",
+                  "if (!pm.variables.get('learnerPassword')) { setVar('learnerPassword', 'Learner123!'); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Returns accessToken and refreshToken', function () {",
+                  "  pm.expect(json.accessToken).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.refreshToken).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.tokenType).to.eql('bearer');",
+                  "  pm.expect(json.expiresIn).to.be.a('number').and.above(0);",
+                  "});",
+                  "setVar('learnerToken', json.accessToken);",
+                  "setVar('learnerRefreshToken', json.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.2 Get Current Learner Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me"
+              ]
+            },
+            "description": "Lay thong tin ho so Learner vua tao va luu learnerId cho cac buoc test sau (M6 Admin Accounts)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Role is LEARNER and onboarding not completed yet', function () {",
+                  "  pm.expect(json.id).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.role).to.eql('LEARNER');",
+                  "  pm.expect(json.onboardingCompletedAt).to.be.null;",
+                  "});",
+                  "setVar('learnerId', json.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.3 [Negative] Create Coach Session Before Onboarding",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/coach/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "coach",
+                "sessions"
+              ]
+            },
+            "description": "Kiem tra quy tac nghiep vu: User chua hoan thanh Onboarding thi khong duoc tao phien AI Coach (400).",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Unified error body explains onboarding requirement', function () {",
+                  "  pm.expect(json).to.have.all.keys('code', 'message', 'traceId', 'details');",
+                  "  pm.expect(json.message.toLowerCase()).to.include('onboarding');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.4 Save Learner Preferences",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "preferences"
+              ]
+            },
+            "description": "Luu so thich, muc tieu va diem yeu trong Onboarding.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"interests\": [\n    \"travel\",\n    \"technology\"\n  ],\n  \"goals\": [\n    \"daily_conversation\",\n    \"work_presentation\"\n  ],\n  \"weakPoints\": [\n    \"pronunciation\",\n    \"grammar\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Preferences saved as arrays (D-04)', function () {",
+                  "  pm.expect(json.interests).to.eql(['travel', 'technology']);",
+                  "  pm.expect(json.goals).to.include('daily_conversation');",
+                  "  pm.expect(json.weakPoints).to.include('pronunciation');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.5 Set Learner Self Level",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/level",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "level"
+              ]
+            },
+            "description": "Tu chon trinh do CEFR ban dau (B1).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"level\": \"B1\",\n  \"source\": \"SELF\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('CEFR level set to B1 with SELF source', function () {",
+                  "  pm.expect(json.cefrLevel).to.eql('B1');",
+                  "  pm.expect(json.levelSource).to.eql('SELF');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.6 Complete Learner Onboarding",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/onboarding/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "onboarding",
+                "complete"
+              ]
+            },
+            "description": "Hoan tat Onboarding de mo khoa tinh nang AI Coach (M3)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Onboarding timestamp is populated', function () {",
+                  "  pm.expect(json.onboardingCompletedAt).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.cefrLevel).to.eql('B1');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.7 Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Dang nhap tai khoan Admin (cau hinh qua bien adminEmail / adminPassword) de lay adminToken cho M6.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\",\n  \"rememberMe\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Admin accessToken is returned', function () {",
+                  "  pm.expect(json.accessToken).to.be.a('string').and.not.empty;",
+                  "});",
+                  "setVar('adminToken', json.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.8 Get Admin Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me"
+              ]
+            },
+            "description": "Xac minh tai khoan dang nhap co role ADMIN va luu adminId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Authenticated user has ADMIN role', function () {",
+                  "  pm.expect(json.id).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.role).to.eql('ADMIN');",
+                  "});",
+                  "setVar('adminId', json.id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "M4 - Scenario Roleplay",
+      "description": "Kiem thu danh sach/chi tiet tinh huong, drill, lesson progress, roleplay lifecycle va evaluation.",
+      "item": [
+        {
+          "name": "M4.1 List Scenarios (All)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/scenarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scenarios"
+              ]
+            },
+            "description": "Lay danh sach tinh huong roleplay (toi thieu 20 tinh huong trong 4 nhom theo D-03) va luu scenarioId dau tien."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Library contains seeded scenarios and categories (D-03)', function () {",
+                  "  pm.expect(json.scenarios).to.be.an('array').that.is.not.empty;",
+                  "  pm.expect(json.totalCount).to.be.at.least(20);",
+                  "  pm.expect(json.categories).to.be.an('array').with.lengthOf.at.least(4);",
+                  "  pm.expect(json.xpReward).to.eql(100);",
+                  "});",
+                  "setVar('scenarioId', json.scenarios[0].id);",
+                  "setVar('scenarioSlug', json.scenarios[0].slug);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M4.2 Filter Scenarios by Category and Level",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/scenarios?category=DAILY_LIFE&level=A1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scenarios"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "DAILY_LIFE"
+                },
+                {
+                  "key": "level",
+                  "value": "A1"
+                }
+              ]
+            },
+            "description": "Kiem tra bo loc category=DAILY_LIFE va level=A1."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Filtered scenarios match DAILY_LIFE and A1', function () {",
+                  "  pm.expect(json.scenarios).to.be.an('array');",
+                  "  json.scenarios.forEach(function (item) {",
+                  "    pm.expect(item.category).to.eql('DAILY_LIFE');",
+                  "    pm.expect(item.level).to.eql('A1');",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M4.3 Get Scenario Detail by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/scenarios/{{scenarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scenarios",
+                "{{scenarioId}}"
+              ]
+            },
+            "description": "Lay chi tiet tinh huong (requirements, chunks, userRole, aiRole) va luu scenarioChunkId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Scenario detail includes requirements and 4-6 chunks', function () {",
+                  "  pm.expect(json.id).to.eql(pm.variables.get('scenarioId'));",
+                  "  pm.expect(json.requirements).to.be.an('array').that.is.not.empty;",
+                  "  pm.expect(json.chunks).to.be.an('array');",
+                  "  pm.expect(json.chunks.length).to.be.within(4, 6);",
+                  "});",
+                  "setVar('scenarioChunkId', json.chunks[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M4.4 [Negative] Get Non-existent Scenario",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/scenarios/non-existent-scenario-slug-99999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scenarios",
+                "non-existent-scenario-slug-99999"
+              ]
+            },
+            "description": "Kiem tra 404 khi tim scenario khong ton tai."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M4.5 Get Scenario Chunks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/scenarios/{{scenarioId}}/chunks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scenarios",
+                "{{scenarioId}}",
+                "chunks"
+              ]
+            },
+            "description": "Lay danh sach chunk giao tiep cua tinh huong."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Chunks match scenarioId and contain IPA & Vietnamese meaning', function () {",
+                  "  pm.expect(json.scenarioId).to.eql(pm.variables.get('scenarioId'));",
+                  "  pm.expect(json.chunks).to.be.an('array').that.is.not.empty;",
+                  "  pm.expect(json.chunks[0].text).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.chunks[0].meaningVi).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M4.6 Record Chunk Reflex Drill",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/scenarios/{{scenarioId}}/drills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scenarios",
+                "{{scenarioId}}",
+                "drills"
+              ]
+            },
+            "description": "Ghi nhan ket qua luyen tap phan xa chunk.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"chunkId\": \"{{scenarioChunkId}}\",\n  \"isSkipped\": false,\n  \"accuracyScore\": 85.0,\n  \"fluencyScore\": 88.0,\n  \"prosodyScore\": 82.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Drill recorded and chunk added to practicedChunks', function () {",
+                  "  pm.expect(json.chunkId).to.eql(pm.variables.get('scenarioChunkId'));",
+                  "  pm.expect(json.practicedChunks).to.include(pm.variables.get('scenarioChunkId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M4.7 Update Scenario Lesson Progress",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/scenarios/{{scenarioId}}/progress",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scenarios",
+                "{{scenarioId}}",
+                "progress"
+              ]
+            },
+            "description": "Cap nhat vi tri bai hoc tinh huong (stage, chunkIndex, phase).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stage\": \"interactive_drill\",\n  \"chunkIndex\": 0,\n  \"phase\": \"mcq_vi_to_en\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Progress status is IN_PROGRESS', function () {",
+                  "  pm.expect(json.scenarioId).to.eql(pm.variables.get('scenarioId'));",
+                  "  pm.expect(json.status).to.eql('IN_PROGRESS');",
+                  "  pm.expect(json.currentStage).to.eql('interactive_drill');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M4.8 Start Roleplay Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/scenarios/{{scenarioId}}/roleplays",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scenarios",
+                "{{scenarioId}}",
+                "roleplays"
+              ]
+            },
+            "description": "Bat dau phien Roleplay cho tinh huong da chon (luu roleplaySessionId).",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Roleplay session created with openingMessage and chunks', function () {",
+                  "  pm.expect(json.sessionId).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.scenarioId).to.eql(pm.variables.get('scenarioId'));",
+                  "  pm.expect(json.status).to.eql('CREATED');",
+                  "  pm.expect(json.openingMessage).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.chunks).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "setVar('roleplaySessionId', json.sessionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M4.9 [Negative] Start Roleplay Unauthorized",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/scenarios/{{scenarioId}}/roleplays",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scenarios",
+                "{{scenarioId}}",
+                "roleplays"
+              ]
+            },
+            "description": "Kiem tra 401 khi bat dau Roleplay khong co token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401 Unauthorized', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M4.10 Add Roleplay Transcript Segment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roleplays/{{roleplaySessionId}}/transcript",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roleplays",
+                "{{roleplaySessionId}}",
+                "transcript"
+              ]
+            },
+            "description": "Them cau thoai nguoi dung vao phien Roleplay (tu dong chuyen CREATED -> ACTIVE).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{roleplaySegmentId}}\",\n  \"speaker\": \"USER\",\n  \"text\": \"Hello! I would like to reserve a table for two people at seven pm tonight please.\",\n  \"startMs\": 1000,\n  \"endMs\": 6500,\n  \"confidence\": 0.92,\n  \"isFinal\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "const segId = pm.variables.replaceIn('{{$guid}}');",
+                  "setVar('roleplaySegmentId', segId);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Transcript segment saved with idempotent ID', function () {",
+                  "  pm.expect(json.id).to.eql(pm.variables.get('roleplaySegmentId'));",
+                  "  pm.expect(json.sessionId).to.eql(pm.variables.get('roleplaySessionId'));",
+                  "  pm.expect(json.speaker).to.eql('USER');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M4.11 End Roleplay Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roleplays/{{roleplaySessionId}}/end",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roleplays",
+                "{{roleplaySessionId}}",
+                "end"
+              ]
+            },
+            "description": "Hoan thanh phien Roleplay va kich hoat danh gia nhiem vu/diem so."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Roleplay session status is ENDED', function () {",
+                  "  pm.expect(json.id).to.eql(pm.variables.get('roleplaySessionId'));",
+                  "  pm.expect(json.status).to.eql('ENDED');",
+                  "  pm.expect(json.endedAt).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M4.12 Get Roleplay Evaluation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roleplays/{{roleplaySessionId}}/evaluation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roleplays",
+                "{{roleplaySessionId}}",
+                "evaluation"
+              ]
+            },
+            "description": "Lay ket qua danh gia PASS/FAIL yeu cau nhiem vu va su dung chunk sau Roleplay."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Evaluation payload includes requirements and chunk feedback', function () {",
+                  "  pm.expect(json.sessionId).to.eql(pm.variables.get('roleplaySessionId'));",
+                  "  pm.expect(json.scenarioId).to.eql(pm.variables.get('scenarioId'));",
+                  "  pm.expect(json.status).to.be.oneOf(['PENDING', 'COMPLETED', 'INSUFFICIENT_DATA', 'FAILED']);",
+                  "  pm.expect(json.requirements).to.be.an('array');",
+                  "  pm.expect(json.chunksUsedWell).to.be.an('array');",
+                  "  pm.expect(json.chunksToImprove).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M4.13 [Negative] Other User Accessing Roleplay Evaluation Returns 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roleplays/{{roleplaySessionId}}/evaluation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roleplays",
+                "{{roleplaySessionId}}",
+                "evaluation"
+              ]
+            },
+            "description": "Kiem tra quy tac AGENTS.md §7: Nguoi khac truy cap evaluation phai nhan 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M4.14 Get Personal Chunk Bank",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/chunk-bank",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "chunk-bank"
+              ]
+            },
+            "description": "Lay kho chunk ca nhan cua nguoi hoc."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Chunk bank contains counts and items array', function () {",
+                  "  pm.expect(json.totalCount).to.be.a('number');",
+                  "  pm.expect(json.needsPracticeCount).to.be.a('number');",
+                  "  pm.expect(json.masteredCount).to.be.a('number');",
+                  "  pm.expect(json.items).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

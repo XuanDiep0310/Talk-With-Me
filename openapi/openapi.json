@@ -13106,7 +13106,7 @@
           "fullName": {
             "type": "string",
             "maxLength": 120,
-            "minLength": 1,
+            "minLength": 2,
             "title": "Fullname"
           },
           "password": {
@@ -14882,6 +14882,48 @@
               }
             ],
             "title": "Avatarurl"
+          },
+          "interests": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interests"
+          },
+          "goals": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goals"
+          },
+          "weakPoints": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weakpoints"
           }
         },
         "type": "object",

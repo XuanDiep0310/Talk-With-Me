@@ -1,0 +1,116 @@
+<testsuites id="" name="" tests="12" failures="0" skipped="6" errors="0" time="44.935545">
+<testsuite name="admin-scenarios.spec.ts" timestamp="2026-12-13T15:21:42.535Z" hostname="chromium" tests="6" failures="0" skipped="6" time="2.521" errors="0">
+<testcase name="admin creates and replaces a scenario visible to a learner" classname="admin-scenarios.spec.ts" time="1.908">
+<properties>
+<property name="skip" value="Requires an isolated DB and the admin CLI">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="admin reviews and enables an AI Coach topic" classname="admin-scenarios.spec.ts" time="0.138">
+<properties>
+<property name="skip" value="Requires an isolated DB and the admin CLI">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="admin edits a rule and opens the XP ledger" classname="admin-scenarios.spec.ts" time="0.118">
+<properties>
+<property name="skip" value="Requires an isolated DB and the admin CLI">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="admin inspects a session and revokes the learner login" classname="admin-scenarios.spec.ts" time="0.124">
+<properties>
+<property name="skip" value="Requires an isolated DB and the admin CLI">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="admin refreshes analytics and searches the audit log" classname="admin-scenarios.spec.ts" time="0.115">
+<properties>
+<property name="skip" value="Requires an isolated DB and the admin CLI">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="admin creates a daily mission and a configurable badge" classname="admin-scenarios.spec.ts" time="0.118">
+<properties>
+<property name="skip" value="Requires an isolated DB and the admin CLI">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="auth.spec.ts" timestamp="2026-12-13T15:21:42.535Z" hostname="chromium" tests="1" failures="0" skipped="0" time="2.417" errors="0">
+<testcase name="Sprint 1: Auth, Profile, and Settings E2E › Register, Login, Update Profile, and Change Settings" classname="auth.spec.ts" time="2.417">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\videos\playwright\auth-Sprint-1-Auth-Profile-c6ece-Profile-and-Change-Settings-chromium\test-finished-1.png]]
+
+[[ATTACHMENT|..\videos\playwright\auth-Sprint-1-Auth-Profile-c6ece-Profile-and-Change-Settings-chromium\video.webm]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="coach.spec.ts" timestamp="2026-12-13T15:21:42.535Z" hostname="chromium" tests="1" failures="0" skipped="0" time="4.568" errors="0">
+<testcase name="Sprint 3: AI Coach Voice Conversation Flow (The Coach Style) › Flow: Select Coach Topic, Start Voice Session, Tap Mic to Speak, Auto-play &amp; Replay, End Session" classname="coach.spec.ts" time="4.568">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\videos\playwright\coach-Sprint-3-AI-Coach-Vo-f606a-uto-play-Replay-End-Session-chromium\test-finished-1.png]]
+
+[[ATTACHMENT|..\videos\playwright\coach-Sprint-3-AI-Coach-Vo-f606a-uto-play-Replay-End-Session-chromium\video.webm]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="gamification.spec.ts" timestamp="2026-12-13T15:21:42.535Z" hostname="chromium" tests="1" failures="0" skipped="0" time="4.182" errors="0">
+<testcase name="Sprint 6: Gamification, Streak, XP &amp; Dashboard Flow › Flow: Complete Coach session -&gt; XP, Streak, Daily Mission &amp; Dashboard updated" classname="gamification.spec.ts" time="4.182">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\videos\playwright\gamification-Sprint-6-Gami-76682-y-Mission-Dashboard-updated-chromium\test-finished-1.png]]
+
+[[ATTACHMENT|..\videos\playwright\gamification-Sprint-6-Gami-76682-y-Mission-Dashboard-updated-chromium\video.webm]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="onboarding.spec.ts" timestamp="2026-12-13T15:21:42.535Z" hostname="chromium" tests="2" failures="0" skipped="0" time="13.18" errors="0">
+<testcase name="Sprint 2: Onboarding Flows (Self-Selected &amp; Voice Test) › Flow 1: Complete Onboarding via Self-Selected Level" classname="onboarding.spec.ts" time="2.207">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\videos\playwright\onboarding-Sprint-2-Onboar-dbb29-ing-via-Self-Selected-Level-chromium\test-finished-1.png]]
+
+[[ATTACHMENT|..\videos\playwright\onboarding-Sprint-2-Onboar-dbb29-ing-via-Self-Selected-Level-chromium\video.webm]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Sprint 2: Onboarding Flows (Self-Selected &amp; Voice Test) › Flow 2: Complete Onboarding via Voice Test (Dev Mock / Fake STT)" classname="onboarding.spec.ts" time="10.973">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\videos\playwright\onboarding-Sprint-2-Onboar-08d98-ice-Test-Dev-Mock-Fake-STT--chromium\test-finished-1.png]]
+
+[[ATTACHMENT|..\videos\playwright\onboarding-Sprint-2-Onboar-08d98-ice-Test-Dev-Mock-Fake-STT--chromium\video.webm]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="scenarios.spec.ts" timestamp="2026-12-13T15:21:42.535Z" hostname="chromium" tests="1" failures="0" skipped="0" time="15.243" errors="0">
+<testcase name="Sprint 5: Scenario Lessons, Chunks, Reflex Drill &amp; Roleplay Evaluation Flow › Flow: Scenario Library -&gt; Detail 3 Tabs -&gt; Drill Skip/Next -&gt; Roleplay -&gt; Mission Evaluation Report" classname="scenarios.spec.ts" time="15.243">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\videos\playwright\scenarios-Sprint-5-Scenari-80262---Mission-Evaluation-Report-chromium\test-finished-1.png]]
+
+[[ATTACHMENT|..\videos\playwright\scenarios-Sprint-5-Scenari-80262---Mission-Evaluation-Report-chromium\video.webm]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

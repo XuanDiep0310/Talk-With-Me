@@ -56,6 +56,26 @@ describe('UserService', () => {
     req.flush({ ...mockUser, fullName: 'Nguyen Van B' });
   });
 
+  it('updateMe sends PATCH to /me with interests, goals, and weakPoints', () => {
+    const payload = {
+      fullName: 'Nguyen Van A',
+      interests: ['travel', 'technology'],
+      goals: ['daily_conversation'],
+      weakPoints: ['pronunciation', 'grammar'],
+    };
+
+    service.updateMe(payload).subscribe((res) => {
+      expect(res.interests).toEqual(['travel', 'technology']);
+      expect(res.goals).toEqual(['daily_conversation']);
+      expect(res.weakPoints).toEqual(['pronunciation', 'grammar']);
+    });
+
+    const req = httpMock.expectOne(`${BASE}/me`);
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual(payload);
+    req.flush({ ...mockUser, ...payload });
+  });
+
   it('uploadAvatar sends multipart POST to /me/avatar', () => {
     const file = new File(['dummy-image-content'], 'avatar.png', { type: 'image/png' });
 

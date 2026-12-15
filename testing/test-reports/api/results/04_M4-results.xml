@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="04_M4_Scenarios_Roleplay" tests="22" time="4.728">
+  <testsuite name="00 - Setup &amp; Authentication / 00.1 Register Fresh Learner" id="2b9b3d7e-c46a-4991-9460-9e3ada997e7f" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.082">
+    <testcase name="Status code is 201 Created" time="0.082" classname="00SetupAmpAuthentication001RegisterFreshLearner"/>
+    <testcase name="Content-Type is application/json" time="0.082" classname="00SetupAmpAuthentication001RegisterFreshLearner"/>
+    <testcase name="Returns accessToken and refreshToken" time="0.082" classname="00SetupAmpAuthentication001RegisterFreshLearner"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.2 Get Current Learner Profile" id="c8d29418-cfd2-4ace-8c28-2c646ab6f3ec" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 200 OK" time="0.008" classname="00SetupAmpAuthentication002GetCurrentLearnerProfile"/>
+    <testcase name="Content-Type is application/json" time="0.008" classname="00SetupAmpAuthentication002GetCurrentLearnerProfile"/>
+    <testcase name="Role is LEARNER and onboarding not completed yet" time="0.008" classname="00SetupAmpAuthentication002GetCurrentLearnerProfile"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.3 [Negative] Create Coach Session Before Onboarding" id="d159816f-ed1d-44fa-8338-8ad5b4afcdf8" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 400 Bad Request" time="0.008" classname="00SetupAmpAuthentication003NegativeCreateCoachSessionBeforeOnboarding"/>
+    <testcase name="Content-Type is application/json" time="0.008" classname="00SetupAmpAuthentication003NegativeCreateCoachSessionBeforeOnboarding"/>
+    <testcase name="Unified error body explains onboarding requirement" time="0.008" classname="00SetupAmpAuthentication003NegativeCreateCoachSessionBeforeOnboarding"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.4 Save Learner Preferences" id="6b5f4dba-37b5-4498-ac04-137b972feca8" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.010">
+    <testcase name="Status code is 200 OK" time="0.010" classname="00SetupAmpAuthentication004SaveLearnerPreferences"/>
+    <testcase name="Content-Type is application/json" time="0.010" classname="00SetupAmpAuthentication004SaveLearnerPreferences"/>
+    <testcase name="Preferences saved as arrays (D-04)" time="0.010" classname="00SetupAmpAuthentication004SaveLearnerPreferences"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.5 Set Learner Self Level" id="78c44bbb-6802-4072-ad0c-b00a717058a5" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 200 OK" time="0.009" classname="00SetupAmpAuthentication005SetLearnerSelfLevel"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="00SetupAmpAuthentication005SetLearnerSelfLevel"/>
+    <testcase name="CEFR level set to B1 with SELF source" time="0.009" classname="00SetupAmpAuthentication005SetLearnerSelfLevel"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.6 Complete Learner Onboarding" id="f10636ba-5377-4a1b-8e5c-0b646462bd6c" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 200 OK" time="0.009" classname="00SetupAmpAuthentication006CompleteLearnerOnboarding"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="00SetupAmpAuthentication006CompleteLearnerOnboarding"/>
+    <testcase name="Onboarding timestamp is populated" time="0.009" classname="00SetupAmpAuthentication006CompleteLearnerOnboarding"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.7 Admin Login" id="44047c04-de61-43f8-b24c-4b55541842b3" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.051">
+    <testcase name="Status code is 200 OK" time="0.051" classname="00SetupAmpAuthentication007AdminLogin"/>
+    <testcase name="Content-Type is application/json" time="0.051" classname="00SetupAmpAuthentication007AdminLogin"/>
+    <testcase name="Admin accessToken is returned" time="0.051" classname="00SetupAmpAuthentication007AdminLogin"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.8 Get Admin Profile" id="9171ddb0-99e3-436f-830c-ee7b4d0d977e" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="Status code is 200 OK" time="0.007" classname="00SetupAmpAuthentication008GetAdminProfile"/>
+    <testcase name="Content-Type is application/json" time="0.007" classname="00SetupAmpAuthentication008GetAdminProfile"/>
+    <testcase name="Authenticated user has ADMIN role" time="0.007" classname="00SetupAmpAuthentication008GetAdminProfile"/>
+  </testsuite>
+  <testsuite name="M4 - Scenario Roleplay / M4.1 List Scenarios (All)" id="27d936f3-bfe6-45cb-93ea-e209d8469311" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.045">
+    <testcase name="Status code is 200 OK" time="0.045" classname="M4ScenarioRoleplayM41ListScenariosAll"/>
+    <testcase name="Content-Type is application/json" time="0.045" classname="M4ScenarioRoleplayM41ListScenariosAll"/>
+    <testcase name="Library contains seeded scenarios and categories (D-03)" time="0.045" classname="M4ScenarioRoleplayM41ListScenariosAll"/>
+  </testsuite>
+  <testsuite name="M4 - Scenario Roleplay / M4.2 Filter Scenarios by Category and Level" id="700e648a-6ae8-49ff-9c8a-8bcb0ccecaca" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.025">
+    <testcase name="Status code is 200 OK" time="0.025" classname="M4ScenarioRoleplayM42FilterScenariosByCategoryAndLevel"/>
+    <testcase name="Content-Type is application/json" time="0.025" classname="M4ScenarioRoleplayM42FilterScenariosByCategoryAndLevel"/>
+    <testcase name="Filtered scenarios match DAILY_LIFE and A1" time="0.025" classname="M4ScenarioRoleplayM42FilterScenariosByCategoryAndLevel"/>
+  </testsuite>
+  <testsuite name="M4 - Scenario Roleplay / M4.3 Get Scenario Detail by ID" id="9597261d-489b-4c92-9fdd-4037b8ae69c4" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.022">
+    <testcase name="Status code is 200 OK" time="0.022" classname="M4ScenarioRoleplayM43GetScenarioDetailById"/>
+    <testcase name="Content-Type is application/json" time="0.022" classname="M4ScenarioRoleplayM43GetScenarioDetailById"/>
+    <testcase name="Scenario detail includes requirements and 4-6 chunks" time="0.022" classname="M4ScenarioRoleplayM43GetScenarioDetailById"/>
+  </testsuite>
+  <testsuite name="M4 - Scenario Roleplay / M4.4 [Negative] Get Non-existent Scenario" id="0611386d-5ef3-4537-ac25-f45f59703778" timestamp="2026-12-11T02:03:27.810Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 404 Not Found" time="0.009" classname="M4ScenarioRoleplayM44NegativeGetNonExistentScenario"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="M4ScenarioRoleplayM44NegativeGetNonExistentScenario"/>
+  </testsuite>
+  <testsuite name="M4 - Scenario Roleplay / M4.5 Get Scenario Chunks" id="7345e401-f3eb-48b2-9d19-7ebce7a99048" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 200 OK" time="0.009" classname="M4ScenarioRoleplayM45GetScenarioChunks"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="M4ScenarioRoleplayM45GetScenarioChunks"/>
+    <testcase name="Chunks match scenarioId and contain IPA &amp; Vietnamese meaning" time="0.009" classname="M4ScenarioRoleplayM45GetScenarioChunks"/>
+  </testsuite>
+  <testsuite name="M4 - Scenario Roleplay / M4.6 Record Chunk Reflex Drill" id="082770c7-2bc6-4489-bd09-6b30da293676" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.041">
+    <testcase name="Status code is 201 Created" time="0.041" classname="M4ScenarioRoleplayM46RecordChunkReflexDrill"/>
+    <testcase name="Content-Type is application/json" time="0.041" classname="M4ScenarioRoleplayM46RecordChunkReflexDrill"/>
+    <testcase name="Drill recorded and chunk added to practicedChunks" time="0.041" classname="M4ScenarioRoleplayM46RecordChunkReflexDrill"/>
+  </testsuite>
+  <testsuite name="M4 - Scenario Roleplay / M4.7 Update Scenario Lesson Progress" id="90e84d45-63ac-4b08-afa6-2d0cbe917146" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.018">
+    <testcase name="Status code is 200 OK" time="0.018" classname="M4ScenarioRoleplayM47UpdateScenarioLessonProgress"/>
+    <testcase name="Content-Type is application/json" time="0.018" classname="M4ScenarioRoleplayM47UpdateScenarioLessonProgress"/>
+    <testcase name="Progress status is IN_PROGRESS" time="0.018" classname="M4ScenarioRoleplayM47UpdateScenarioLessonProgress"/>
+  </testsuite>
+  <testsuite name="M4 - Scenario Roleplay / M4.8 Start Roleplay Session" id="949e7a21-efa0-4a75-851b-0725d291bb68" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.035">
+    <testcase name="Status code is 201 Created" time="0.035" classname="M4ScenarioRoleplayM48StartRoleplaySession"/>
+    <testcase name="Content-Type is application/json" time="0.035" classname="M4ScenarioRoleplayM48StartRoleplaySession"/>
+    <testcase name="Roleplay session created with openingMessage and chunks" time="0.035" classname="M4ScenarioRoleplayM48StartRoleplaySession"/>
+  </testsuite>
+  <testsuite name="M4 - Scenario Roleplay / M4.9 [Negative] Start Roleplay Unauthorized" id="b793eda2-1853-41d1-bb01-1dac6741ad6f" timestamp="2026-12-11T02:03:27.810Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="Status code is 401 Unauthorized" time="0.005" classname="M4ScenarioRoleplayM49NegativeStartRoleplayUnauthorized"/>
+    <testcase name="Content-Type is application/json" time="0.005" classname="M4ScenarioRoleplayM49NegativeStartRoleplayUnauthorized"/>
+  </testsuite>
+  <testsuite name="M4 - Scenario Roleplay / M4.10 Add Roleplay Transcript Segment" id="d8656568-2b17-4bca-bf97-523b62c61000" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.028">
+    <testcase name="Status code is 201 Created" time="0.028" classname="M4ScenarioRoleplayM410AddRoleplayTranscriptSegment"/>
+    <testcase name="Content-Type is application/json" time="0.028" classname="M4ScenarioRoleplayM410AddRoleplayTranscriptSegment"/>
+    <testcase name="Transcript segment saved with idempotent ID" time="0.028" classname="M4ScenarioRoleplayM410AddRoleplayTranscriptSegment"/>
+  </testsuite>
+  <testsuite name="M4 - Scenario Roleplay / M4.11 End Roleplay Session" id="e90209a9-6295-4459-8237-c1aca67e73f9" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="4.269">
+    <testcase name="Status code is 200 OK" time="4.269" classname="M4ScenarioRoleplayM411EndRoleplaySession"/>
+    <testcase name="Content-Type is application/json" time="4.269" classname="M4ScenarioRoleplayM411EndRoleplaySession"/>
+    <testcase name="Roleplay session status is ENDED" time="4.269" classname="M4ScenarioRoleplayM411EndRoleplaySession"/>
+  </testsuite>
+  <testsuite name="M4 - Scenario Roleplay / M4.12 Get Roleplay Evaluation" id="b96f4ba0-5dbf-48ea-8d07-927fd9299a52" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.017">
+    <testcase name="Status code is 200 OK" time="0.017" classname="M4ScenarioRoleplayM412GetRoleplayEvaluation"/>
+    <testcase name="Content-Type is application/json" time="0.017" classname="M4ScenarioRoleplayM412GetRoleplayEvaluation"/>
+    <testcase name="Evaluation payload includes requirements and chunk feedback" time="0.017" classname="M4ScenarioRoleplayM412GetRoleplayEvaluation"/>
+  </testsuite>
+  <testsuite name="M4 - Scenario Roleplay / M4.13 [Negative] Other User Accessing Roleplay Evaluation Returns 404" id="4f94da26-f1dd-4600-9868-2fe0cf2e6ed9" timestamp="2026-12-11T02:03:27.810Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 404 Not Found" time="0.009" classname="M4ScenarioRoleplayM413NegativeOtherUserAccessingRoleplayEvaluationReturns404"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="M4ScenarioRoleplayM413NegativeOtherUserAccessingRoleplayEvaluationReturns404"/>
+  </testsuite>
+  <testsuite name="M4 - Scenario Roleplay / M4.14 Get Personal Chunk Bank" id="1d86c64e-fef6-4451-88b6-d2e2d1dfea2f" timestamp="2026-12-11T02:03:27.810Z" tests="3" failures="0" errors="0" time="0.012">
+    <testcase name="Status code is 200 OK" time="0.012" classname="M4ScenarioRoleplayM414GetPersonalChunkBank"/>
+    <testcase name="Content-Type is application/json" time="0.012" classname="M4ScenarioRoleplayM414GetPersonalChunkBank"/>
+    <testcase name="Chunk bank contains counts and items array" time="0.012" classname="M4ScenarioRoleplayM414GetPersonalChunkBank"/>
+  </testsuite>
+</testsuites>

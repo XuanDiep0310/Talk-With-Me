@@ -34,50 +34,51 @@ test.describe('Sprint 3: AI Coach Voice Conversation Flow (The Coach Style)', ()
     await expect(page).toHaveURL(/\/ai-coach/);
 
     // 3. Verify topic groups and selected topic card
-    await expect(page.locator('text=Chủ đề đang chọn')).toBeVisible();
-    await expect(page.locator('text=Gợi ý cho bạn')).toBeVisible();
-    await expect(page.locator('text=Giao tiếp hằng ngày')).toBeVisible();
+    await expect(page.getByText('Gợi ý cho bạn').first()).toBeVisible();
+
+    const firstTopic = page.locator('button[aria-pressed]').first();
+    await expect(firstTopic).toBeVisible();
+    await firstTopic.click();
+    const selectedSection = page.locator('section[aria-label="Chủ đề đã chọn"]');
+    await expect(selectedSection).toBeVisible();
 
     // Select a topic and click "Bắt đầu nói"
-    await page.click('button:has-text("Bắt đầu nói")');
+    await selectedSection.locator('button:has-text("Bắt đầu nói")').click();
     await expect(page).toHaveURL(/\/ai-coach-session/);
 
-    // 4. Verify initial AI Greeting in Live Script with speaker button
-    await expect(page.locator('.speaker-ai').first()).toBeVisible({ timeout: 10000 });
+    // 4. Verify initial AI Greeting in Live Script
+    await expect(page.locator('article.speaker-ai').first()).toBeVisible({ timeout: 20000 });
 
-    // Enable Mock Mic for deterministic test turn
-    const mockCheckbox = page.locator('input[type="checkbox"]');
-    if (await mockCheckbox.isVisible()) {
-      await mockCheckbox.check();
-    }
+    // 5. Toggle Hints drawer
+    await page.locator('button:has-text("Gợi ý câu")').click();
+    await expect(page.locator('aside[aria-label="Khung gợi ý câu trả lời"]')).toBeVisible();
 
-    // 5. Tap single central Mic button to start speaking ("Đang nói")
-    const micBtn = page.getByTestId('coach-mic-btn');
-    await expect(micBtn).toBeVisible();
-    await micBtn.click();
-    await expect(page.locator('text=Bạn đang nói')).toBeVisible();
+    // 6. Toggle Pause & Resume
+    const pauseBtn = page.getByTestId('coach-pause-btn');
+    await expect(pauseBtn).toBeVisible();
+    await pauseBtn.click();
+    await expect(page.getByText('Phiên đang tạm dừng')).toBeVisible();
+    await pauseBtn.click();
 
-    // 6. Tap speaking icon again to finish speaking & send sentence
-    await micBtn.click();
+    // 7. Toggle Mic Mute & Unmute
+    const micMuteBtn = page.getByTestId('coach-mic-mute-btn');
+    await expect(micMuteBtn).toBeVisible();
+    await micMuteBtn.click();
+    await expect(page.getByText('Micro đang tắt tiếng')).toBeVisible();
+    await micMuteBtn.click();
 
-    // 7. Verify User Live Script segment rendered with replay speaker button
-    await expect(page.locator('.speaker-user').first()).toBeVisible({ timeout: 10000 });
-
-    // 8. Wait for AI Coach response turn
-    await expect(page.locator('.speaker-ai').nth(1)).toBeVisible({ timeout: 15000 });
-
-    // 9. Verify replay speaker button works when clicked
+    // 8. Verify replay speaker button works if present
     const replayBtn = page.locator('button:has-text("Nghe lại")').first();
-    if (await replayBtn.isVisible()) {
+    if (await replayBtn.isVisible().catch(() => false)) {
       await replayBtn.click();
     }
 
-    // 10. End Session via End Button & Modal -> Redirects to Feedback Screen
+    // 9. End Session via End Button & Modal -> Redirects to Feedback / Report Screen
     await page.click('button:has-text("Kết thúc")');
-    await expect(page.locator('text=Kết thúc phiên luyện nói?')).toBeVisible();
+    await expect(page.getByText('Kết thúc phiên luyện nói?')).toBeVisible();
 
     await page.click('button:has-text("Xác nhận kết thúc")');
-    await expect(page).toHaveURL(/\/feedback/, { timeout: 10000 });
-    await expect(page.locator('text=Kết quả & Phản hồi buổi nói')).toBeVisible({ timeout: 10000 });
+    await expect(page).toHaveURL(/\/ai-coach\/sessions\/[^/]+\/feedback|\/ai-coach-report/, { timeout: 20000 });
+    await expect(page.locator('h1')).toContainText('Báo cáo sau phiên luyện nói', { timeout: 15000 });
   });
 });

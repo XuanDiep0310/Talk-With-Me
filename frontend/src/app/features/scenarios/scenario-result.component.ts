@@ -333,6 +333,7 @@ export class ScenarioResultComponent implements OnInit {
       next: (res) => {
         this.evaluation.set(res);
         this.isLoading.set(false);
+        this.appState.requestGamificationRefresh();
       },
       error: (err) => {
         this.errorMessage.set(err.status === 404

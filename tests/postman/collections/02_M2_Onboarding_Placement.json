@@ -1,0 +1,781 @@
+{
+  "info": {
+    "_postman_id": "talkwithme-02-m2-onboarding-placement",
+    "name": "02_M2_Onboarding_Placement",
+    "description": "Tach tu 01_M1_M2_Auth_User_Onboarding.postman_collection.json.\nPham vi M2: Onboarding Options, Preferences, Placement Test (Create/Answer/Idempotent/Complete), Self Level & Complete Onboarding.\nBao gom buoc 00 - Setup dang ky tai khoan moi de chay doc lap qua Newman.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "00 - Setup Fresh Learner",
+      "item": [
+        {
+          "name": "00.1 POST /auth/register - Setup Fresh Learner for M2 (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"fullName\": \"  {{testFullName}}  \",\n  \"password\": \"{{testPassword}}\",\n  \"termsAccepted\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uniqueEmail = `postman_${Date.now()}_${Math.floor(Math.random() * 1000)}@example.com`;",
+                  "pm.environment.set('testEmail', uniqueEmail);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Response contains valid TokenResponse', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.accessToken).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(json.refreshToken).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(json.tokenType).to.eql('bearer');",
+                  "    pm.expect(json.expiresIn).to.be.a('number').and.above(0);",
+                  "    pm.environment.set('accessToken', json.accessToken);",
+                  "    pm.environment.set('refreshToken', json.refreshToken);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "M2 - Onboarding & Placement Test",
+      "item": [
+        {
+          "name": "42. GET /onboarding/options - Get Onboarding Catalog (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/onboarding/options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "onboarding",
+                "options"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Catalog contains interests, goals, weakPoints, cefrLevels, prompts', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.interests).to.be.an('array').and.not.be.empty;",
+                  "    pm.expect(json.goals).to.be.an('array').and.not.be.empty;",
+                  "    pm.expect(json.weakPoints).to.be.an('array').and.not.be.empty;",
+                  "    pm.expect(json.cefrLevels).to.include.members(['A1', 'A2', 'B1', 'B2', 'C1']);",
+                  "    pm.expect(json.scriptedPrompts).to.be.an('array');",
+                  "    pm.expect(json.tieredQuestions).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "43. POST /me/onboarding/complete - Fail Without Level Set (422)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/me/onboarding/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "onboarding",
+                "complete"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422 when CEFR level is not set yet', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Error code is ONBOARDING_LEVEL_MISSING', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.code).to.eql('ONBOARDING_LEVEL_MISSING');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "44. PUT /me/preferences - Unauthorized Without Token (401)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "preferences"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"interests\": [\n    \"travel\"\n  ],\n  \"goals\": [\n    \"daily_conversation\"\n  ],\n  \"weakPoints\": [\n    \"pronunciation\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401 Unauthorized', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "45. PUT /me/preferences - Empty Preferences Validation Error (422)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "preferences"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"interests\": [],\n  \"goals\": [\n    \"daily_conversation\"\n  ],\n  \"weakPoints\": [\n    \"pronunciation\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422 Unprocessable Entity', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "46. PUT /me/preferences - Save Onboarding Preferences (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "preferences"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"interests\": [\n    \"travel\",\n    \"food\",\n    \"music\"\n  ],\n  \"goals\": [\n    \"daily_conversation\",\n    \"travel_solo\"\n  ],\n  \"weakPoints\": [\n    \"pronunciation\",\n    \"response_speed\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Preferences saved and echoed', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.interests).to.eql(['travel', 'food', 'music']);",
+                  "    pm.expect(json.goals).to.eql(['daily_conversation', 'travel_solo']);",
+                  "    pm.expect(json.weakPoints).to.eql(['pronunciation', 'response_speed']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "47. POST /placement-tests - Unauthorized Without Token (401)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placement-tests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placement-tests"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401 Unauthorized', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "48. POST /placement-tests - Create Placement Test (201)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placement-tests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placement-tests"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Placement test created and placementTestId saved', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.id).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(json.status).to.eql('IN_PROGRESS');",
+                  "    pm.expect(json.questions).to.be.an('array').and.not.be.empty;",
+                  "    pm.environment.set('placementTestId', json.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "49. POST /placement-tests/:id/answers - Non-existent Test ID (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/placement-tests/00000000-0000-0000-0000-000000000000/answers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placement-tests",
+                "00000000-0000-0000-0000-000000000000",
+                "answers"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"stage\": 2,\n  \"questionIndex\": 0,\n  \"transcript\": \"Hello test.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Error code is PLACEMENT_TEST_NOT_FOUND', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.code).to.eql('PLACEMENT_TEST_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "50. POST /placement-tests/:id/answers - Submit Placement Answer (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/placement-tests/{{placementTestId}}/answers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placement-tests",
+                "{{placementTestId}}",
+                "answers"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{requestId}}\",\n  \"stage\": 2,\n  \"questionIndex\": 0,\n  \"transcript\": \"Hello, my name is Test. I enjoy traveling and learning English with AI every day.\",\n  \"sttConfidence\": 0.92,\n  \"speakingDurationSeconds\": 6.5,\n  \"responseLatencySeconds\": 1.1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('requestId', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Answer recorded with estimated level and saves answerId', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.testId).to.eql(pm.environment.get('placementTestId'));",
+                  "    pm.expect(json.requestId).to.eql(pm.environment.get('requestId'));",
+                  "    pm.expect(json.wordCount).to.be.above(0);",
+                  "    pm.expect(json.currentEstimatedLevel).to.be.oneOf(['A1', 'A2', 'B1', 'B2', 'C1']);",
+                  "    pm.environment.set('lastAnswerId', json.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "51. POST /placement-tests/:id/answers - Idempotent Retry Same requestId (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/placement-tests/{{placementTestId}}/answers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placement-tests",
+                "{{placementTestId}}",
+                "answers"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{requestId}}\",\n  \"stage\": 2,\n  \"questionIndex\": 0,\n  \"transcript\": \"Hello, my name is Test. I enjoy traveling and learning English with AI every day.\",\n  \"sttConfidence\": 0.92,\n  \"speakingDurationSeconds\": 6.5,\n  \"responseLatencySeconds\": 1.1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK on idempotent retry', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns the exact same answer id without duplication', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.id).to.eql(pm.environment.get('lastAnswerId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "52. POST /placement-tests/:id/complete - Complete Placement Test (200)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placement-tests/{{placementTestId}}/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placement-tests",
+                "{{placementTestId}}",
+                "complete"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Placement completion returns estimatedLevel and score', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.testId).to.eql(pm.environment.get('placementTestId'));",
+                  "    pm.expect(json.estimatedLevel).to.be.oneOf(['A1', 'A2', 'B1', 'B2', 'C1']);",
+                  "    pm.expect(json.score).to.be.a('number');",
+                  "    pm.expect(json).to.have.property('dimensionScores');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "53. POST /placement-tests/:id/complete - Idempotent Retry on Completed Test (200)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placement-tests/{{placementTestId}}/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placement-tests",
+                "{{placementTestId}}",
+                "complete"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK (idempotent completion)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns consistent testId and estimatedLevel', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.testId).to.eql(pm.environment.get('placementTestId'));",
+                  "    pm.expect(json.estimatedLevel).to.be.oneOf(['A1', 'A2', 'B1', 'B2', 'C1']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "54. PUT /me/level - Invalid CEFR Level (422)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/level",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "level"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"level\": \"Z9\",\n  \"source\": \"SELF\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422 Unprocessable Entity', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Error code is INVALID_LEVEL', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.code).to.eql('INVALID_LEVEL');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "55. PUT /me/level - Self Assign CEFR Level (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/level",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "level"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"level\": \"B1\",\n  \"source\": \"SELF\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('CEFR level updated to B1', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.cefrLevel).to.eql('B1');",
+                  "    pm.expect(json.levelSource).to.eql('SELF');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "56. POST /me/onboarding/complete - Complete Onboarding (200)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/me/onboarding/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "onboarding",
+                "complete"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Onboarding marked as completed', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.onboardingCompletedAt).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(json.cefrLevel).to.eql('B1');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

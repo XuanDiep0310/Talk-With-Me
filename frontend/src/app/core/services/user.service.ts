@@ -4,12 +4,20 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import type { MeResponse, SettingsResponse } from './auth.service';
 
+export interface UpdateMePayload {
+  fullName?: string;
+  avatarUrl?: string;
+  interests?: string[];
+  goals?: string[];
+  weakPoints?: string[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private readonly http = inject(HttpClient);
   private readonly BASE = environment.apiUrl;
 
-  updateMe(req: { fullName?: string; avatarUrl?: string }): Observable<MeResponse> {
+  updateMe(req: UpdateMePayload): Observable<MeResponse> {
     return this.http.patch<MeResponse>(`${this.BASE}/me`, req);
   }
 

@@ -4814,6 +4814,12 @@ export interface components {
             fullName?: string | null;
             /** Avatarurl */
             avatarUrl?: string | null;
+            /** Interests */
+            interests?: string[] | null;
+            /** Goals */
+            goals?: string[] | null;
+            /** Weakpoints */
+            weakPoints?: string[] | null;
         };
         /** UpdatePreferencesRequest */
         UpdatePreferencesRequest: {

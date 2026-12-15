@@ -1,0 +1,61 @@
+name: UI Tests (Selenium WebDriver)
+
+# Manual workflow_dispatch only — does not modify or duplicate active ci.yml / cd.yml pipelines.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Frontend base URL"
+        required: false
+        default: "http://localhost"
+      api_url:
+        description: "Backend API v1 URL"
+        required: false
+        default: "http://localhost/api/v1"
+
+jobs:
+  selenium-ui-tests:
+    name: Run Selenium POM Test Suite (M1-M6)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Selenium & Pytest
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest selenium requests
+
+      - name: Start Full Stack via Docker Compose
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost/api/v1/health; then
+              break
+            fi
+            sleep 3
+          done
+
+      - name: Run Selenium POM Tests (Headless Chrome + Fake Mic)
+        env:
+          SELENIUM_HEADLESS: "true"
+          SELENIUM_BASE_URL: ${{ inputs.base_url }}
+          SELENIUM_API_URL: ${{ inputs.api_url }}
+        run: |
+          pytest tests/selenium/test_cases -v --junitxml=testing/test-reports/ui/selenium-results.xml
+
+      - name: Upload Selenium Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-ui-results
+          path: testing/test-reports/ui/
+
+      - name: Cleanup Docker Compose
+        if: always()
+        run: docker compose down -v --remove-orphans

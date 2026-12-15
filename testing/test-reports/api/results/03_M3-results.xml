@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="03_M3_AI_Coach_Voice" tests="21" time="0.514">
+  <testsuite name="00 - Setup &amp; Authentication / 00.1 Register Fresh Learner" id="7c10c1aa-ea55-4335-a18b-20a1bf3c9027" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.075">
+    <testcase name="Status code is 201 Created" time="0.075" classname="00SetupAmpAuthentication001RegisterFreshLearner"/>
+    <testcase name="Content-Type is application/json" time="0.075" classname="00SetupAmpAuthentication001RegisterFreshLearner"/>
+    <testcase name="Returns accessToken and refreshToken" time="0.075" classname="00SetupAmpAuthentication001RegisterFreshLearner"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.2 Get Current Learner Profile" id="ea80ba8e-ac1b-433d-9309-9062f17c63ca" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 200 OK" time="0.008" classname="00SetupAmpAuthentication002GetCurrentLearnerProfile"/>
+    <testcase name="Content-Type is application/json" time="0.008" classname="00SetupAmpAuthentication002GetCurrentLearnerProfile"/>
+    <testcase name="Role is LEARNER and onboarding not completed yet" time="0.008" classname="00SetupAmpAuthentication002GetCurrentLearnerProfile"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.3 [Negative] Create Coach Session Before Onboarding" id="ee770109-03a2-4ca1-8afa-66a1a12283f4" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.020">
+    <testcase name="Status code is 400 Bad Request" time="0.020" classname="00SetupAmpAuthentication003NegativeCreateCoachSessionBeforeOnboarding"/>
+    <testcase name="Content-Type is application/json" time="0.020" classname="00SetupAmpAuthentication003NegativeCreateCoachSessionBeforeOnboarding"/>
+    <testcase name="Unified error body explains onboarding requirement" time="0.020" classname="00SetupAmpAuthentication003NegativeCreateCoachSessionBeforeOnboarding"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.4 Save Learner Preferences" id="c0d016f2-f912-4680-b4e2-6f694a4d292d" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 200 OK" time="0.008" classname="00SetupAmpAuthentication004SaveLearnerPreferences"/>
+    <testcase name="Content-Type is application/json" time="0.008" classname="00SetupAmpAuthentication004SaveLearnerPreferences"/>
+    <testcase name="Preferences saved as arrays (D-04)" time="0.008" classname="00SetupAmpAuthentication004SaveLearnerPreferences"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.5 Set Learner Self Level" id="b78f91ed-3689-4c18-850e-3ad09f9c36ac" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 200 OK" time="0.009" classname="00SetupAmpAuthentication005SetLearnerSelfLevel"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="00SetupAmpAuthentication005SetLearnerSelfLevel"/>
+    <testcase name="CEFR level set to B1 with SELF source" time="0.009" classname="00SetupAmpAuthentication005SetLearnerSelfLevel"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.6 Complete Learner Onboarding" id="ef4fcb5c-1e0b-4ed1-83f3-6c512dd20441" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 200 OK" time="0.009" classname="00SetupAmpAuthentication006CompleteLearnerOnboarding"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="00SetupAmpAuthentication006CompleteLearnerOnboarding"/>
+    <testcase name="Onboarding timestamp is populated" time="0.009" classname="00SetupAmpAuthentication006CompleteLearnerOnboarding"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.7 Admin Login" id="96d4f2d5-1ca5-4584-a263-3dd89a4d2a4f" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.051">
+    <testcase name="Status code is 200 OK" time="0.051" classname="00SetupAmpAuthentication007AdminLogin"/>
+    <testcase name="Content-Type is application/json" time="0.051" classname="00SetupAmpAuthentication007AdminLogin"/>
+    <testcase name="Admin accessToken is returned" time="0.051" classname="00SetupAmpAuthentication007AdminLogin"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.8 Get Admin Profile" id="cff95669-10c2-4c2f-8d78-174ae3ac60d1" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="Status code is 200 OK" time="0.006" classname="00SetupAmpAuthentication008GetAdminProfile"/>
+    <testcase name="Content-Type is application/json" time="0.006" classname="00SetupAmpAuthentication008GetAdminProfile"/>
+    <testcase name="Authenticated user has ADMIN role" time="0.006" classname="00SetupAmpAuthentication008GetAdminProfile"/>
+  </testsuite>
+  <testsuite name="M3 - AI Coach, Voice &amp; WebSocket Tickets / M3.1 Get Coach Topics" id="5ca39378-de74-4d05-b2f7-fdfc6a66618e" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.094">
+    <testcase name="Status code is 200 OK" time="0.094" classname="M3AiCoachVoiceAmpWebSocketTicketsM31GetCoachTopics"/>
+    <testcase name="Content-Type is application/json" time="0.094" classname="M3AiCoachVoiceAmpWebSocketTicketsM31GetCoachTopics"/>
+    <testcase name="Topics response contains recommended and groups" time="0.094" classname="M3AiCoachVoiceAmpWebSocketTicketsM31GetCoachTopics"/>
+  </testsuite>
+  <testsuite name="M3 - AI Coach, Voice &amp; WebSocket Tickets / M3.2 Create AI Coach Session" id="67830203-cee6-4a38-b698-41cde9a045f6" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.065">
+    <testcase name="Status code is 201 Created" time="0.065" classname="M3AiCoachVoiceAmpWebSocketTicketsM32CreateAiCoachSession"/>
+    <testcase name="Content-Type is application/json" time="0.065" classname="M3AiCoachVoiceAmpWebSocketTicketsM32CreateAiCoachSession"/>
+    <testcase name="Session created with AI greeting and CREATED state" time="0.065" classname="M3AiCoachVoiceAmpWebSocketTicketsM32CreateAiCoachSession"/>
+  </testsuite>
+  <testsuite name="M3 - AI Coach, Voice &amp; WebSocket Tickets / M3.3 [Negative] Create Coach Session with Non-existent Topic" id="03e2f237-b28a-4a9c-816a-bbd2a776a5e1" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 404 Not Found" time="0.009" classname="M3AiCoachVoiceAmpWebSocketTicketsM33NegativeCreateCoachSessionWithNonExistentTopic"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="M3AiCoachVoiceAmpWebSocketTicketsM33NegativeCreateCoachSessionWithNonExistentTopic"/>
+    <testcase name="Unified error schema returned" time="0.009" classname="M3AiCoachVoiceAmpWebSocketTicketsM33NegativeCreateCoachSessionWithNonExistentTopic"/>
+  </testsuite>
+  <testsuite name="M3 - AI Coach, Voice &amp; WebSocket Tickets / M3.4 [Negative] Create Coach Session Without Token" id="e2a9079c-e456-43fb-b894-f9f46c428174" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="Status code is 401 Unauthorized" time="0.004" classname="M3AiCoachVoiceAmpWebSocketTicketsM34NegativeCreateCoachSessionWithoutToken"/>
+    <testcase name="Content-Type is application/json" time="0.004" classname="M3AiCoachVoiceAmpWebSocketTicketsM34NegativeCreateCoachSessionWithoutToken"/>
+    <testcase name="Error code is UNAUTHORIZED" time="0.004" classname="M3AiCoachVoiceAmpWebSocketTicketsM34NegativeCreateCoachSessionWithoutToken"/>
+  </testsuite>
+  <testsuite name="M3 - AI Coach, Voice &amp; WebSocket Tickets / M3.5 Get Coach Session Detail" id="42ff7ad8-1f1f-4b82-9331-df7e682d6071" timestamp="2026-12-11T02:03:24.281Z" tests="4" failures="0" errors="0" time="0.011">
+    <testcase name="Status code is 200 OK" time="0.011" classname="M3AiCoachVoiceAmpWebSocketTicketsM35GetCoachSessionDetail"/>
+    <testcase name="Content-Type is application/json" time="0.011" classname="M3AiCoachVoiceAmpWebSocketTicketsM35GetCoachSessionDetail"/>
+    <testcase name="Cache-Control enforces private, no-store" time="0.011" classname="M3AiCoachVoiceAmpWebSocketTicketsM35GetCoachSessionDetail"/>
+    <testcase name="Session detail matches coachSessionId" time="0.011" classname="M3AiCoachVoiceAmpWebSocketTicketsM35GetCoachSessionDetail"/>
+  </testsuite>
+  <testsuite name="M3 - AI Coach, Voice &amp; WebSocket Tickets / M3.6 [Negative] Add Transcript While Session Not ACTIVE" id="f097da33-c47d-4c17-be7b-ae544816f920" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="Status code is 400 Bad Request" time="0.011" classname="M3AiCoachVoiceAmpWebSocketTicketsM36NegativeAddTranscriptWhileSessionNotActive"/>
+    <testcase name="Content-Type is application/json" time="0.011" classname="M3AiCoachVoiceAmpWebSocketTicketsM36NegativeAddTranscriptWhileSessionNotActive"/>
+    <testcase name="Error message indicates session is still CREATED (not active)" time="0.011" classname="M3AiCoachVoiceAmpWebSocketTicketsM36NegativeAddTranscriptWhileSessionNotActive"/>
+  </testsuite>
+  <testsuite name="M3 - AI Coach, Voice &amp; WebSocket Tickets / M3.7 Create WebSocket Ticket" id="09ea37d0-e1bd-4f11-a889-902100bcbafe" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.036">
+    <testcase name="Status code is 201 Created" time="0.036" classname="M3AiCoachVoiceAmpWebSocketTicketsM37CreateWebSocketTicket"/>
+    <testcase name="Content-Type is application/json" time="0.036" classname="M3AiCoachVoiceAmpWebSocketTicketsM37CreateWebSocketTicket"/>
+    <testcase name="Ticket and 30s expiry returned" time="0.036" classname="M3AiCoachVoiceAmpWebSocketTicketsM37CreateWebSocketTicket"/>
+  </testsuite>
+  <testsuite name="M3 - AI Coach, Voice &amp; WebSocket Tickets / M3.8 [Negative] Create WebSocket Ticket Invalid Token" id="8dd08fec-29e8-4fc5-bdd8-7b7bfbd06439" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="Status code is 401 Unauthorized" time="0.004" classname="M3AiCoachVoiceAmpWebSocketTicketsM38NegativeCreateWebSocketTicketInvalidToken"/>
+    <testcase name="Content-Type is application/json" time="0.004" classname="M3AiCoachVoiceAmpWebSocketTicketsM38NegativeCreateWebSocketTicketInvalidToken"/>
+    <testcase name="Error code is INVALID_TOKEN" time="0.004" classname="M3AiCoachVoiceAmpWebSocketTicketsM38NegativeCreateWebSocketTicketInvalidToken"/>
+  </testsuite>
+  <testsuite name="M3 - AI Coach, Voice &amp; WebSocket Tickets / M3.9 Get Available Voices" id="7aca771a-774c-447b-9f7a-62718adc84a3" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="Status code is 200 OK" time="0.007" classname="M3AiCoachVoiceAmpWebSocketTicketsM39GetAvailableVoices"/>
+    <testcase name="Content-Type is application/json" time="0.007" classname="M3AiCoachVoiceAmpWebSocketTicketsM39GetAvailableVoices"/>
+    <testcase name="Voices map includes English and Vietnamese neural voices" time="0.007" classname="M3AiCoachVoiceAmpWebSocketTicketsM39GetAvailableVoices"/>
+  </testsuite>
+  <testsuite name="M3 - AI Coach, Voice &amp; WebSocket Tickets / M3.10 End AI Coach Session" id="5a66579d-8e2d-463f-8443-f84f48898096" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.054">
+    <testcase name="Status code is 200 OK" time="0.054" classname="M3AiCoachVoiceAmpWebSocketTicketsM310EndAiCoachSession"/>
+    <testcase name="Content-Type is application/json" time="0.054" classname="M3AiCoachVoiceAmpWebSocketTicketsM310EndAiCoachSession"/>
+    <testcase name="Session transitioned to ENDED" time="0.054" classname="M3AiCoachVoiceAmpWebSocketTicketsM310EndAiCoachSession"/>
+  </testsuite>
+  <testsuite name="M3 - AI Coach, Voice &amp; WebSocket Tickets / M3.11 Get Coach Session Feedback" id="c45dae5d-fbe6-48e2-8ac0-51e5fad4686e" timestamp="2026-12-11T02:03:24.281Z" tests="3" failures="0" errors="0" time="0.013">
+    <testcase name="Status code is 200 or 202" time="0.013" classname="M3AiCoachVoiceAmpWebSocketTicketsM311GetCoachSessionFeedback"/>
+    <testcase name="Content-Type is application/json" time="0.013" classname="M3AiCoachVoiceAmpWebSocketTicketsM311GetCoachSessionFeedback"/>
+    <testcase name="Feedback payload conforms to schema and rule D-10 / §8.1" time="0.013" classname="M3AiCoachVoiceAmpWebSocketTicketsM311GetCoachSessionFeedback"/>
+  </testsuite>
+  <testsuite name="M3 - AI Coach, Voice &amp; WebSocket Tickets / M3.12 [Negative] Get Feedback for Non-existent Session" id="119b8795-7d23-4bd2-8051-9afd0a7136d0" timestamp="2026-12-11T02:03:24.281Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 404 Not Found" time="0.008" classname="M3AiCoachVoiceAmpWebSocketTicketsM312NegativeGetFeedbackForNonExistentSession"/>
+    <testcase name="Content-Type is application/json" time="0.008" classname="M3AiCoachVoiceAmpWebSocketTicketsM312NegativeGetFeedbackForNonExistentSession"/>
+  </testsuite>
+  <testsuite name="M3 - AI Coach, Voice &amp; WebSocket Tickets / M3.13 [Negative] Other User Accessing Coach Feedback Returns 404" id="79ac57f7-af21-4c27-89a0-bf37e3e4a358" timestamp="2026-12-11T02:03:24.281Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="Status code is 404 Not Found (not 403)" time="0.012" classname="M3AiCoachVoiceAmpWebSocketTicketsM313NegativeOtherUserAccessingCoachFeedbackReturns404"/>
+    <testcase name="Content-Type is application/json" time="0.012" classname="M3AiCoachVoiceAmpWebSocketTicketsM313NegativeOtherUserAccessingCoachFeedbackReturns404"/>
+  </testsuite>
+</testsuites>

@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, signal, computed, inject, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, computed, inject, OnInit, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AppStateService } from '../../core/services/app-state.service';
@@ -6,7 +6,35 @@ import { AuthService, mapApiError } from '../../core/services/auth.service';
 import { UserService } from '../../core/services/user.service';
 import { ToastService } from '../../core/services/toast.service';
 import { GamificationService } from '../../core/services/gamification.service';
+import { OnboardingService, OptionItem } from '../../core/services/onboarding.service';
 import { resolveAvatarUrl } from '../../core/utils/avatar.utils';
+
+const DEFAULT_INTEREST_OPTIONS: OptionItem[] = [
+  { key: 'travel', label: 'Du lịch' },
+  { key: 'technology', label: 'Công nghệ' },
+  { key: 'food', label: 'Ẩm thực' },
+  { key: 'business', label: 'Kinh doanh' },
+  { key: 'sports', label: 'Thể thao' },
+  { key: 'music', label: 'Âm nhạc' },
+  { key: 'movies_tv', label: 'Phim & TV' },
+  { key: 'science', label: 'Khoa học' },
+];
+
+const DEFAULT_GOAL_OPTIONS: OptionItem[] = [
+  { key: 'daily_conversation', label: 'Giao tiếp hằng ngày tự nhiên' },
+  { key: 'work_presentation', label: 'Thuyết trình công việc' },
+  { key: 'job_interview', label: 'Phỏng vấn xin việc' },
+  { key: 'study_abroad', label: 'Học tập ở nước ngoài' },
+  { key: 'travel_solo', label: 'Du lịch tự túc' },
+];
+
+const DEFAULT_WEAK_POINT_OPTIONS: OptionItem[] = [
+  { key: 'pronunciation', label: 'Phát âm' },
+  { key: 'response_speed', label: 'Tốc độ phản hồi' },
+  { key: 'grammar', label: 'Ngữ pháp' },
+  { key: 'vocabulary', label: 'Từ vựng' },
+  { key: 'listening', label: 'Nghe hiểu' },
+];
 
 @Component({
   selector: 'app-profile',
@@ -187,10 +215,34 @@ import { resolveAvatarUrl } from '../../core/utils/avatar.utils';
         </div>
       </div>
 
-      <!-- Sở thích & Mục tiêu (Màn 26) -->
+      <!-- Sở thích, Mục tiêu & Kỹ năng cần cải thiện (Màn 26) -->
       <div class="card p-6">
-        <h2 class="font-700 text-base mb-3" style="color:#1e293b">🎯 Sở thích</h2>
-        @if (userInterests().length > 0) {
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-700 text-base" style="color:#1e293b">🎯 Sở thích</h2>
+          @if (editing()) {
+            <span class="text-xs" style="color:#64748b">Chọn nhiều chủ đề yêu thích</span>
+          }
+        </div>
+        @if (editing()) {
+          <div class="flex flex-wrap gap-2">
+            @for (item of interestOptions(); track item.key) {
+              <button
+                type="button"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-600 border transition-all cursor-pointer flex items-center gap-1.5"
+                [attr.aria-pressed]="draftInterests().includes(item.key)"
+                [ngClass]="
+                  draftInterests().includes(item.key)
+                    ? 'bg-[#286FB4] text-white border-[#286FB4] shadow-sm'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-sky-300 hover:bg-sky-50'
+                "
+                (click)="toggleSelection(draftInterests, item.key)"
+              >
+                <span>{{ draftInterests().includes(item.key) ? '✓' : '+' }}</span>
+                <span>{{ item.label }}</span>
+              </button>
+            }
+          </div>
+        } @else if (userInterests().length > 0) {
           <div class="flex flex-wrap gap-2">
             @for (interest of userInterests(); track interest) {
               <span class="px-3.5 py-1.5 rounded-xl text-xs font-600 bg-sky-50 text-sky-700 border border-sky-200">
@@ -204,8 +256,41 @@ import { resolveAvatarUrl } from '../../core/utils/avatar.utils';
       </div>
 
       <div class="card p-6">
-        <h2 class="font-700 text-base mb-3" style="color:#1e293b">🚀 Mục tiêu học tập</h2>
-        @if (userGoals().length > 0) {
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-700 text-base" style="color:#1e293b">🚀 Mục tiêu học tập</h2>
+          @if (editing()) {
+            <span class="text-xs" style="color:#64748b">Có thể chọn nhiều mục tiêu</span>
+          }
+        </div>
+        @if (editing()) {
+          <div class="space-y-2">
+            @for (item of goalOptions(); track item.key) {
+              <button
+                type="button"
+                class="w-full p-3 rounded-xl text-xs font-600 border transition-all cursor-pointer flex items-center justify-between text-left"
+                [attr.aria-pressed]="draftGoals().includes(item.key)"
+                [ngClass]="
+                  draftGoals().includes(item.key)
+                    ? 'bg-sky-50 text-sky-800 border-sky-400 ring-1 ring-sky-200'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50/50 hover:border-sky-200'
+                "
+                (click)="toggleSelection(draftGoals, item.key)"
+              >
+                <span>{{ item.label }}</span>
+                <span
+                  class="w-5 h-5 rounded-md flex items-center justify-center text-xs border"
+                  [ngClass]="
+                    draftGoals().includes(item.key)
+                      ? 'bg-[#286FB4] text-white border-[#286FB4]'
+                      : 'bg-white text-transparent border-slate-300'
+                  "
+                >
+                  ✓
+                </span>
+              </button>
+            }
+          </div>
+        } @else if (userGoals().length > 0) {
           <div class="space-y-2">
             @for (goal of userGoals(); track goal) {
               <div class="p-3 rounded-xl text-xs font-600 bg-slate-50 text-slate-700 border border-slate-200 flex items-center gap-2">
@@ -218,6 +303,68 @@ import { resolveAvatarUrl } from '../../core/utils/avatar.utils';
           <p class="text-xs" style="color:#94a3b8">Chưa có mục tiêu nào được thiết lập.</p>
         }
       </div>
+
+      <div class="card p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-700 text-base" style="color:#1e293b">💡 Kỹ năng cần cải thiện</h2>
+          @if (editing()) {
+            <span class="text-xs" style="color:#64748b">Chọn nhiều kỹ năng muốn luyện</span>
+          }
+        </div>
+        @if (editing()) {
+          <div class="flex flex-wrap gap-2">
+            @for (item of weakPointOptions(); track item.key) {
+              <button
+                type="button"
+                class="px-3.5 py-2 rounded-xl text-xs font-600 border transition-all cursor-pointer flex items-center gap-2"
+                [attr.aria-pressed]="draftWeakPoints().includes(item.key)"
+                [ngClass]="
+                  draftWeakPoints().includes(item.key)
+                    ? 'bg-sky-50 text-sky-800 border-sky-400 ring-1 ring-sky-200'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50/50 hover:border-sky-200'
+                "
+                (click)="toggleSelection(draftWeakPoints, item.key)"
+              >
+                <span
+                  class="w-4 h-4 rounded flex items-center justify-center text-[10px] border"
+                  [ngClass]="
+                    draftWeakPoints().includes(item.key)
+                      ? 'bg-[#286FB4] text-white border-[#286FB4]'
+                      : 'bg-white text-transparent border-slate-300'
+                  "
+                >
+                  ✓
+                </span>
+                <span>{{ item.label }}</span>
+              </button>
+            }
+          </div>
+        } @else if (userWeakPoints().length > 0) {
+          <div class="flex flex-wrap gap-2">
+            @for (weakPoint of userWeakPoints(); track weakPoint) {
+              <span class="px-3.5 py-1.5 rounded-xl text-xs font-600 bg-amber-50 text-amber-800 border border-amber-200">
+                {{ formatWeakPoint(weakPoint) }}
+              </span>
+            }
+          </div>
+        } @else {
+          <p class="text-xs" style="color:#94a3b8">Chưa có kỹ năng cần cải thiện nào được thiết lập.</p>
+        }
+      </div>
+
+      @if (editing()) {
+        <div class="flex justify-end gap-2">
+          <button type="button" class="btn-secondary cursor-pointer" (click)="cancelEdit()">Hủy</button>
+          <button
+            type="button"
+            class="btn-primary cursor-pointer"
+            [disabled]="!draftName().trim() || saving()"
+            (click)="saveProfile()"
+          >
+            {{ saving() ? 'Đang lưu...' : 'Lưu thay đổi' }}
+          </button>
+        </div>
+      }
 
       <div class="card p-6">
         <button
@@ -241,6 +388,7 @@ export class ProfileComponent implements OnInit {
   readonly userService = inject(UserService);
   private readonly toast = inject(ToastService);
   private readonly gamificationService = inject(GamificationService);
+  private readonly onboardingService = inject(OnboardingService);
 
   ngOnInit(): void {
     if (this.authService.isAuthenticated()) {
@@ -251,6 +399,16 @@ export class ProfileComponent implements OnInit {
           const level = summary.currentLevel ?? summary.level ?? 'A1';
           this.appState.updateGamification(xp, streak, level);
         }
+      });
+      this.onboardingService.getOptions().subscribe({
+        next: (options) => {
+          if (options.interests?.length) this.interestOptions.set(options.interests);
+          if (options.goals?.length) this.goalOptions.set(options.goals);
+          if (options.weakPoints?.length) this.weakPointOptions.set(options.weakPoints);
+        },
+        error: () => {
+          // Keep default catalog options when options endpoint is unavailable
+        },
       });
     }
   }
@@ -342,6 +500,13 @@ export class ProfileComponent implements OnInit {
   });
 
   readonly draftName = signal('');
+  readonly draftInterests = signal<string[]>([]);
+  readonly draftGoals = signal<string[]>([]);
+  readonly draftWeakPoints = signal<string[]>([]);
+
+  readonly interestOptions = signal<OptionItem[]>(DEFAULT_INTEREST_OPTIONS);
+  readonly goalOptions = signal<OptionItem[]>(DEFAULT_GOAL_OPTIONS);
+  readonly weakPointOptions = signal<OptionItem[]>(DEFAULT_WEAK_POINT_OPTIONS);
 
   readonly userStats = computed(() => [
     { label: 'Level hiện tại', value: this.authService.currentUser()?.cefrLevel || this.appState.appUser().level || 'A1', emoji: '🎓', color: '#286FB4' },
@@ -357,35 +522,41 @@ export class ProfileComponent implements OnInit {
     return this.authService.currentUser()?.goals ?? this.appState.appUser().goals ?? [];
   });
 
-  private readonly interestLabels: Record<string, string> = {
-    travel: 'Du lịch',
-    technology: 'Công nghệ',
-    food: 'Ẩm thực',
-    business: 'Kinh doanh',
-    sports: 'Thể thao',
-    music: 'Âm nhạc',
-    movies_tv: 'Phim & TV',
-    science: 'Khoa học',
-  };
+  readonly userWeakPoints = computed(() => {
+    return this.authService.currentUser()?.weakPoints ?? this.appState.appUser().weaknesses ?? [];
+  });
 
-  private readonly goalLabels: Record<string, string> = {
-    daily_conversation: 'Giao tiếp hằng ngày tự nhiên',
-    work_presentation: 'Thuyết trình công việc',
-    job_interview: 'Phỏng vấn xin việc',
-    study_abroad: 'Học tập ở nước ngoài',
-    travel_solo: 'Du lịch tự túc',
-  };
+  private formatOptionLabel(options: OptionItem[], key: string): string {
+    return options.find(item => item.key === key)?.label ?? key;
+  }
 
   formatInterest(key: string): string {
-    return this.interestLabels[key] || key;
+    return this.formatOptionLabel(this.interestOptions(), key);
   }
 
   formatGoal(key: string): string {
-    return this.goalLabels[key] || key;
+    return this.formatOptionLabel(this.goalOptions(), key);
+  }
+
+  formatWeakPoint(key: string): string {
+    return this.formatOptionLabel(this.weakPointOptions(), key);
+  }
+
+  toggleSelection(target: WritableSignal<string[]>, key: string): void {
+    target.update(items =>
+      items.includes(key) ? items.filter(item => item !== key) : [...items, key]
+    );
+  }
+
+  private syncDraftsFromCurrent(): void {
+    this.draftName.set(this.displayName());
+    this.draftInterests.set([...this.userInterests()]);
+    this.draftGoals.set([...this.userGoals()]);
+    this.draftWeakPoints.set([...this.userWeakPoints()]);
   }
 
   startEdit(): void {
-    this.draftName.set(this.displayName());
+    this.syncDraftsFromCurrent();
     this.savedMessage.set('');
     this.errorMessage.set('');
     this.editing.set(true);
@@ -396,6 +567,7 @@ export class ProfileComponent implements OnInit {
   }
 
   cancelEdit(): void {
+    this.syncDraftsFromCurrent();
     this.editing.set(false);
   }
 
@@ -427,18 +599,42 @@ export class ProfileComponent implements OnInit {
     });
   }
 
+  private arraysEqual(a: string[], b: string[]): boolean {
+    if (a.length !== b.length) return false;
+    const sortedA = [...a].sort();
+    const sortedB = [...b].sort();
+    return sortedA.every((val, idx) => val === sortedB[idx]);
+  }
+
   async saveProfile(): Promise<void> {
     const name = this.draftName().trim();
     if (!name) return;
 
+    const nextInterests = [...this.draftInterests()];
+    const nextGoals = [...this.draftGoals()];
+    const nextWeakPoints = [...this.draftWeakPoints()];
+    const preferencesChanged =
+      !this.arraysEqual(nextInterests, this.userInterests()) ||
+      !this.arraysEqual(nextGoals, this.userGoals()) ||
+      !this.arraysEqual(nextWeakPoints, this.userWeakPoints());
+
     this.saving.set(true);
 
-    this.userService.updateMe({ fullName: name }).subscribe({
+    this.userService.updateMe({
+      fullName: name,
+      interests: nextInterests,
+      goals: nextGoals,
+      weakPoints: nextWeakPoints,
+    }).subscribe({
       next: (updated) => {
         this.authService.currentUser.set(updated);
         this.saving.set(false);
         this.editing.set(false);
-        this.toast.success('Hồ sơ đã được cập nhật thành công!');
+        this.toast.success(
+          preferencesChanged
+            ? 'Cập nhật sở thích và mục tiêu thành công'
+            : 'Hồ sơ đã được cập nhật thành công!'
+        );
       },
       error: (err) => {
         this.toast.error(mapApiError(err) || 'Không thể lưu thông tin.');

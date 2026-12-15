@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="06_M6_Admin_Portal" tests="39" time="0.679">
+  <testsuite name="00 - Setup &amp; Authentication / 00.1 Register Fresh Learner" id="5ee042bb-f54c-4271-9510-29809d541c11" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.075">
+    <testcase name="Status code is 201 Created" time="0.075" classname="00SetupAmpAuthentication001RegisterFreshLearner"/>
+    <testcase name="Content-Type is application/json" time="0.075" classname="00SetupAmpAuthentication001RegisterFreshLearner"/>
+    <testcase name="Returns accessToken and refreshToken" time="0.075" classname="00SetupAmpAuthentication001RegisterFreshLearner"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.2 Get Current Learner Profile" id="f0049391-a821-43c9-930f-0e54893776ab" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 200 OK" time="0.008" classname="00SetupAmpAuthentication002GetCurrentLearnerProfile"/>
+    <testcase name="Content-Type is application/json" time="0.008" classname="00SetupAmpAuthentication002GetCurrentLearnerProfile"/>
+    <testcase name="Role is LEARNER and onboarding not completed yet" time="0.008" classname="00SetupAmpAuthentication002GetCurrentLearnerProfile"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.3 [Negative] Create Coach Session Before Onboarding" id="f3363534-a642-49a5-922c-843e22f75ef8" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 400 Bad Request" time="0.009" classname="00SetupAmpAuthentication003NegativeCreateCoachSessionBeforeOnboarding"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="00SetupAmpAuthentication003NegativeCreateCoachSessionBeforeOnboarding"/>
+    <testcase name="Unified error body explains onboarding requirement" time="0.009" classname="00SetupAmpAuthentication003NegativeCreateCoachSessionBeforeOnboarding"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.4 Save Learner Preferences" id="632c64a1-9ffb-49e7-bf47-1962776b6bb9" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 200 OK" time="0.008" classname="00SetupAmpAuthentication004SaveLearnerPreferences"/>
+    <testcase name="Content-Type is application/json" time="0.008" classname="00SetupAmpAuthentication004SaveLearnerPreferences"/>
+    <testcase name="Preferences saved as arrays (D-04)" time="0.008" classname="00SetupAmpAuthentication004SaveLearnerPreferences"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.5 Set Learner Self Level" id="65e0154f-860f-4e79-aa16-15a54afdf2ec" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.014">
+    <testcase name="Status code is 200 OK" time="0.014" classname="00SetupAmpAuthentication005SetLearnerSelfLevel"/>
+    <testcase name="Content-Type is application/json" time="0.014" classname="00SetupAmpAuthentication005SetLearnerSelfLevel"/>
+    <testcase name="CEFR level set to B1 with SELF source" time="0.014" classname="00SetupAmpAuthentication005SetLearnerSelfLevel"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.6 Complete Learner Onboarding" id="2327880c-84b1-484d-a6b8-a675cf47c188" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 200 OK" time="0.008" classname="00SetupAmpAuthentication006CompleteLearnerOnboarding"/>
+    <testcase name="Content-Type is application/json" time="0.008" classname="00SetupAmpAuthentication006CompleteLearnerOnboarding"/>
+    <testcase name="Onboarding timestamp is populated" time="0.008" classname="00SetupAmpAuthentication006CompleteLearnerOnboarding"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.7 Admin Login" id="0b75983e-8228-4720-9bf1-377e6f4e1cf9" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.060">
+    <testcase name="Status code is 200 OK" time="0.060" classname="00SetupAmpAuthentication007AdminLogin"/>
+    <testcase name="Content-Type is application/json" time="0.060" classname="00SetupAmpAuthentication007AdminLogin"/>
+    <testcase name="Admin accessToken is returned" time="0.060" classname="00SetupAmpAuthentication007AdminLogin"/>
+  </testsuite>
+  <testsuite name="00 - Setup &amp; Authentication / 00.8 Get Admin Profile" id="0f4e3dc5-2942-4a8d-a13d-d48d9bd309ef" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 200 OK" time="0.008" classname="00SetupAmpAuthentication008GetAdminProfile"/>
+    <testcase name="Content-Type is application/json" time="0.008" classname="00SetupAmpAuthentication008GetAdminProfile"/>
+    <testcase name="Authenticated user has ADMIN role" time="0.008" classname="00SetupAmpAuthentication008GetAdminProfile"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.1 [RBAC] Learner Denied Admin Scenarios (403)" id="53e9e279-4834-4e0f-9ff8-25e54140f9d6" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.026">
+    <testcase name="Status code is 403 Forbidden" time="0.026" classname="M6AdminManagementAmpRbacM61RbacLearnerDeniedAdminScenarios403"/>
+    <testcase name="Content-Type is application/json" time="0.026" classname="M6AdminManagementAmpRbacM61RbacLearnerDeniedAdminScenarios403"/>
+    <testcase name="Error code is ADMIN_REQUIRED" time="0.026" classname="M6AdminManagementAmpRbacM61RbacLearnerDeniedAdminScenarios403"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.2 [RBAC] Learner Denied Admin Categories (403)" id="6ed8f53e-1197-47f7-9cdb-e56938644a62" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.018">
+    <testcase name="Status code is 403 Forbidden" time="0.018" classname="M6AdminManagementAmpRbacM62RbacLearnerDeniedAdminCategories403"/>
+    <testcase name="Content-Type is application/json" time="0.018" classname="M6AdminManagementAmpRbacM62RbacLearnerDeniedAdminCategories403"/>
+    <testcase name="Error code is ADMIN_REQUIRED" time="0.018" classname="M6AdminManagementAmpRbacM62RbacLearnerDeniedAdminCategories403"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.3 [RBAC] Learner Denied Admin Users (403)" id="61a8a20e-473a-4f56-b062-c39adb4b8d36" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.028">
+    <testcase name="Status code is 403 Forbidden" time="0.028" classname="M6AdminManagementAmpRbacM63RbacLearnerDeniedAdminUsers403"/>
+    <testcase name="Content-Type is application/json" time="0.028" classname="M6AdminManagementAmpRbacM63RbacLearnerDeniedAdminUsers403"/>
+    <testcase name="Error code is ADMIN_REQUIRED" time="0.028" classname="M6AdminManagementAmpRbacM63RbacLearnerDeniedAdminUsers403"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.4 [Auth] Missing Token on Admin Endpoint (401)" id="24dc2776-7979-469c-a83b-0a2d1ec79f8b" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="Status code is 401 Unauthorized" time="0.004" classname="M6AdminManagementAmpRbacM64AuthMissingTokenOnAdminEndpoint401"/>
+    <testcase name="Content-Type is application/json" time="0.004" classname="M6AdminManagementAmpRbacM64AuthMissingTokenOnAdminEndpoint401"/>
+    <testcase name="Error code is UNAUTHORIZED" time="0.004" classname="M6AdminManagementAmpRbacM64AuthMissingTokenOnAdminEndpoint401"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.5 [Auth] Invalid Token on Admin Endpoint (401)" id="0a075e71-62bf-42a3-8df4-dd8f24683a90" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="Status code is 401 Unauthorized" time="0.005" classname="M6AdminManagementAmpRbacM65AuthInvalidTokenOnAdminEndpoint401"/>
+    <testcase name="Content-Type is application/json" time="0.005" classname="M6AdminManagementAmpRbacM65AuthInvalidTokenOnAdminEndpoint401"/>
+    <testcase name="Error code is INVALID_TOKEN" time="0.005" classname="M6AdminManagementAmpRbacM65AuthInvalidTokenOnAdminEndpoint401"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.6 Admin List Scenario Categories" id="1e86ab8c-9ac8-4c62-ab6a-386f88efe288" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 200 OK" time="0.009" classname="M6AdminManagementAmpRbacM66AdminListScenarioCategories"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="M6AdminManagementAmpRbacM66AdminListScenarioCategories"/>
+    <testcase name="Returns array of categories with code, nameVi, lessonCount" time="0.009" classname="M6AdminManagementAmpRbacM66AdminListScenarioCategories"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.7 Admin Create Scenario Category" id="9e250696-b7f7-47d3-bb91-b544d3135a1d" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.017">
+    <testcase name="Status code is 201 Created" time="0.017" classname="M6AdminManagementAmpRbacM67AdminCreateScenarioCategory"/>
+    <testcase name="Content-Type is application/json" time="0.017" classname="M6AdminManagementAmpRbacM67AdminCreateScenarioCategory"/>
+    <testcase name="Created category matches input and has 0 lessons" time="0.017" classname="M6AdminManagementAmpRbacM67AdminCreateScenarioCategory"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.8 [Negative] Admin Create Duplicate Category (409)" id="8c6902e9-d228-4d7d-98ad-fdf0237f2ea8" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 409 Conflict" time="0.008" classname="M6AdminManagementAmpRbacM68NegativeAdminCreateDuplicateCategory409"/>
+    <testcase name="Content-Type is application/json" time="0.008" classname="M6AdminManagementAmpRbacM68NegativeAdminCreateDuplicateCategory409"/>
+    <testcase name="Error code is CATEGORY_EXISTS" time="0.008" classname="M6AdminManagementAmpRbacM68NegativeAdminCreateDuplicateCategory409"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.9 Admin Rename Category (PATCH)" id="cb32dad7-7f04-47dd-9e98-389fbfb86b4f" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.018">
+    <testcase name="Status code is 200 OK" time="0.018" classname="M6AdminManagementAmpRbacM69AdminRenameCategoryPatch"/>
+    <testcase name="Content-Type is application/json" time="0.018" classname="M6AdminManagementAmpRbacM69AdminRenameCategoryPatch"/>
+    <testcase name="Category nameVi updated" time="0.018" classname="M6AdminManagementAmpRbacM69AdminRenameCategoryPatch"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.10 Admin Delete Category" id="ec92dd5b-1235-4908-8e78-630f33fe67c2" timestamp="2026-12-11T02:03:39.113Z" tests="1" failures="0" errors="0" time="0.014">
+    <testcase name="Status code is 204 No Content" time="0.014" classname="M6AdminManagementAmpRbacM610AdminDeleteCategory"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.11 [Negative] Admin Delete Non-existent Category (404)" id="7dc9801b-9d32-49c1-9530-2133b3754869" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 404 Not Found" time="0.008" classname="M6AdminManagementAmpRbacM611NegativeAdminDeleteNonExistentCategory404"/>
+    <testcase name="Content-Type is application/json" time="0.008" classname="M6AdminManagementAmpRbacM611NegativeAdminDeleteNonExistentCategory404"/>
+    <testcase name="Error code is CATEGORY_NOT_FOUND" time="0.008" classname="M6AdminManagementAmpRbacM611NegativeAdminDeleteNonExistentCategory404"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.12 Admin List Scenarios" id="5589a4ea-d6cb-42d4-ad5c-b69769ac0d3f" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.020">
+    <testcase name="Status code is 200 OK" time="0.020" classname="M6AdminManagementAmpRbacM612AdminListScenarios"/>
+    <testcase name="Content-Type is application/json" time="0.020" classname="M6AdminManagementAmpRbacM612AdminListScenarios"/>
+    <testcase name="Returns items and status counts" time="0.020" classname="M6AdminManagementAmpRbacM612AdminListScenarios"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.13 Admin Create Scenario (Draft)" id="6f6060d5-7b28-4c67-ad7e-b9bb0f7b8a36" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.029">
+    <testcase name="Status code is 201 Created" time="0.029" classname="M6AdminManagementAmpRbacM613AdminCreateScenarioDraft"/>
+    <testcase name="Content-Type is application/json" time="0.029" classname="M6AdminManagementAmpRbacM613AdminCreateScenarioDraft"/>
+    <testcase name="Draft scenario created with revision 1" time="0.029" classname="M6AdminManagementAmpRbacM613AdminCreateScenarioDraft"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.14 Admin Get Scenario Detail" id="0ef3403f-e8bf-4c4f-9c88-4419dd099901" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="Status code is 200 OK" time="0.011" classname="M6AdminManagementAmpRbacM614AdminGetScenarioDetail"/>
+    <testcase name="Content-Type is application/json" time="0.011" classname="M6AdminManagementAmpRbacM614AdminGetScenarioDetail"/>
+    <testcase name="Detail matches created scenario" time="0.011" classname="M6AdminManagementAmpRbacM614AdminGetScenarioDetail"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.15 Admin Update Scenario (PUT)" id="fb16d657-ad99-453e-9a77-dc1ece182c29" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.027">
+    <testcase name="Status code is 200 OK" time="0.027" classname="M6AdminManagementAmpRbacM615AdminUpdateScenarioPut"/>
+    <testcase name="Content-Type is application/json" time="0.027" classname="M6AdminManagementAmpRbacM615AdminUpdateScenarioPut"/>
+    <testcase name="Scenario updated and revision incremented to 2" time="0.027" classname="M6AdminManagementAmpRbacM615AdminUpdateScenarioPut"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.16 [Negative] Admin Update Scenario Stale Revision (409)" id="dc12e46a-9c91-4bec-beb4-08b003537da2" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="Status code is 409 Conflict" time="0.011" classname="M6AdminManagementAmpRbacM616NegativeAdminUpdateScenarioStaleRevision409"/>
+    <testcase name="Content-Type is application/json" time="0.011" classname="M6AdminManagementAmpRbacM616NegativeAdminUpdateScenarioStaleRevision409"/>
+    <testcase name="Error code is SCENARIO_REVISION_CONFLICT" time="0.011" classname="M6AdminManagementAmpRbacM616NegativeAdminUpdateScenarioStaleRevision409"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.17 Admin Publish Scenario" id="1897f286-45c7-4c20-8bb2-b47f5525fd6b" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.016">
+    <testcase name="Status code is 200 OK" time="0.016" classname="M6AdminManagementAmpRbacM617AdminPublishScenario"/>
+    <testcase name="Content-Type is application/json" time="0.016" classname="M6AdminManagementAmpRbacM617AdminPublishScenario"/>
+    <testcase name="Status is PUBLISHED and revision incremented" time="0.016" classname="M6AdminManagementAmpRbacM617AdminPublishScenario"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.18 [Negative] Admin Cannot Delete Published Scenario (409)" id="46180741-fad5-4a45-86e5-926acc08185d" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="Status code is 409 Conflict" time="0.011" classname="M6AdminManagementAmpRbacM618NegativeAdminCannotDeletePublishedScenario409"/>
+    <testcase name="Content-Type is application/json" time="0.011" classname="M6AdminManagementAmpRbacM618NegativeAdminCannotDeletePublishedScenario409"/>
+    <testcase name="Error code is SCENARIO_PUBLISHED" time="0.011" classname="M6AdminManagementAmpRbacM618NegativeAdminCannotDeletePublishedScenario409"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.19 Admin Archive Scenario" id="f2e29d36-f435-4c2b-acc5-d5e1084a059e" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.015">
+    <testcase name="Status code is 200 OK" time="0.015" classname="M6AdminManagementAmpRbacM619AdminArchiveScenario"/>
+    <testcase name="Content-Type is application/json" time="0.015" classname="M6AdminManagementAmpRbacM619AdminArchiveScenario"/>
+    <testcase name="Status is ARCHIVED" time="0.015" classname="M6AdminManagementAmpRbacM619AdminArchiveScenario"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.20 Admin Delete Archived Scenario" id="46335a5e-a19b-47dd-b189-3fa5bae681a1" timestamp="2026-12-11T02:03:39.113Z" tests="1" failures="0" errors="0" time="0.028">
+    <testcase name="Status code is 204 No Content" time="0.028" classname="M6AdminManagementAmpRbacM620AdminDeleteArchivedScenario"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.21 [Negative] Admin Get Deleted Scenario (404)" id="47709be6-ae0f-4fa4-8e29-53c69afd781b" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="Status code is 404 Not Found" time="0.011" classname="M6AdminManagementAmpRbacM621NegativeAdminGetDeletedScenario404"/>
+    <testcase name="Content-Type is application/json" time="0.011" classname="M6AdminManagementAmpRbacM621NegativeAdminGetDeletedScenario404"/>
+    <testcase name="Error code is SCENARIO_NOT_FOUND" time="0.011" classname="M6AdminManagementAmpRbacM621NegativeAdminGetDeletedScenario404"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.22 Admin Get Overview Metrics" id="e2f24ecb-7852-44c4-a143-13f3d4274ad6" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="Status code is 200 OK" time="0.011" classname="M6AdminManagementAmpRbacM622AdminGetOverviewMetrics"/>
+    <testcase name="Content-Type is application/json" time="0.011" classname="M6AdminManagementAmpRbacM622AdminGetOverviewMetrics"/>
+    <testcase name="Overview metrics are valid numbers" time="0.011" classname="M6AdminManagementAmpRbacM622AdminGetOverviewMetrics"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.23 Admin List Accounts (Search Learner)" id="818cc537-11f6-42ba-8b68-6ff81e5597c9" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.016">
+    <testcase name="Status code is 200 OK" time="0.016" classname="M6AdminManagementAmpRbacM623AdminListAccountsSearchLearner"/>
+    <testcase name="Content-Type is application/json" time="0.016" classname="M6AdminManagementAmpRbacM623AdminListAccountsSearchLearner"/>
+    <testcase name="Search finds the newly registered learner" time="0.016" classname="M6AdminManagementAmpRbacM623AdminListAccountsSearchLearner"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.24 Admin Get Account Detail" id="e7b54177-f7d3-4870-be17-a40f3c8b21cc" timestamp="2026-12-11T02:03:39.113Z" tests="4" failures="0" errors="0" time="0.024">
+    <testcase name="Status code is 200 OK" time="0.024" classname="M6AdminManagementAmpRbacM624AdminGetAccountDetail"/>
+    <testcase name="Content-Type is application/json" time="0.024" classname="M6AdminManagementAmpRbacM624AdminGetAccountDetail"/>
+    <testcase name="Cache-Control is no-store" time="0.024" classname="M6AdminManagementAmpRbacM624AdminGetAccountDetail"/>
+    <testcase name="Account detail matches learnerId and profile metrics" time="0.024" classname="M6AdminManagementAmpRbacM624AdminGetAccountDetail"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.25 [Negative] Admin Get Non-existent Account (404)" id="1d399b0d-a83e-4183-b030-3f2280191ff9" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.012">
+    <testcase name="Status code is 404 Not Found" time="0.012" classname="M6AdminManagementAmpRbacM625NegativeAdminGetNonExistentAccount404"/>
+    <testcase name="Content-Type is application/json" time="0.012" classname="M6AdminManagementAmpRbacM625NegativeAdminGetNonExistentAccount404"/>
+    <testcase name="Error code is ACCOUNT_NOT_FOUND" time="0.012" classname="M6AdminManagementAmpRbacM625NegativeAdminGetNonExistentAccount404"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.26 Admin Adjust Learner CEFR Level" id="a866d6aa-e427-48d9-a80d-09945ada267d" timestamp="2026-12-11T02:03:39.113Z" tests="1" failures="0" errors="0" time="0.017">
+    <testcase name="Status code is 204 No Content" time="0.017" classname="M6AdminManagementAmpRbacM626AdminAdjustLearnerCefrLevel"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.27 Admin Adjust Learner XP (Idempotent)" id="51009a3e-ac03-47d5-a89b-6a470ddf8599" timestamp="2026-12-11T02:03:39.113Z" tests="1" failures="0" errors="0" time="0.021">
+    <testcase name="Status code is 204 No Content" time="0.021" classname="M6AdminManagementAmpRbacM627AdminAdjustLearnerXpIdempotent"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.28 Admin Deactivate Learner Account (PATCH)" id="c2dfa09e-5336-49d0-9725-7bd1704ca08d" timestamp="2026-12-11T02:03:39.113Z" tests="1" failures="0" errors="0" time="0.021">
+    <testcase name="Status code is 204 No Content" time="0.021" classname="M6AdminManagementAmpRbacM628AdminDeactivateLearnerAccountPatch"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.29 [Negative] Deactivated Learner Token Rejected (401)" id="1643bd9d-cb23-408d-afdf-cfd0323b6882" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="Status code is 401 Unauthorized" time="0.008" classname="M6AdminManagementAmpRbacM629NegativeDeactivatedLearnerTokenRejected401"/>
+    <testcase name="Content-Type is application/json" time="0.008" classname="M6AdminManagementAmpRbacM629NegativeDeactivatedLearnerTokenRejected401"/>
+    <testcase name="Error code is USER_NOT_FOUND" time="0.008" classname="M6AdminManagementAmpRbacM629NegativeDeactivatedLearnerTokenRejected401"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.30 Admin Reactivate Learner Account (PATCH)" id="80e647cf-0695-4d9d-9cf0-63611e93b882" timestamp="2026-12-11T02:03:39.113Z" tests="1" failures="0" errors="0" time="0.016">
+    <testcase name="Status code is 204 No Content" time="0.016" classname="M6AdminManagementAmpRbacM630AdminReactivateLearnerAccountPatch"/>
+  </testsuite>
+  <testsuite name="M6 - Admin Management &amp; RBAC / M6.31 [Negative] Admin Cannot Deactivate Self (409)" id="61a34b32-9023-4c78-8f7e-05a63da884c6" timestamp="2026-12-11T02:03:39.113Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status code is 409 Conflict" time="0.009" classname="M6AdminManagementAmpRbacM631NegativeAdminCannotDeactivateSelf409"/>
+    <testcase name="Content-Type is application/json" time="0.009" classname="M6AdminManagementAmpRbacM631NegativeAdminCannotDeactivateSelf409"/>
+    <testcase name="Error code is SELF_ACCOUNT_CHANGE" time="0.009" classname="M6AdminManagementAmpRbacM631NegativeAdminCannotDeactivateSelf409"/>
+  </testsuite>
+</testsuites>

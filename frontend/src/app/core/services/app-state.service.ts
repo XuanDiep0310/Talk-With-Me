@@ -183,6 +183,7 @@ export class AppStateService {
   readonly selectedScenario = signal<Scenario | null>(readStored(SCENARIO_STORAGE_KEY, null));
   readonly roleplayResult = signal<RoleplayResult | null>(null);
   readonly completedScenarioIds = signal<string[]>(readStored(SCENARIO_COMPLETIONS_KEY, []));
+  readonly gamificationRefreshTick = signal(0);
 
   readonly appUser = computed(() => this.user() || MOCK_USER);
   readonly isLoggedIn = computed(() => this.user() !== null);
@@ -273,6 +274,10 @@ export class AppStateService {
         return { ...base, xp: Number(xp ?? 0), streak: Number(streak ?? 0), level };
       });
     }
+  }
+
+  requestGamificationRefresh(): void {
+    this.gamificationRefreshTick.update((v) => v + 1);
   }
 
   updateUserProfile(

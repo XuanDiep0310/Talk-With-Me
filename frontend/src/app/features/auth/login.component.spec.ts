@@ -140,6 +140,19 @@ describe('LoginComponent', () => {
       expect(mockAuthService.forgotPassword).not.toHaveBeenCalled();
     });
 
+    it('shows error if email format is invalid when requesting reset link', async () => {
+      for (const invalidEmail of ['abc', 'abc@domain', '  invalid-email  ']) {
+        mockToast.error.calls.reset();
+        mockAuthService.forgotPassword.calls.reset();
+        component.email.set(invalidEmail);
+
+        await component.handleForgot();
+
+        expect(mockToast.error).toHaveBeenCalledWith('Email không đúng định dạng');
+        expect(mockAuthService.forgotPassword).not.toHaveBeenCalled();
+      }
+    });
+
     it('calls authService.forgotPassword and marks forgotSent = true', async () => {
       component.email.set('test@example.com');
       mockAuthService.forgotPassword.and.returnValue(Promise.resolve());

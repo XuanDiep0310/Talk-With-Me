@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, signal, computed, inject, HostListener, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, computed, inject, HostListener, OnInit, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { AppStateService } from '../../../core/services/app-state.service';
@@ -378,16 +378,16 @@ export class LayoutComponent implements OnInit {
   });
 
   readonly currentLevel = computed(() => {
-    return this.gamificationSummary()?.currentLevel ?? this.authService.currentUser()?.cefrLevel ?? this.appState.appUser().level ?? 'A1';
+    return (this.gamificationSummary() ? this.appState.user()?.level : null) ?? this.gamificationSummary()?.currentLevel ?? this.authService.currentUser()?.cefrLevel ?? this.appState.appUser().level ?? 'A1';
   });
 
   readonly totalXp = computed(() => {
-    const val = this.gamificationSummary()?.totalXp ?? this.appState.totalXp() ?? 0;
+    const val = this.gamificationSummary() !== null ? this.appState.totalXp() : (this.appState.totalXp() ?? 0);
     return Number(val).toLocaleString();
   });
 
   readonly currentStreak = computed(() => {
-    return this.gamificationSummary()?.currentStreak ?? this.appState.currentStreak() ?? 0;
+    return this.gamificationSummary() !== null ? this.appState.currentStreak() : (this.appState.currentStreak() ?? 0);
   });
 
   readonly unreadCount = computed(() => {
@@ -428,6 +428,15 @@ export class LayoutComponent implements OnInit {
     { id: 'settings', label: 'Cài đặt' },
     { id: 'help', label: 'Trợ giúp' },
   ];
+
+  constructor() {
+    effect(() => {
+      const tick = this.appState.gamificationRefreshTick();
+      if (tick > 0) {
+        this.refreshGamification();
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.refreshGamification();

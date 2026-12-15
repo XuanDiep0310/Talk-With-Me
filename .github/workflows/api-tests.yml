@@ -1,0 +1,72 @@
+name: API Tests (Postman / Newman)
+
+# Manual workflow_dispatch only — does not modify or duplicate active ci.yml / cd.yml pipelines.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target Postman environment"
+        required: true
+        default: "local"
+        type: choice
+        options:
+          - local
+          - staging
+      base_url:
+        description: "Optional override for API baseUrl (e.g. http://localhost:8000/api/v1)"
+        required: false
+        default: "http://localhost:8000/api/v1"
+
+jobs:
+  newman-api-tests:
+    name: Run Newman M1-M6 Collections
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Newman & JUnit Reporter
+        run: npm install -g newman newman-reporter-junitfull
+
+      - name: Start Backend Stack (Local Mode)
+        if: ${{ inputs.environment == 'local' }}
+        run: |
+          docker compose up -d --build postgres redis backend
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/api/v1/health; then
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Run Postman Collections (M1-M6)
+        run: |
+          mkdir -p testing/test-reports/api/results
+          ENV_FILE="tests/postman/environments/TalkWithMe_Local.postman_environment.json"
+          if [ "${{ inputs.environment }}" = "staging" ]; then
+            ENV_FILE="tests/postman/environments/TalkWithMe_Staging.postman_environment.json"
+          fi
+          for col in tests/postman/collections/*.json; do
+            name=$(basename "$col" .json)
+            newman run "$col" \
+              -e "$ENV_FILE" \
+              --env-var "baseUrl=${{ inputs.base_url }}" \
+              -r cli,junit \
+              --reporter-junit-export "testing/test-reports/api/results/${name}-results.xml"
+          done
+
+      - name: Upload Newman JUnit Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-api-results
+          path: testing/test-reports/api/results/
+
+      - name: Cleanup Local Containers
+        if: always() && inputs.environment == 'local'
+        run: docker compose down -v --remove-orphans

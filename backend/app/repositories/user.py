@@ -51,13 +51,24 @@ class UserRepository(BaseRepository[User]):
     async def update(self, user_id: uuid.UUID, **kwargs: object) -> User | None:
         await self.session.execute(update(User).where(User.id == user_id).values(**kwargs))
         await self.session.flush()
-        return await self.get_by_id(user_id)
+        return await self.get_by_id_with_relations(user_id)
 
     async def get_profile(self, user_id: uuid.UUID) -> UserProfile | None:
         result = await self.session.execute(
             select(UserProfile).where(UserProfile.user_id == user_id)
         )
         return result.scalar_one_or_none()
+
+    async def upsert_profile_fields(self, user_id: uuid.UUID, **kwargs: object) -> UserProfile:
+        profile = await self.get_profile(user_id)
+        if profile is None:
+            profile = UserProfile(user_id=user_id, **kwargs)
+            self.session.add(profile)
+        else:
+            for key, value in kwargs.items():
+                setattr(profile, key, value)
+        await self.session.flush()
+        return profile
 
     async def get_settings(self, user_id: uuid.UUID) -> UserSettings | None:
         result = await self.session.execute(
@@ -78,5 +89,6 @@ class UserRepository(BaseRepository[User]):
             select(User)
             .options(selectinload(User.profile), selectinload(User.settings))
             .where(User.id == user_id)
+            .execution_options(populate_existing=True)
         )
         return result.scalar_one_or_none()

@@ -289,14 +289,37 @@ describe('AuthService', () => {
     });
 
     it('maps known error codes correctly', () => {
-      const createErr = (code: string) =>
-        new HttpErrorResponse({ status: 400, error: { code } });
+      const createErr = (code: string, message?: string) =>
+        new HttpErrorResponse({ status: 400, error: message ? { code, message } : { code } });
 
       expect(mapApiError(createErr('INVALID_CREDENTIALS'))).toBe('Email hoặc mật khẩu không đúng.');
       expect(mapApiError(createErr('ACCOUNT_LOCKED'))).toBe('Tài khoản tạm khóa do nhập sai quá nhiều lần.');
+      expect(
+        mapApiError(
+          new HttpErrorResponse({
+            status: 429,
+            error: {
+              code: 'TOO_MANY_REQUESTS',
+              message: 'Too many failed login attempts. Please try again later.',
+            },
+          })
+        )
+      ).toBe('Tài khoản tạm khóa do nhập sai quá nhiều lần.');
       expect(mapApiError(createErr('EMAIL_ALREADY_EXISTS'))).toBe('Email này đã có tài khoản.');
       expect(mapApiError(createErr('TERMS_NOT_ACCEPTED'))).toBe('Vui lòng chấp nhận điều khoản.');
       expect(mapApiError(createErr('PASSWORD_TOO_SHORT'))).toBe('Mật khẩu tối thiểu 6 ký tự.');
+      expect(mapApiError(createErr('INVALID_TOKEN', 'Invalid or expired password reset token.'))).toBe(
+        'Liên kết đặt lại mật khẩu không hợp lệ.'
+      );
+      expect(mapApiError(createErr('TOKEN_EXPIRED', 'This reset token has expired.'))).toBe(
+        'Liên kết đặt lại mật khẩu đã hết hạn.'
+      );
+      expect(mapApiError(createErr('TOKEN_ALREADY_USED', 'This reset token has already been used.'))).toBe(
+        'Liên kết đặt lại mật khẩu đã được sử dụng.'
+      );
+      expect(mapApiError(createErr('PASSWORD_TOO_WEAK', 'Password is too weak.'))).toBe(
+        'Mật khẩu chưa đủ độ mạnh.'
+      );
     });
 
     it('returns custom backend message when code is unrecognized', () => {

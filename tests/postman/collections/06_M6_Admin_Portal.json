@@ -1,0 +1,2002 @@
+{
+  "info": {
+    "_postman_id": "talkwithme-06-m6-admin-portal",
+    "name": "06_M6_Admin_Portal",
+    "description": "Tach tu 02_M3_M6_Learning_Gamification_Admin.postman_collection.json.\nPham vi M6: Admin Portal RBAC (401/403), CRUD Scenario Categories, CRUD Scenarios (Draft/Publish/Archive/Delete), Overview Metrics & Admin User Account Management.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@talkwithme.vn",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin123!",
+      "type": "string"
+    },
+    {
+      "key": "learnerEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "learnerPassword",
+      "value": "Learner123!",
+      "type": "string"
+    },
+    {
+      "key": "learnerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "learnerRefreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "learnerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "invalidToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "coachTopicId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "coachSessionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "wsTicket",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "scenarioId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "scenarioSlug",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "scenarioChunkId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "roleplaySessionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "roleplaySegmentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "claimableMissionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tempCategoryCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tempScenarioSlug",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminScenarioId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminScenarioRevision",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "xpRequestId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Setup & Authentication",
+      "description": "Dang ky Learner dong, kiem tra rang buoc onboarding, hoan tat onboarding va dang nhap Admin.",
+      "item": [
+        {
+          "name": "00.1 Register Fresh Learner",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Dang ky tai khoan Learner moi bang email dong de chay test doc lap, khong phu thuoc ID co dinh.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{learnerEmail}}\",\n  \"fullName\": \"Postman Learner\",\n  \"password\": \"{{learnerPassword}}\",\n  \"termsAccepted\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "const uniqueSuffix = Date.now() + '_' + Math.floor(Math.random() * 10000);",
+                  "setVar('learnerEmail', 'postman_learner_' + uniqueSuffix + '@talkwithme.vn');",
+                  "if (!pm.variables.get('learnerPassword')) { setVar('learnerPassword', 'Learner123!'); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Returns accessToken and refreshToken', function () {",
+                  "  pm.expect(json.accessToken).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.refreshToken).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.tokenType).to.eql('bearer');",
+                  "  pm.expect(json.expiresIn).to.be.a('number').and.above(0);",
+                  "});",
+                  "setVar('learnerToken', json.accessToken);",
+                  "setVar('learnerRefreshToken', json.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.2 Get Current Learner Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me"
+              ]
+            },
+            "description": "Lay thong tin ho so Learner vua tao va luu learnerId cho cac buoc test sau (M6 Admin Accounts)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Role is LEARNER and onboarding not completed yet', function () {",
+                  "  pm.expect(json.id).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.role).to.eql('LEARNER');",
+                  "  pm.expect(json.onboardingCompletedAt).to.be.null;",
+                  "});",
+                  "setVar('learnerId', json.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.3 [Negative] Create Coach Session Before Onboarding",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/coach/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "coach",
+                "sessions"
+              ]
+            },
+            "description": "Kiem tra quy tac nghiep vu: User chua hoan thanh Onboarding thi khong duoc tao phien AI Coach (400).",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Unified error body explains onboarding requirement', function () {",
+                  "  pm.expect(json).to.have.all.keys('code', 'message', 'traceId', 'details');",
+                  "  pm.expect(json.message.toLowerCase()).to.include('onboarding');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.4 Save Learner Preferences",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "preferences"
+              ]
+            },
+            "description": "Luu so thich, muc tieu va diem yeu trong Onboarding.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"interests\": [\n    \"travel\",\n    \"technology\"\n  ],\n  \"goals\": [\n    \"daily_conversation\",\n    \"work_presentation\"\n  ],\n  \"weakPoints\": [\n    \"pronunciation\",\n    \"grammar\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Preferences saved as arrays (D-04)', function () {",
+                  "  pm.expect(json.interests).to.eql(['travel', 'technology']);",
+                  "  pm.expect(json.goals).to.include('daily_conversation');",
+                  "  pm.expect(json.weakPoints).to.include('pronunciation');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.5 Set Learner Self Level",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/level",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "level"
+              ]
+            },
+            "description": "Tu chon trinh do CEFR ban dau (B1).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"level\": \"B1\",\n  \"source\": \"SELF\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('CEFR level set to B1 with SELF source', function () {",
+                  "  pm.expect(json.cefrLevel).to.eql('B1');",
+                  "  pm.expect(json.levelSource).to.eql('SELF');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.6 Complete Learner Onboarding",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/onboarding/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "onboarding",
+                "complete"
+              ]
+            },
+            "description": "Hoan tat Onboarding de mo khoa tinh nang AI Coach (M3)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Onboarding timestamp is populated', function () {",
+                  "  pm.expect(json.onboardingCompletedAt).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.cefrLevel).to.eql('B1');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.7 Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Dang nhap tai khoan Admin (cau hinh qua bien adminEmail / adminPassword) de lay adminToken cho M6.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\",\n  \"rememberMe\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Admin accessToken is returned', function () {",
+                  "  pm.expect(json.accessToken).to.be.a('string').and.not.empty;",
+                  "});",
+                  "setVar('adminToken', json.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "00.8 Get Admin Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me"
+              ]
+            },
+            "description": "Xac minh tai khoan dang nhap co role ADMIN va luu adminId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Authenticated user has ADMIN role', function () {",
+                  "  pm.expect(json.id).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.role).to.eql('ADMIN');",
+                  "});",
+                  "setVar('adminId', json.id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "M6 - Admin Management & RBAC",
+      "description": "Kiem thu phan quyen Admin/Learner (403/401) va CRUD Scenarios, Categories, Accounts.",
+      "item": [
+        {
+          "name": "M6.1 [RBAC] Learner Denied Admin Scenarios (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenarios"
+              ]
+            },
+            "description": "Kiem tra phan quyen: User thuong (LEARNER) goi /admin/scenarios bi tu choi 403 ADMIN_REQUIRED."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', function () { pm.response.to.have.status(403); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Error code is ADMIN_REQUIRED', function () {",
+                  "  pm.expect(json.code).to.eql('ADMIN_REQUIRED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.2 [RBAC] Learner Denied Admin Categories (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenario-categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenario-categories"
+              ]
+            },
+            "description": "Kiem tra phan quyen: User thuong goi /admin/scenario-categories bi tu choi 403 ADMIN_REQUIRED."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', function () { pm.response.to.have.status(403); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Error code is ADMIN_REQUIRED', function () {",
+                  "  pm.expect(json.code).to.eql('ADMIN_REQUIRED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.3 [RBAC] Learner Denied Admin Users (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            },
+            "description": "Kiem tra phan quyen: User thuong goi /admin/users bi tu choi 403 ADMIN_REQUIRED."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', function () { pm.response.to.have.status(403); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Error code is ADMIN_REQUIRED', function () {",
+                  "  pm.expect(json.code).to.eql('ADMIN_REQUIRED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.4 [Auth] Missing Token on Admin Endpoint (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "overview"
+              ]
+            },
+            "description": "Kiem tra bao mat: Thieu Bearer token khi goi Admin API tra ve 401 UNAUTHORIZED."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401 Unauthorized', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Error code is UNAUTHORIZED', function () {",
+                  "  pm.expect(json.code).to.eql('UNAUTHORIZED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.5 [Auth] Invalid Token on Admin Endpoint (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{invalidToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "overview"
+              ]
+            },
+            "description": "Kiem tra bao mat: Token khong hop le khi goi Admin API tra ve 401 INVALID_TOKEN."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "setVar('invalidToken', 'invalid-token-for-401-test');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401 Unauthorized', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Error code is INVALID_TOKEN', function () {",
+                  "  pm.expect(json.code).to.eql('INVALID_TOKEN');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.6 Admin List Scenario Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenario-categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenario-categories"
+              ]
+            },
+            "description": "Admin lay danh sach nhom tinh huong (route thuc te la /admin/scenario-categories)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Returns array of categories with code, nameVi, lessonCount', function () {",
+                  "  pm.expect(json).to.be.an('array').with.lengthOf.at.least(4);",
+                  "  pm.expect(json[0]).to.have.all.keys('code', 'nameVi', 'lessonCount');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.7 Admin Create Scenario Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenario-categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenario-categories"
+              ]
+            },
+            "description": "Admin tao moi danh muc tinh huong voi ma code dong.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{tempCategoryCode}}\",\n  \"nameVi\": \"Danh mục Postman Test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "const suffix = Date.now() + '_' + Math.floor(Math.random() * 1000);",
+                  "setVar('tempCategoryCode', 'POSTMAN_CAT_' + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Created category matches input and has 0 lessons', function () {",
+                  "  pm.expect(json.code).to.eql(pm.variables.get('tempCategoryCode'));",
+                  "  pm.expect(json.nameVi).to.eql('Danh mục Postman Test');",
+                  "  pm.expect(json.lessonCount).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.8 [Negative] Admin Create Duplicate Category (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenario-categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenario-categories"
+              ]
+            },
+            "description": "Kiem tra loi 409 CATEGORY_EXISTS khi tao trung ma danh muc.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{tempCategoryCode}}\",\n  \"nameVi\": \"Danh mục Trùng\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409 Conflict', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Error code is CATEGORY_EXISTS', function () {",
+                  "  pm.expect(json.code).to.eql('CATEGORY_EXISTS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.9 Admin Rename Category (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenario-categories/{{tempCategoryCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenario-categories",
+                "{{tempCategoryCode}}"
+              ]
+            },
+            "description": "Admin doi ten danh muc (luu y: API su dung PATCH thay vi PUT).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nameVi\": \"Danh mục Postman Đã Đổi Tên\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Category nameVi updated', function () {",
+                  "  pm.expect(json.code).to.eql(pm.variables.get('tempCategoryCode'));",
+                  "  pm.expect(json.nameVi).to.eql('Danh mục Postman Đã Đổi Tên');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.10 Admin Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenario-categories/{{tempCategoryCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenario-categories",
+                "{{tempCategoryCode}}"
+              ]
+            },
+            "description": "Admin xoa danh muc tam khong chua bai hoc (204 No Content)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.11 [Negative] Admin Delete Non-existent Category (404)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenario-categories/NON_EXISTENT_CATEGORY_999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenario-categories",
+                "NON_EXISTENT_CATEGORY_999"
+              ]
+            },
+            "description": "Kiem tra 404 CATEGORY_NOT_FOUND khi xoa danh muc khong ton tai."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Error code is CATEGORY_NOT_FOUND', function () {",
+                  "  pm.expect(json.code).to.eql('CATEGORY_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.12 Admin List Scenarios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenarios?limit=25",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenarios"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Admin lay danh sach tinh huong phan trang va thong ke trang thai (PUBLISHED/DRAFT/ARCHIVED)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Returns items and status counts', function () {",
+                  "  pm.expect(json.items).to.be.an('array').that.is.not.empty;",
+                  "  pm.expect(json.counts).to.have.all.keys('PUBLISHED', 'DRAFT', 'ARCHIVED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.13 Admin Create Scenario (Draft)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenarios"
+              ]
+            },
+            "description": "Admin tao moi mot Scenario o trang thai DRAFT voi day du 4 chunks va requirements hop le de co the publish.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"{{tempScenarioSlug}}\",\n  \"category\": \"TRAVEL_SHOPPING\",\n  \"level\": \"A2\",\n  \"titleVi\": \"Nhận phòng khách sạn (Postman Test)\",\n  \"titleEn\": \"Hotel Check-In Postman Test\",\n  \"context\": \"You arrive at a hotel in London and want to check in at the reception desk.\",\n  \"userRole\": \"Hotel Guest\",\n  \"aiRole\": \"Receptionist\",\n  \"goals\": [\n    \"Complete check-in smoothly\",\n    \"Ask about room preferences\"\n  ],\n  \"estimatedDurationMinutes\": 8,\n  \"sortOrder\": 99,\n  \"chunks\": [\n    {\n      \"functionTag\": \"OPENING\",\n      \"text\": \"Good morning, I would like to check in.\",\n      \"meaningVi\": \"Chào buổi sáng, tôi muốn làm thủ tục nhận phòng.\",\n      \"exampleSentence\": \"Good morning, I would like to check in under the name Nguyen.\",\n      \"acceptedVariations\": [\n        \"Hi, I am here to check in.\"\n      ],\n      \"distractorsEn\": [\n        \"Where is the swimming pool?\",\n        \"Can I order room service?\",\n        \"How much is the taxi?\"\n      ],\n      \"distractorsVi\": [\n        \"Hồ bơi ở đâu vậy?\",\n        \"Tôi có thể gọi phục vụ phòng không?\",\n        \"Tiền taxi hết bao nhiêu?\"\n      ]\n    },\n    {\n      \"functionTag\": \"REQUEST\",\n      \"text\": \"Could I have a room with a quiet view?\",\n      \"meaningVi\": \"Tôi có thể xin một phòng yên tĩnh được không?\",\n      \"exampleSentence\": \"Could I have a room with a quiet view away from the elevator?\",\n      \"acceptedVariations\": [\n        \"Do you have a quiet room available?\"\n      ],\n      \"distractorsEn\": [\n        \"What time is breakfast served?\",\n        \"Is Wi-Fi free in the lobby?\",\n        \"Where can I rent a bicycle?\"\n      ],\n      \"distractorsVi\": [\n        \"Bữa sáng phục vụ lúc mấy giờ?\",\n        \"Wi-Fi ở sảnh có miễn phí không?\",\n        \"Tôi có thể thuê xe đạp ở đâu?\"\n      ]\n    },\n    {\n      \"functionTag\": \"CLARIFY\",\n      \"text\": \"Could you repeat the Wi-Fi password, please?\",\n      \"meaningVi\": \"Bạn nhắc lại mật khẩu Wi-Fi giúp tôi được không?\",\n      \"exampleSentence\": \"Sorry, could you repeat the Wi-Fi password, please?\",\n      \"acceptedVariations\": [\n        \"Can you say the password again?\"\n      ],\n      \"distractorsEn\": [\n        \"My luggage is still outside.\",\n        \"I need an extra pillow.\",\n        \"The air conditioner is cold.\"\n      ],\n      \"distractorsVi\": [\n        \"Hành lý của tôi vẫn ở ngoài.\",\n        \"Tôi cần thêm một chiếc gối.\",\n        \"Máy lạnh hơi lạnh quá.\"\n      ]\n    },\n    {\n      \"functionTag\": \"CLOSING\",\n      \"text\": \"Thank you very much for your help.\",\n      \"meaningVi\": \"Cảm ơn bạn rất nhiều vì đã giúp đỡ.\",\n      \"exampleSentence\": \"Thank you very much for your help, have a nice day.\",\n      \"acceptedVariations\": [\n        \"Thanks a lot for helping me.\"\n      ],\n      \"distractorsEn\": [\n        \"I forgot my passport.\",\n        \"The elevator is broken.\",\n        \"I want to cancel dinner.\"\n      ],\n      \"distractorsVi\": [\n        \"Tôi quên hộ chiếu rồi.\",\n        \"Thang máy bị hỏng rồi.\",\n        \"Tôi muốn hủy bữa tối.\"\n      ]\n    }\n  ],\n  \"requirements\": [\n    {\n      \"description\": \"Chào hỏi và yêu cầu nhận phòng lịch sự\",\n      \"type\": \"TASK\",\n      \"expectedChunkFunction\": \"OPENING\",\n      \"isMandatory\": true\n    },\n    {\n      \"description\": \"Đặt câu hỏi làm rõ thông tin phòng hoặc Wi-Fi\",\n      \"type\": \"TASK\",\n      \"expectedChunkFunction\": \"CLARIFY\",\n      \"isMandatory\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "const suffix = Date.now() + '-' + Math.floor(Math.random() * 1000);",
+                  "setVar('tempScenarioSlug', 'postman-test-' + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Draft scenario created with revision 1', function () {",
+                  "  pm.expect(json.id).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.slug).to.eql(pm.variables.get('tempScenarioSlug'));",
+                  "  pm.expect(json.status).to.eql('DRAFT');",
+                  "  pm.expect(json.revision).to.eql(1);",
+                  "  pm.expect(json.chunks).to.be.an('array').with.lengthOf(4);",
+                  "});",
+                  "setVar('adminScenarioId', json.id);",
+                  "setVar('adminScenarioRevision', json.revision);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.14 Admin Get Scenario Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenarios/{{adminScenarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenarios",
+                "{{adminScenarioId}}"
+              ]
+            },
+            "description": "Admin xem chi tiet Scenario vua tao."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Detail matches created scenario', function () {",
+                  "  pm.expect(json.id).to.eql(pm.variables.get('adminScenarioId'));",
+                  "  pm.expect(json.slug).to.eql(pm.variables.get('tempScenarioSlug'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.15 Admin Update Scenario (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenarios/{{adminScenarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenarios",
+                "{{adminScenarioId}}"
+              ]
+            },
+            "description": "Admin cap nhat Scenario DRAFT bang PUT kem revision hien tai (optimistic locking).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"{{tempScenarioSlug}}\",\n  \"category\": \"TRAVEL_SHOPPING\",\n  \"level\": \"B1\",\n  \"titleVi\": \"Nhận phòng khách sạn (Đã cập nhật)\",\n  \"titleEn\": \"Hotel Check-In Updated\",\n  \"context\": \"You arrive at a hotel in London and want to check in at the reception desk.\",\n  \"userRole\": \"Hotel Guest\",\n  \"aiRole\": \"Receptionist\",\n  \"goals\": [\n    \"Complete check-in smoothly\",\n    \"Ask about room preferences\"\n  ],\n  \"estimatedDurationMinutes\": 10,\n  \"sortOrder\": 99,\n  \"chunks\": [\n    {\n      \"functionTag\": \"OPENING\",\n      \"text\": \"Good morning, I would like to check in.\",\n      \"meaningVi\": \"Chào buổi sáng, tôi muốn làm thủ tục nhận phòng.\",\n      \"exampleSentence\": \"Good morning, I would like to check in under the name Nguyen.\",\n      \"acceptedVariations\": [\n        \"Hi, I am here to check in.\"\n      ],\n      \"distractorsEn\": [\n        \"Where is the swimming pool?\",\n        \"Can I order room service?\",\n        \"How much is the taxi?\"\n      ],\n      \"distractorsVi\": [\n        \"Hồ bơi ở đâu vậy?\",\n        \"Tôi có thể gọi phục vụ phòng không?\",\n        \"Tiền taxi hết bao nhiêu?\"\n      ]\n    },\n    {\n      \"functionTag\": \"REQUEST\",\n      \"text\": \"Could I have a room with a quiet view?\",\n      \"meaningVi\": \"Tôi có thể xin một phòng yên tĩnh được không?\",\n      \"exampleSentence\": \"Could I have a room with a quiet view away from the elevator?\",\n      \"acceptedVariations\": [\n        \"Do you have a quiet room available?\"\n      ],\n      \"distractorsEn\": [\n        \"What time is breakfast served?\",\n        \"Is Wi-Fi free in the lobby?\",\n        \"Where can I rent a bicycle?\"\n      ],\n      \"distractorsVi\": [\n        \"Bữa sáng phục vụ lúc mấy giờ?\",\n        \"Wi-Fi ở sảnh có miễn phí không?\",\n        \"Tôi có thể thuê xe đạp ở đâu?\"\n      ]\n    },\n    {\n      \"functionTag\": \"CLARIFY\",\n      \"text\": \"Could you repeat the Wi-Fi password, please?\",\n      \"meaningVi\": \"Bạn nhắc lại mật khẩu Wi-Fi giúp tôi được không?\",\n      \"exampleSentence\": \"Sorry, could you repeat the Wi-Fi password, please?\",\n      \"acceptedVariations\": [\n        \"Can you say the password again?\"\n      ],\n      \"distractorsEn\": [\n        \"My luggage is still outside.\",\n        \"I need an extra pillow.\",\n        \"The air conditioner is cold.\"\n      ],\n      \"distractorsVi\": [\n        \"Hành lý của tôi vẫn ở ngoài.\",\n        \"Tôi cần thêm một chiếc gối.\",\n        \"Máy lạnh hơi lạnh quá.\"\n      ]\n    },\n    {\n      \"functionTag\": \"CLOSING\",\n      \"text\": \"Thank you very much for your help.\",\n      \"meaningVi\": \"Cảm ơn bạn rất nhiều vì đã giúp đỡ.\",\n      \"exampleSentence\": \"Thank you very much for your help, have a nice day.\",\n      \"acceptedVariations\": [\n        \"Thanks a lot for helping me.\"\n      ],\n      \"distractorsEn\": [\n        \"I forgot my passport.\",\n        \"The elevator is broken.\",\n        \"I want to cancel dinner.\"\n      ],\n      \"distractorsVi\": [\n        \"Tôi quên hộ chiếu rồi.\",\n        \"Thang máy bị hỏng rồi.\",\n        \"Tôi muốn hủy bữa tối.\"\n      ]\n    }\n  ],\n  \"requirements\": [\n    {\n      \"description\": \"Chào hỏi và yêu cầu nhận phòng lịch sự\",\n      \"type\": \"TASK\",\n      \"expectedChunkFunction\": \"OPENING\",\n      \"isMandatory\": true\n    },\n    {\n      \"description\": \"Đặt câu hỏi làm rõ thông tin phòng hoặc Wi-Fi\",\n      \"type\": \"TASK\",\n      \"expectedChunkFunction\": \"CLARIFY\",\n      \"isMandatory\": false\n    }\n  ],\n  \"revision\": \"{{adminScenarioRevision}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Scenario updated and revision incremented to 2', function () {",
+                  "  pm.expect(json.titleVi).to.eql('Nhận phòng khách sạn (Đã cập nhật)');",
+                  "  pm.expect(json.level).to.eql('B1');",
+                  "  pm.expect(json.revision).to.eql(2);",
+                  "});",
+                  "setVar('adminScenarioRevision', json.revision);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.16 [Negative] Admin Update Scenario Stale Revision (409)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenarios/{{adminScenarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenarios",
+                "{{adminScenarioId}}"
+              ]
+            },
+            "description": "Kiem tra optimistic locking: PUT voi revision cu (1) phai tra ve 409 SCENARIO_REVISION_CONFLICT.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"{{tempScenarioSlug}}\",\n  \"category\": \"TRAVEL_SHOPPING\",\n  \"level\": \"B1\",\n  \"titleVi\": \"Stale Update\",\n  \"titleEn\": \"Stale Update\",\n  \"context\": \"Test\",\n  \"userRole\": \"Guest\",\n  \"aiRole\": \"Host\",\n  \"goals\": [\n    \"Goal\"\n  ],\n  \"chunks\": [\n    {\n      \"functionTag\": \"OPENING\",\n      \"text\": \"Good morning, I would like to check in.\",\n      \"meaningVi\": \"Chào buổi sáng, tôi muốn làm thủ tục nhận phòng.\",\n      \"exampleSentence\": \"Good morning, I would like to check in under the name Nguyen.\",\n      \"acceptedVariations\": [\n        \"Hi, I am here to check in.\"\n      ],\n      \"distractorsEn\": [\n        \"Where is the swimming pool?\",\n        \"Can I order room service?\",\n        \"How much is the taxi?\"\n      ],\n      \"distractorsVi\": [\n        \"Hồ bơi ở đâu vậy?\",\n        \"Tôi có thể gọi phục vụ phòng không?\",\n        \"Tiền taxi hết bao nhiêu?\"\n      ]\n    },\n    {\n      \"functionTag\": \"REQUEST\",\n      \"text\": \"Could I have a room with a quiet view?\",\n      \"meaningVi\": \"Tôi có thể xin một phòng yên tĩnh được không?\",\n      \"exampleSentence\": \"Could I have a room with a quiet view away from the elevator?\",\n      \"acceptedVariations\": [\n        \"Do you have a quiet room available?\"\n      ],\n      \"distractorsEn\": [\n        \"What time is breakfast served?\",\n        \"Is Wi-Fi free in the lobby?\",\n        \"Where can I rent a bicycle?\"\n      ],\n      \"distractorsVi\": [\n        \"Bữa sáng phục vụ lúc mấy giờ?\",\n        \"Wi-Fi ở sảnh có miễn phí không?\",\n        \"Tôi có thể thuê xe đạp ở đâu?\"\n      ]\n    },\n    {\n      \"functionTag\": \"CLARIFY\",\n      \"text\": \"Could you repeat the Wi-Fi password, please?\",\n      \"meaningVi\": \"Bạn nhắc lại mật khẩu Wi-Fi giúp tôi được không?\",\n      \"exampleSentence\": \"Sorry, could you repeat the Wi-Fi password, please?\",\n      \"acceptedVariations\": [\n        \"Can you say the password again?\"\n      ],\n      \"distractorsEn\": [\n        \"My luggage is still outside.\",\n        \"I need an extra pillow.\",\n        \"The air conditioner is cold.\"\n      ],\n      \"distractorsVi\": [\n        \"Hành lý của tôi vẫn ở ngoài.\",\n        \"Tôi cần thêm một chiếc gối.\",\n        \"Máy lạnh hơi lạnh quá.\"\n      ]\n    },\n    {\n      \"functionTag\": \"CLOSING\",\n      \"text\": \"Thank you very much for your help.\",\n      \"meaningVi\": \"Cảm ơn bạn rất nhiều vì đã giúp đỡ.\",\n      \"exampleSentence\": \"Thank you very much for your help, have a nice day.\",\n      \"acceptedVariations\": [\n        \"Thanks a lot for helping me.\"\n      ],\n      \"distractorsEn\": [\n        \"I forgot my passport.\",\n        \"The elevator is broken.\",\n        \"I want to cancel dinner.\"\n      ],\n      \"distractorsVi\": [\n        \"Tôi quên hộ chiếu rồi.\",\n        \"Thang máy bị hỏng rồi.\",\n        \"Tôi muốn hủy bữa tối.\"\n      ]\n    }\n  ],\n  \"requirements\": [\n    {\n      \"description\": \"Chào hỏi và yêu cầu nhận phòng lịch sự\",\n      \"type\": \"TASK\",\n      \"expectedChunkFunction\": \"OPENING\",\n      \"isMandatory\": true\n    },\n    {\n      \"description\": \"Đặt câu hỏi làm rõ thông tin phòng hoặc Wi-Fi\",\n      \"type\": \"TASK\",\n      \"expectedChunkFunction\": \"CLARIFY\",\n      \"isMandatory\": false\n    }\n  ],\n  \"revision\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409 Conflict', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Error code is SCENARIO_REVISION_CONFLICT', function () {",
+                  "  pm.expect(json.code).to.eql('SCENARIO_REVISION_CONFLICT');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.17 Admin Publish Scenario",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenarios/{{adminScenarioId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenarios",
+                "{{adminScenarioId}}",
+                "status"
+              ]
+            },
+            "description": "Admin xuat ban Scenario (DRAFT -> PUBLISHED).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PUBLISHED\",\n  \"revision\": \"{{adminScenarioRevision}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Status is PUBLISHED and revision incremented', function () {",
+                  "  pm.expect(json.status).to.eql('PUBLISHED');",
+                  "  pm.expect(json.revision).to.eql(3);",
+                  "});",
+                  "setVar('adminScenarioRevision', json.revision);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.18 [Negative] Admin Cannot Delete Published Scenario (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenarios/{{adminScenarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenarios",
+                "{{adminScenarioId}}"
+              ]
+            },
+            "description": "Kiem tra nghiep vu: Khong the xoa Scenario dang PUBLISHED (409 SCENARIO_PUBLISHED)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409 Conflict', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Error code is SCENARIO_PUBLISHED', function () {",
+                  "  pm.expect(json.code).to.eql('SCENARIO_PUBLISHED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.19 Admin Archive Scenario",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenarios/{{adminScenarioId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenarios",
+                "{{adminScenarioId}}",
+                "status"
+              ]
+            },
+            "description": "Admin luu tru Scenario (PUBLISHED -> ARCHIVED) de cho phep don dep xoa.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ARCHIVED\",\n  \"revision\": \"{{adminScenarioRevision}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Status is ARCHIVED', function () {",
+                  "  pm.expect(json.status).to.eql('ARCHIVED');",
+                  "  pm.expect(json.revision).to.eql(4);",
+                  "});",
+                  "setVar('adminScenarioRevision', json.revision);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.20 Admin Delete Archived Scenario",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenarios/{{adminScenarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenarios",
+                "{{adminScenarioId}}"
+              ]
+            },
+            "description": "Admin xoa Scenario da luu tru (204 No Content)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.21 [Negative] Admin Get Deleted Scenario (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scenarios/{{adminScenarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scenarios",
+                "{{adminScenarioId}}"
+              ]
+            },
+            "description": "Xac minh Scenario da xoa khong con truy cap duoc (404 SCENARIO_NOT_FOUND)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Error code is SCENARIO_NOT_FOUND', function () {",
+                  "  pm.expect(json.code).to.eql('SCENARIO_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.22 Admin Get Overview Metrics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "overview"
+              ]
+            },
+            "description": "Admin xem thong ke tong quan tai khoan, phien hoc va tinh huong."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Overview metrics are valid numbers', function () {",
+                  "  pm.expect(json.totalAccounts).to.be.a('number').and.at.least(2);",
+                  "  pm.expect(json.activeAccounts).to.be.a('number').and.at.least(2);",
+                  "  pm.expect(json.scenarioCounts).to.have.all.keys('PUBLISHED', 'DRAFT', 'ARCHIVED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.23 Admin List Accounts (Search Learner)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users?q={{learnerEmail}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{learnerEmail}}"
+                }
+              ]
+            },
+            "description": "Admin tim kiem tai khoan theo email (route thuc te la /admin/users, khong phai /admin/accounts)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Search finds the newly registered learner', function () {",
+                  "  pm.expect(json.items).to.be.an('array').that.is.not.empty;",
+                  "  const match = json.items.find(u => u.id === pm.variables.get('learnerId'));",
+                  "  pm.expect(match).to.be.an('object');",
+                  "  pm.expect(match.role).to.eql('LEARNER');",
+                  "  pm.expect(match.isActive).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.24 Admin Get Account Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{learnerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{learnerId}}"
+              ]
+            },
+            "description": "Admin xem chi tiet ho so hoc tap, XP, streak, badges cua Learner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "pm.test('Cache-Control is no-store', function () {",
+                  "  pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store');",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Account detail matches learnerId and profile metrics', function () {",
+                  "  pm.expect(json.id).to.eql(pm.variables.get('learnerId'));",
+                  "  pm.expect(json.email).to.eql(pm.variables.get('learnerEmail'));",
+                  "  pm.expect(json.totalXp).to.be.a('number');",
+                  "  pm.expect(json.badges).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.25 [Negative] Admin Get Non-existent Account (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/00000000-0000-0000-0000-000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "00000000-0000-0000-0000-000000000000"
+              ]
+            },
+            "description": "Kiem tra 404 ACCOUNT_NOT_FOUND khi tim UUID tai khoan khong ton tai."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Error code is ACCOUNT_NOT_FOUND', function () {",
+                  "  pm.expect(json.code).to.eql('ACCOUNT_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.26 Admin Adjust Learner CEFR Level",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{learnerId}}/level",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{learnerId}}",
+                "level"
+              ]
+            },
+            "description": "Admin dieu chinh level CEFR cua hoc vien va ghi lich su level_history (204).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"level\": \"B2\",\n  \"reason\": \"Postman API verification test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.27 Admin Adjust Learner XP (Idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{learnerId}}/xp-adjustments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{learnerId}}",
+                "xp-adjustments"
+              ]
+            },
+            "description": "Admin dieu chinh XP cho hoc vien voi requestId idempotent (204).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{xpRequestId}}\",\n  \"amount\": 25,\n  \"reason\": \"Postman API verification bonus\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function setVar(k, v) {\n  pm.collectionVariables.set(k, v);\n  if (pm.environment && typeof pm.environment.set === 'function') {\n    pm.environment.set(k, v);\n  }\n}",
+                  "setVar('xpRequestId', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.28 Admin Deactivate Learner Account (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{learnerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{learnerId}}"
+              ]
+            },
+            "description": "Admin khoa tam thoi tai khoan hoc vien va thu hoi token (route dung PATCH /admin/users/{id}).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.29 [Negative] Deactivated Learner Token Rejected (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{learnerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me"
+              ]
+            },
+            "description": "Xac minh token cu cua hoc vien bi khoa khong con hieu luc (401 USER_NOT_FOUND)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401 Unauthorized', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Error code is USER_NOT_FOUND', function () {",
+                  "  pm.expect(json.code).to.eql('USER_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.30 Admin Reactivate Learner Account (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{learnerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{learnerId}}"
+              ]
+            },
+            "description": "Admin mo khoa lai tai khoan hoc vien (204).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M6.31 [Negative] Admin Cannot Deactivate Self (409)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{adminId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{adminId}}"
+              ]
+            },
+            "description": "Kiem tra nghiep vu: Admin khong the tu khoa hoac ha quyen chinh minh (409 SELF_ACCOUNT_CHANGE).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409 Conflict', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Content-Type is application/json', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Error code is SELF_ACCOUNT_CHANGE', function () {",
+                  "  pm.expect(json.code).to.eql('SELF_ACCOUNT_CHANGE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
