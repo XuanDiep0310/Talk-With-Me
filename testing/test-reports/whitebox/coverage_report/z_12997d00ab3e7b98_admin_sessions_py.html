@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Coverage for app\api\v1\endpoints\admin_sessions.py: 72%</title>
+    <title>Coverage for app\api\v1\endpoints\admin_sessions.py: 90%</title>
     <link rel="icon" sizes="32x32" href="favicon_32_cb_c827f16f.png">
     <link rel="stylesheet" href="style_cb_0853b3de.css" type="text/css">
-    <script src="coverage_html_cb_c6c441fc.js" defer></script>
+    <script src="coverage_html_cb_c74880ea.js" defer></script>
 </head>
 <body class="pyfile">
 <header>
     <div class="content">
         <h1>
             <span class="text">Coverage for </span><b>app<span class="sep">\</span>api<span class="sep">\</span>v1<span class="sep">\</span>endpoints<span class="sep">\</span>admin_sessions.py</b>:
-            <span class="pc_cov">72%</span>
+            <span class="pc_cov">90%</span>
         </h1>
         <aside id="help_panel_wrapper">
             <input id="help_panel_state" type="checkbox">
@@ -56,8 +56,8 @@
         </aside>
         <h2>
             <span class="text">40 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">29<span class="text"> run</span></button>
-            <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">11<span class="text"> missing</span></button>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">36<span class="text"> run</span></button>
+            <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">4<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">0<span class="text"> excluded</span></button>
             <button type="button" class="par run show_par button_toggle_par" value="par" data-shortcut="p" title="Toggle lines partially run">0<span class="text"> partial</span></button>
         </h2>
@@ -66,8 +66,8 @@
             <a id="indexLink" class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
             <a id="nextFileLink" class="nav" href="z_12997d00ab3e7b98_auth_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
-            <a class="nav" href="https://coverage.readthedocs.io/en/7.16.2">coverage.py v7.16.2</a>,
-            created at 2026-12-10 21:59 +0700
+            <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
+            created at 2026-12-16 15:00 +0700
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -113,7 +113,7 @@
     <p class="run"><span class="n"><a id="t29" href="#t29">29</a></span><span class="t"><span class="key">def</span> <span class="nam">get_service</span><span class="op">(</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t30" href="#t30">30</a></span><span class="t">    <span class="nam">request</span><span class="op">:</span> <span class="nam">Request</span><span class="op">,</span> <span class="nam">actor</span><span class="op">:</span> <span class="nam">User</span> <span class="op">=</span> <span class="nam">Depends</span><span class="op">(</span><span class="nam">require_admin</span><span class="op">)</span><span class="op">,</span> <span class="nam">db</span><span class="op">:</span> <span class="nam">AsyncSession</span> <span class="op">=</span> <span class="nam">Depends</span><span class="op">(</span><span class="nam">get_db</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t31" href="#t31">31</a></span><span class="t"><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">AdminSessionService</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t32" href="#t32">32</a></span><span class="t">    <span class="key">return</span> <span class="nam">AdminSessionService</span><span class="op">(</span><span class="nam">db</span><span class="op">,</span> <span class="nam">AdminAudit</span><span class="op">(</span><span class="nam">db</span><span class="op">,</span> <span class="nam">actor</span><span class="op">.</span><span class="nam">id</span><span class="op">,</span> <span class="nam">request</span><span class="op">.</span><span class="nam">state</span><span class="op">.</span><span class="nam">trace_id</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t32" href="#t32">32</a></span><span class="t">    <span class="key">return</span> <span class="nam">AdminSessionService</span><span class="op">(</span><span class="nam">db</span><span class="op">,</span> <span class="nam">AdminAudit</span><span class="op">(</span><span class="nam">db</span><span class="op">,</span> <span class="nam">actor</span><span class="op">.</span><span class="nam">id</span><span class="op">,</span> <span class="nam">request</span><span class="op">.</span><span class="nam">state</span><span class="op">.</span><span class="nam">trace_id</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t33" href="#t33">33</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t34" href="#t34">34</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t35" href="#t35">35</a></span><span class="t"><span class="nam">Sessions</span> <span class="op">=</span> <span class="nam">Annotated</span><span class="op">[</span><span class="nam">AdminSessionService</span><span class="op">,</span> <span class="nam">Depends</span><span class="op">(</span><span class="nam">get_service</span><span class="op">)</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
@@ -123,13 +123,13 @@
     <p class="run"><span class="n"><a id="t39" href="#t39">39</a></span><span class="t"><span class="key">async</span> <span class="key">def</span> <span class="nam">list_sessions</span><span class="op">(</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t40" href="#t40">40</a></span><span class="t">    <span class="nam">service</span><span class="op">:</span> <span class="nam">Sessions</span><span class="op">,</span> <span class="nam">filters</span><span class="op">:</span> <span class="nam">Annotated</span><span class="op">[</span><span class="nam">AdminSessionFilters</span><span class="op">,</span> <span class="nam">Query</span><span class="op">(</span><span class="op">)</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t41" href="#t41">41</a></span><span class="t"><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">AdminSessionPage</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t42" href="#t42">42</a></span><span class="t">    <span class="key">return</span> <span class="key">await</span> <span class="nam">service</span><span class="op">.</span><span class="nam">list</span><span class="op">(</span><span class="nam">filters</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t42" href="#t42">42</a></span><span class="t">    <span class="key">return</span> <span class="key">await</span> <span class="nam">service</span><span class="op">.</span><span class="nam">list</span><span class="op">(</span><span class="nam">filters</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t43" href="#t43">43</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t44" href="#t44">44</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t45" href="#t45">45</a></span><span class="t"><span class="op">@</span><span class="nam">router</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&quot;/{id}&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t46" href="#t46">46</a></span><span class="t"><span class="key">async</span> <span class="key">def</span> <span class="nam">get_session</span><span class="op">(</span><span class="nam">id</span><span class="op">:</span> <span class="nam">uuid</span><span class="op">.</span><span class="nam">UUID</span><span class="op">,</span> <span class="nam">service</span><span class="op">:</span> <span class="nam">Sessions</span><span class="op">,</span> <span class="nam">response</span><span class="op">:</span> <span class="nam">Response</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">AdminSessionDetail</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t47" href="#t47">47</a></span><span class="t">    <span class="nam">response</span><span class="op">.</span><span class="nam">headers</span><span class="op">[</span><span class="str">&quot;Cache-Control&quot;</span><span class="op">]</span> <span class="op">=</span> <span class="str">&quot;no-store&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t48" href="#t48">48</a></span><span class="t">    <span class="key">return</span> <span class="key">await</span> <span class="nam">service</span><span class="op">.</span><span class="nam">detail</span><span class="op">(</span><span class="nam">id</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t47" href="#t47">47</a></span><span class="t">    <span class="nam">response</span><span class="op">.</span><span class="nam">headers</span><span class="op">[</span><span class="str">&quot;Cache-Control&quot;</span><span class="op">]</span> <span class="op">=</span> <span class="str">&quot;no-store&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t48" href="#t48">48</a></span><span class="t">    <span class="key">return</span> <span class="key">await</span> <span class="nam">service</span><span class="op">.</span><span class="nam">detail</span><span class="op">(</span><span class="nam">id</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t49" href="#t49">49</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t50" href="#t50">50</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t51" href="#t51">51</a></span><span class="t"><span class="op">@</span><span class="nam">router</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&quot;/{id}/transcript&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
@@ -156,7 +156,7 @@
     <p class="pln"><span class="n"><a id="t72" href="#t72">72</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t73" href="#t73">73</a></span><span class="t"><span class="op">@</span><span class="nam">router</span><span class="op">.</span><span class="nam">patch</span><span class="op">(</span><span class="str">&quot;/{id}/qa-note&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t74" href="#t74">74</a></span><span class="t"><span class="key">async</span> <span class="key">def</span> <span class="nam">update_note</span><span class="op">(</span><span class="nam">id</span><span class="op">:</span> <span class="nam">uuid</span><span class="op">.</span><span class="nam">UUID</span><span class="op">,</span> <span class="nam">body</span><span class="op">:</span> <span class="nam">AdminQaNote</span><span class="op">,</span> <span class="nam">service</span><span class="op">:</span> <span class="nam">Sessions</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">AdminQaNote</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t75" href="#t75">75</a></span><span class="t">    <span class="key">return</span> <span class="key">await</span> <span class="nam">service</span><span class="op">.</span><span class="nam">update_note</span><span class="op">(</span><span class="nam">id</span><span class="op">,</span> <span class="nam">body</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t75" href="#t75">75</a></span><span class="t">    <span class="key">return</span> <span class="key">await</span> <span class="nam">service</span><span class="op">.</span><span class="nam">update_note</span><span class="op">(</span><span class="nam">id</span><span class="op">,</span> <span class="nam">body</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t76" href="#t76">76</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t77" href="#t77">77</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t78" href="#t78">78</a></span><span class="t"><span class="op">@</span><span class="nam">router</span><span class="op">.</span><span class="nam">post</span><span class="op">(</span>&nbsp;</span><span class="r"></span></p>
@@ -166,8 +166,8 @@
     <p class="run"><span class="n"><a id="t82" href="#t82">82</a></span><span class="t"><span class="key">async</span> <span class="key">def</span> <span class="nam">reevaluate</span><span class="op">(</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t83" href="#t83">83</a></span><span class="t">    <span class="nam">id</span><span class="op">:</span> <span class="nam">uuid</span><span class="op">.</span><span class="nam">UUID</span><span class="op">,</span> <span class="nam">body</span><span class="op">:</span> <span class="nam">AdminScorePreviewRequest</span><span class="op">,</span> <span class="nam">service</span><span class="op">:</span> <span class="nam">Sessions</span><span class="op">,</span> <span class="nam">response</span><span class="op">:</span> <span class="nam">Response</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t84" href="#t84">84</a></span><span class="t"><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">SessionFeedbackResponse</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t85" href="#t85">85</a></span><span class="t">    <span class="nam">response</span><span class="op">.</span><span class="nam">headers</span><span class="op">[</span><span class="str">&quot;Cache-Control&quot;</span><span class="op">]</span> <span class="op">=</span> <span class="str">&quot;no-store&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t86" href="#t86">86</a></span><span class="t">    <span class="key">return</span> <span class="key">await</span> <span class="nam">service</span><span class="op">.</span><span class="nam">reevaluate</span><span class="op">(</span><span class="nam">id</span><span class="op">,</span> <span class="nam">body</span><span class="op">.</span><span class="nam">request_id</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t85" href="#t85">85</a></span><span class="t">    <span class="nam">response</span><span class="op">.</span><span class="nam">headers</span><span class="op">[</span><span class="str">&quot;Cache-Control&quot;</span><span class="op">]</span> <span class="op">=</span> <span class="str">&quot;no-store&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t86" href="#t86">86</a></span><span class="t">    <span class="key">return</span> <span class="key">await</span> <span class="nam">service</span><span class="op">.</span><span class="nam">reevaluate</span><span class="op">(</span><span class="nam">id</span><span class="op">,</span> <span class="nam">body</span><span class="op">.</span><span class="nam">request_id</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
 </main>
 <footer>
     <div class="content">
@@ -176,8 +176,8 @@
             <a class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
             <a class="nav" href="z_12997d00ab3e7b98_auth_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
-            <a class="nav" href="https://coverage.readthedocs.io/en/7.16.2">coverage.py v7.16.2</a>,
-            created at 2026-12-10 21:59 +0700
+            <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
+            created at 2026-12-16 15:00 +0700
         </p>
     </div>
 </footer>
