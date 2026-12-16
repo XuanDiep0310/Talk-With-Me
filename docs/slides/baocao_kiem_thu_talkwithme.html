@@ -1,0 +1,3187 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo Cáo Kiểm Thử Phần Mềm — TalkWithMe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --brand-950: #0b1630;
+      --brand-900: #0f2147;
+      --brand-800: #17336e;
+      --brand-700: #1d4ed8;
+      --brand-600: #2563eb;
+      --brand-500: #3b82f6;
+      --brand-400: #60a5fa;
+      --brand-100: #dbeafe;
+      --brand-50: #eff6ff;
+
+      --teal-600: #0d9488;
+      --teal-500: #14b8a6;
+      --green-600: #16a34a;
+      --green-100: #dcfce7;
+      --amber-600: #d97706;
+      --amber-100: #fef3c7;
+      --red-600: #dc2626;
+      --red-100: #fee2e2;
+      --purple-600: #7c3aed;
+      --purple-100: #ede9fe;
+
+      --bg-canvas: #091124;
+      --bg-slide: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --font-sans: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', Consolas, monospace;
+
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.14);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #38bdf8, #2563eb, #14b8a6);
+      width: 5.5%;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2000;
+    }
+
+    /* 16:9 Stage */
+    .stage-wrapper {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .slide-deck {
+      position: relative;
+      width: min(100%, calc((100vh - 24px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      background: var(--bg-slide);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 40px 52px;
+      background: var(--bg-slide);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(18px);
+      transition: opacity 0.32s ease, transform 0.32s ease, visibility 0.32s;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+      z-index: 2;
+    }
+
+    /* Dark Hero & Closing slides */
+    .slide.theme-dark {
+      background:
+        radial-gradient(circle at 84% 18%, rgba(56, 189, 248, 0.22), transparent 36%),
+        radial-gradient(circle at 14% 85%, rgba(20, 184, 166, 0.18), transparent 40%),
+        linear-gradient(135deg, #09132b 0%, #10234d 52%, #173a7a 100%);
+      color: #f8fafc;
+    }
+
+    /* Decorative subtle top accent on light slides */
+    .slide:not(.theme-dark)::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--brand-700), var(--brand-500), var(--teal-500));
+    }
+
+    /* Slide Header */
+    .slide-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1.5px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .slide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand-600);
+      margin-bottom: 4px;
+    }
+
+    .slide-kicker .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brand-600);
+    }
+
+    .slide-heading {
+      font-size: clamp(20px, 2.2vw, 27px);
+      font-weight: 800;
+      line-height: 1.18;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .slide-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--brand-50);
+      border: 1px solid var(--brand-100);
+      color: var(--brand-700);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    /* Slide Footer */
+    .slide-footer {
+      position: absolute;
+      left: 40px;
+      right: 40px;
+      bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      padding-top: 7px;
+      pointer-events: none;
+    }
+
+    .theme-dark .slide-footer {
+      color: rgba(226, 232, 240, 0.65);
+      border-top-color: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Typography helpers */
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+    }
+
+    .code-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .theme-dark .code-pill {
+      background: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .grid-2-wide-left {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    .grid-2-wide-right {
+      display: grid;
+      grid-template-columns: 0.92fr 1.28fr;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .grid-6 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 0;
+    }
+
+    .card-soft {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .card-accent {
+      border-left: 4px solid var(--brand-600);
+    }
+
+    .card-accent.teal {
+      border-left-color: var(--teal-600);
+    }
+
+    .card-accent.green {
+      border-left-color: var(--green-600);
+    }
+
+    .card-accent.amber {
+      border-left-color: var(--amber-600);
+    }
+
+    .card-accent.red {
+      border-left-color: var(--red-600);
+    }
+
+    .card-accent.purple {
+      border-left-color: var(--purple-600);
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-text {
+      font-size: 11.8px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+    }
+
+    /* KPI Tiles */
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--brand-600);
+    }
+
+    .kpi-card.green::after {
+      background: var(--green-600);
+    }
+
+    .kpi-card.teal::after {
+      background: var(--teal-500);
+    }
+
+    .kpi-card.amber::after {
+      background: var(--amber-600);
+    }
+
+    .kpi-card.red::after {
+      background: var(--red-600);
+    }
+
+    .kpi-label {
+      font-size: 10.8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: clamp(22px, 2.5vw, 30px);
+      font-weight: 800;
+      color: var(--brand-700);
+      line-height: 1.15;
+      margin: 4px 0 2px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-card.green .kpi-value {
+      color: var(--green-600);
+    }
+
+    .kpi-card.teal .kpi-value {
+      color: var(--teal-600);
+    }
+
+    .kpi-card.amber .kpi-value {
+      color: var(--amber-600);
+    }
+
+    .kpi-card.red .kpi-value {
+      color: var(--red-600);
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* Status pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill-green {
+      background: var(--green-100);
+      color: #15803d;
+    }
+
+    .pill-blue {
+      background: var(--brand-100);
+      color: #1d4ed8;
+    }
+
+    .pill-amber {
+      background: var(--amber-100);
+      color: #b45309;
+    }
+
+    .pill-red {
+      background: var(--red-100);
+      color: #b91c1c;
+    }
+
+    .pill-purple {
+      background: var(--purple-100);
+      color: #6d28d9;
+    }
+
+    .pill-slate {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    /* Compact lists */
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 11.8px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand-600);
+    }
+
+    .bullet-list li strong {
+      color: var(--text-primary);
+    }
+
+    /* Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.2px;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .data-table thead th {
+      background: #0f2147;
+      color: #f8fafc;
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 10px;
+      font-size: 10.8px;
+      letter-spacing: 0.02em;
+    }
+
+    .data-table tbody td {
+      padding: 6.5px 10px;
+      border-bottom: 1px solid #edf2f7;
+      color: var(--text-secondary);
+      vertical-align: middle;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .data-table td.num,
+    .data-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-table td strong {
+      color: var(--text-primary);
+    }
+
+    /* Chart wrapper */
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex: 1;
+    }
+
+    .chart-box {
+      position: relative;
+      flex: 1;
+      min-height: 150px;
+      width: 100%;
+    }
+
+    /* Image preview box with lightbox */
+    .img-frame {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      flex: 1;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .img-frame:hover {
+      border-color: var(--brand-500);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.14);
+    }
+
+    .img-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .img-zoom-hint {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      font-size: 10px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* Slide 1 Hero specifics */
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .uni-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .uni-ministry {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: #93c5fd;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .uni-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .course-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #bae6fd;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-size: clamp(28px, 3.4vw, 42px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .hero-title span {
+      background: linear-gradient(90deg, #38bdf8, #5eead4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      max-width: 560px;
+      margin-bottom: 18px;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hero-tag {
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .hero-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hero-card-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+
+    .hero-advisor {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.35);
+    }
+
+    .member-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .member-role {
+      font-size: 10.5px;
+      color: #94a3b8;
+    }
+
+    .member-id {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+
+    /* Agenda cards */
+    .agenda-list {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .agenda-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .agenda-num {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--brand-100);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .agenda-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--brand-900);
+      line-height: 1.3;
+    }
+
+    .agenda-items {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .agenda-items li {
+      font-size: 11.4px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      padding-left: 12px;
+      position: relative;
+    }
+
+    .agenda-items li::before {
+      content: "›";
+      position: absolute;
+      left: 0;
+      color: var(--brand-600);
+      font-weight: 800;
+    }
+
+    .agenda-slide-ref {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--brand-600);
+    }
+
+    /* Pyramid Visualization */
+    .pyramid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      justify-content: center;
+      flex: 1;
+    }
+
+    .pyr-tier {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 16px;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 11.8px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+    }
+
+    .pyr-tier span.sub {
+      font-weight: 500;
+      font-size: 10.8px;
+      opacity: 0.92;
+    }
+
+    /* Pipeline horizontal flow */
+    .pipeline-flow {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .pipe-step {
+      flex: 1;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+    }
+
+    .pipe-step.gate {
+      background: linear-gradient(135deg, #eff6ff, #f0fdfa);
+      border-color: var(--brand-500);
+    }
+
+    .pipe-arrow {
+      display: flex;
+      align-items: center;
+      color: var(--brand-500);
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    /* Module badge grid */
+    .mod-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mod-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mod-code {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--brand-700);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Floating Navigation Controls */
+    .nav-bar {
+      position: fixed;
+      bottom: 16px;
+      right: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 6px 10px;
+      border-radius: 999px;
+      z-index: 2100;
+      color: #f8fafc;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #f8fafc;
+      height: 30px;
+      min-width: 30px;
+      padding: 0 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.18s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(59, 130, 246, 0.55);
+    }
+
+    .nav-counter {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0 6px;
+      color: #cbd5e1;
+      min-width: 56px;
+      text-align: center;
+    }
+
+    /* Slide Overview Modal */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 17, 36, 0.94);
+      backdrop-filter: blur(10px);
+      z-index: 3000;
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      color: #ffffff;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .ov-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 14px;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ov-item:hover,
+    .ov-item.current {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .ov-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+
+    .ov-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    /* Image Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 24, 0.92);
+      z-index: 3500;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 84vh;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .lightbox-cap {
+      color: #e2e8f0;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Print / Export PDF */
+    @media print {
+      @page {
+        size: 13.333in 7.5in;
+        margin: 0;
+      }
+
+      html,
+      body {
+        overflow: visible !important;
+        background: #ffffff !important;
+        height: auto !important;
+      }
+
+      .progress-bar,
+      .nav-bar,
+      .overview-modal,
+      .lightbox,
+      .img-zoom-hint {
+        display: none !important;
+      }
+
+      .stage-wrapper {
+        display: block !important;
+        padding: 0 !important;
+        height: auto !important;
+        width: auto !important;
+      }
+
+      .slide-deck {
+        width: 13.333in !important;
+        aspect-ratio: auto !important;
+        height: auto !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+
+      .slide {
+        position: relative !important;
+        width: 13.333in !important;
+        height: 7.5in !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div class="stage-wrapper">
+    <div class="slide-deck" id="slideDeck">
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 1: TRANG BÌA                                        -->
+      <!-- ========================================================= -->
+      <section class="slide theme-dark active" data-title="Trang bìa — Báo cáo Kiểm thử phần mềm TalkWithMe">
+        <div class="hero-top">
+          <div class="uni-block">
+            <span class="uni-ministry">Bộ Giáo dục và Đào tạo · Bộ môn Công nghệ Thông tin</span>
+            <span class="uni-name">TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI — PHÂN HIỆU TẠI TP. HỒ CHÍ MINH</span>
+          </div>
+          <span class="course-pill">HỌC PHẦN: KIỂM THỬ PHẦN MỀM · 2026</span>
+        </div>
+
+        <div class="hero-main">
+          <div>
+            <div
+              style="font-size:12px;font-weight:700;letter-spacing:0.12em;color:#5eead4;text-transform:uppercase;margin-bottom:8px;">
+              BÁO CÁO CUỐI KỲ BÀI TẬP LỚN
+            </div>
+            <h1 class="hero-title">
+              Kiểm Thử Nền Tảng Học<br />
+              Tiếng Anh Giao Tiếp <span>TalkWithMe</span>
+            </h1>
+            <p class="hero-subtitle">
+              Thiết kế kiểm thử Hộp đen &amp; Hộp trắng (CFG, V(G), Branch Coverage), triển khai
+              <strong>5 tầng kiểm thử tự động</strong> (Unit, Integration, API, UI E2E, Performance)
+              và <strong>CI/CD Quality Gate</strong> cho toàn bộ 6 phân hệ M1–M6.
+            </p>
+            <div class="hero-tags">
+              <span class="hero-tag">Pytest &amp; Karma/Jasmine</span>
+              <span class="hero-tag">PostgreSQL 16 + Redis 7</span>
+              <span class="hero-tag">Postman / Newman</span>
+              <span class="hero-tag">Selenium POM &amp; Playwright</span>
+              <span class="hero-tag">Grafana k6</span>
+              <span class="hero-tag">GitHub Actions CI/CD</span>
+            </div>
+          </div>
+
+          <div class="hero-card">
+            <div>
+              <div class="hero-card-label">Giảng viên hướng dẫn</div>
+              <div class="hero-advisor">ThS. Nguyễn Vũ Thái</div>
+            </div>
+            <div class="hero-card-label">Nhóm sinh viên thực hiện · Lớp CQ.64.CN.CNTT</div>
+            <div class="member-row">
+              <div>
+                <div class="member-name">1. Cao Xuân Điệp</div>
+                <div class="member-role">Nhóm trưởng / QA Lead</div>
+              </div>
+              <span class="member-id">6451071009</span>
+            </div>
+            <div class="member-row">
+              <div>
+                <div class="member-name">2. Lương Thị Kim Ngân</div>
+                <div class="member-role">Functional QA &amp; Automation Tester</div>
+              </div>
+              <span class="member-id">6451071049</span>
+            </div>
+            <div class="member-row">
+              <div>
+                <div class="member-name">3. Phạm Hải Yến</div>
+                <div class="member-role">Functional QA &amp; Automation Tester</div>
+              </div>
+              <span class="member-id">6451071091</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>TalkWithMe — Software Testing Final Report</span>
+          <span>TP. Hồ Chí Minh, năm 2026</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 2: NỘI DUNG TRÌNH BÀY (AGENDA)                      -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Nội dung trình bày">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker"><span class="dot"></span>Tổng quan bài báo cáo</div>
+            <h2 class="slide-heading">Nội Dung Trình Bày</h2>
+          </div>
+          <span class="slide-badge">5 Phần · 18 Slides</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="agenda-list">
+            <div class="agenda-card">
+              <div class="agenda-num">01</div>
+              <div class="agenda-title">Mở đầu &amp; Kế hoạch kiểm thử</div>
+              <ul class="agenda-items">
+                <li>Kiến trúc TalkWithMe &amp; 6 phân hệ M1–M6</li>
+                <li>Phân công nhiệm vụ nhóm</li>
+                <li>Kế hoạch kiểm thử IEEE 829, tiêu chí &amp; rủi ro</li>
+              </ul>
+              <div class="agenda-slide-ref">Slide 03 – 04</div>
+            </div>
+
+            <div class="agenda-card">
+              <div class="agenda-num">02</div>
+              <div class="agenda-title">Cơ sở lý thuyết &amp; Chiến lược</div>
+              <ul class="agenda-items">
+                <li>Quy trình STLC &amp; V-Model</li>
+                <li>Mô hình Tháp kiểm thử 5 tầng</li>
+                <li>Quy tắc bất biến &amp; Ma trận truy vết RTM</li>
+              </ul>
+              <div class="agenda-slide-ref">Slide 05</div>
+            </div>
+
+            <div class="agenda-card">
+              <div class="agenda-num">03</div>
+              <div class="agenda-title">Thiết kế Hộp đen &amp; Hộp trắng</div>
+              <ul class="agenda-items">
+                <li>16 file Black-Box (EP, BVA, Decision Table)</li>
+                <li>Phân tích CFG 34 hàm, 181 Basis Paths</li>
+                <li>Minh họa sơ đồ CFG M1 &amp; M3</li>
+              </ul>
+              <div class="agenda-slide-ref">Slide 06 – 08</div>
+            </div>
+
+            <div class="agenda-card">
+              <div class="agenda-num">04</div>
+              <div class="agenda-title">5 Tầng Tự Động &amp; CI/CD</div>
+              <ul class="agenda-items">
+                <li>Unit (526) &amp; Integration (115)</li>
+                <li>API Newman (173), UI Selenium (24) &amp; Playwright (12)</li>
+                <li>Hiệu năng k6 &amp; 5 GitHub Actions Workflows</li>
+              </ul>
+              <div class="agenda-slide-ref">Slide 09 – 13</div>
+            </div>
+
+            <div class="agenda-card">
+              <div class="agenda-num">05</div>
+              <div class="agenda-title">Kết quả, Lỗi &amp; Kết luận</div>
+              <ul class="agenda-items">
+                <li>Tổng hợp thực thi 18 đợt kiểm thử</li>
+                <li>Độ phủ Statement 87.45% / Branch 66.50%</li>
+                <li>8 Defects (4 Fixed, 4 Open) &amp; Hướng phát triển</li>
+              </ul>
+              <div class="agenda-slide-ref">Slide 14 – 18</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Báo cáo môn Kiểm thử phần mềm — TalkWithMe</span>
+          <span>Slide 2 / 18</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 3: TỔNG QUAN HỆ THỐNG TALKWITHME                    -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Chương 1: Tổng quan hệ thống TalkWithMe">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker"><span class="dot"></span>Chương 1 · Tổng quan đối tượng kiểm thử</div>
+            <h2 class="slide-heading">Hệ Thống TalkWithMe &amp; Phạm Vi 6 Phân Hệ (M1–M6)</h2>
+          </div>
+          <span class="slide-badge">Communication-First · CEFR A1–C1</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="card-soft"
+            style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 14px;">
+            <div style="font-size:12px;color:var(--text-secondary);line-height:1.45;">
+              <strong style="color:var(--brand-900);">Kiến trúc Modular Monolith:</strong>
+              Giao diện tiếng Việt, nội dung luyện nói tiếng Anh. Không ngắt lời giữa chừng, không lưu audio thô (<span
+                class="code-pill">Rule 3</span>), không bịa điểm khi thiếu dữ liệu (<span class="code-pill">Rule
+                1</span>).
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <span class="pill pill-blue">Angular 19</span>
+              <span class="pill pill-purple">FastAPI Async</span>
+              <span class="pill pill-green">PostgreSQL 16</span>
+              <span class="pill pill-red">Redis 7</span>
+              <span class="pill pill-amber">WS STT/LLM/TTS</span>
+            </div>
+          </div>
+
+          <div class="grid-6" style="flex:1;">
+            <div class="mod-card card-accent">
+              <div class="mod-head">
+                <span class="mod-code">M1</span>
+                <span class="card-title">Public, Auth, Profile &amp; Settings</span>
+              </div>
+              <p class="card-text">Đăng ký/Đăng nhập Email &amp; Google OAuth, JWT + Refresh Token Rotation, khóa Rate
+                Limit 5 lần sai, Quên/Đặt lại mật khẩu, Hồ sơ, Avatar ≤ 2MB, Cài đặt.</p>
+              <div style="margin-top:auto;"><span class="pill pill-slate">43 API reqs · 10 Unit · 4 Integ</span></div>
+            </div>
+
+            <div class="mod-card card-accent teal">
+              <div class="mod-head">
+                <span class="mod-code" style="background:var(--teal-600);">M2</span>
+                <span class="card-title">Onboarding &amp; Placement Test</span>
+              </div>
+              <p class="card-text">Khảo sát đa chọn mục tiêu &amp; điểm yếu, kiểm tra quyền Micro trình duyệt (Web Audio
+                API), Placement Test 2 pha thích ứng hoặc tự chọn trình độ CEFR, lưu <span
+                  class="mono">level_history</span>.</p>
+              <div style="margin-top:auto;"><span class="pill pill-slate">16 API reqs · 22 Unit items · 8 Integ</span>
+              </div>
+            </div>
+
+            <div class="mod-card card-accent purple">
+              <div class="mod-head">
+                <span class="mod-code" style="background:var(--purple-600);">M3</span>
+                <span class="card-title">AI Coach, Voice WS &amp; Scoring</span>
+              </div>
+              <p class="card-text">Hội thoại 1-1 qua WebSocket (ticket 30s Redis), State Machine 8 trạng thái,
+                Turn-Taking không ngắt lời, Scoring Engine 5 chỉ số (Fluency, Pronunciation tham khảo, Grammar, Vocab
+                MTLD, Coherence).</p>
+              <div style="margin-top:auto;"><span class="pill pill-slate">21 API reqs · 226 Unit items · 19 Integ</span>
+              </div>
+            </div>
+
+            <div class="mod-card card-accent amber">
+              <div class="mod-head">
+                <span class="mod-code" style="background:var(--amber-600);">M4</span>
+                <span class="card-title">Scenarios &amp; Roleplay (Chunking)</span>
+              </div>
+              <p class="card-text">Thư viện 20 tình huống thuộc 4 nhóm chủ đề, luyện cụm từ (Chunk Drill), hội thoại
+                nhập vai Roleplay theo nhiệm vụ, bộ so khớp Chunk Matcher và đánh giá hoàn thành.</p>
+              <div style="margin-top:auto;"><span class="pill pill-slate">22 API reqs · 12 Unit · 27 Integ
+                  (M4+M6)</span></div>
+            </div>
+
+            <div class="mod-card card-accent green">
+              <div class="mod-head">
+                <span class="mod-code" style="background:var(--green-600);">M5</span>
+                <span class="card-title">Dashboard, Progress &amp; Gamification</span>
+              </div>
+              <p class="card-text">Sổ cái <span class="mono">xp_transactions</span> (idempotent), Streak theo múi giờ
+                địa phương (<span class="mono">Asia/Ho_Chi_Minh</span>), Daily Missions, Badges, xét thăng cấp CEFR
+                không hạ level (Rule 4).</p>
+              <div style="margin-top:auto;"><span class="pill pill-slate">32 API reqs · 12 Unit · 9 Integ</span></div>
+            </div>
+
+            <div class="mod-card card-accent red">
+              <div class="mod-head">
+                <span class="mod-code" style="background:var(--red-600);">M6</span>
+                <span class="card-title">Admin Portal &amp; Governance</span>
+              </div>
+              <p class="card-text">Phân quyền RBAC (<span class="mono">ADMIN</span> vs <span class="mono">LEARNER →
+                  403</span>), CRUD Scenarios có Optimistic Locking, xuất bản AI Coach Topics, cấu hình
+                XP/Mission/Badge, quản lý User &amp; Audit Log.</p>
+              <div style="margin-top:auto;"><span class="pill pill-slate">39 API reqs · 6 Playwright E2E · 9 PG
+                  Integ</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Chương 1 · Tổng quan hệ thống</span>
+          <span>Slide 3 / 18</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 4: PHÂN CÔNG & KẾ HOẠCH KIỂM THỬ IEEE 829          -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Chương 1: Phân công nhiệm vụ & Kế hoạch kiểm thử IEEE 829">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker"><span class="dot"></span>Chương 1 · Kế hoạch kiểm thử theo chuẩn IEEE 829</div>
+            <h2 class="slide-heading">Phân Công Nhiệm Vụ, Tiêu Chí &amp; Quản Lý Rủi Ro</h2>
+          </div>
+          <span class="slide-badge">IEEE Std 829-2008</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card card-accent">
+              <div class="card-title">
+                <span>Cao Xuân Điệp</span>
+                <span class="pill pill-blue">QA Lead · 100%</span>
+              </div>
+              <div style="font-size:10.8px;color:var(--text-muted);font-family:var(--font-mono);">MSSV: 6451071009</div>
+              <p class="card-text">Lập Test Plan chuẩn IEEE 829; QA chức năng &amp; bảo mật M1–M3 (<span
+                  class="mono">SCRUM-40..47</span>); phát triển Backend Unit/Integration Tests; thiết lập 5 GitHub
+                Actions CI/CD Workflows và tổng hợp báo cáo.</p>
+            </div>
+
+            <div class="card card-accent teal">
+              <div class="card-title">
+                <span>Lương Thị Kim Ngân</span>
+                <span class="pill pill-green">QA &amp; Auto · 100%</span>
+              </div>
+              <div style="font-size:10.8px;color:var(--text-muted);font-family:var(--font-mono);">MSSV: 6451071049</div>
+              <p class="card-text">Đảm nhận 50% khối lượng Black-Box M1–M6, phân tích CFG 34 hàm (181 Basis Paths), vẽ
+                sơ đồ CFG, tổng hợp Branch Coverage (<span class="mono">T-07</span>), Postman/Newman, Selenium POM,
+                Playwright E2E và k6.</p>
+            </div>
+
+            <div class="card card-accent purple">
+              <div class="card-title">
+                <span>Phạm Hải Yến</span>
+                <span class="pill pill-purple">QA &amp; Auto · 100%</span>
+              </div>
+              <div style="font-size:10.8px;color:var(--text-muted);font-family:var(--font-mono);">MSSV: 6451071091</div>
+              <p class="card-text">Đảm nhận 50% khối lượng Black-Box M1–M6, phân tích CFG 34 hàm (181 Basis Paths), vẽ
+                sơ đồ CFG, hoàn thiện Selenium POM/Playwright E2E, thực thi Postman/Newman, k6 và kiểm toán hồ sơ.</p>
+            </div>
+          </div>
+
+          <div class="grid-2" style="flex:1;">
+            <div class="card">
+              <div class="card-title">
+                <span>Tiêu chí Vào / Ra (Entry &amp; Exit Criteria)</span>
+                <span class="pill pill-green">Kiểm soát chất lượng</span>
+              </div>
+              <ul class="bullet-list">
+                <li><strong>Entry Criteria:</strong> Mã nguồn vượt kiểm tra tĩnh (<span class="mono">ruff</span>, <span
+                    class="mono">mypy strict</span>, <span class="mono">ng build</span>); DB Docker đã chạy <span
+                    class="mono">alembic upgrade head</span> &amp; <span class="mono">seed.py</span> (20 scenarios,
+                  rules).</li>
+                <li><strong>Exit Criteria:</strong> Unit &amp; Integration Pass <strong>100%</strong>; Pure Domain Logic
+                  coverage &ge; <strong>85%–90%</strong>; k6 đạt <span class="mono">p(95) &lt; 500 ms</span> &amp; <span
+                    class="mono">error &lt; 1%</span>; 0 lỗi Critical/Blocker chưa có kế hoạch xử lý.</li>
+                <li><strong>Trung thực bằng chứng:</strong> Mọi đợt chạy lưu gốc JUnit XML, JSON, HTML Coverage,
+                  PNG/WebM; tách bạch đợt chạy, <strong>không cộng gộp trùng lặp</strong>.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span>Quản lý rủi ro kiểm thử &amp; Giải pháp giảm thiểu</span>
+                <span class="pill pill-amber">Risk Mitigation</span>
+              </div>
+              <ul class="bullet-list">
+                <li><strong>Phụ thuộc AI/STT/SMTP ngoài:</strong> Dùng giao diện <span
+                    class="mono">core/providers/</span> + <span class="mono">FakeProvider</span> và <span
+                    class="mono">FakeClock</span> → chạy deterministic, 0 lỗi mạng ngoài.</li>
+                <li><strong>Kiểm thử Micro trên CI Headless:</strong> Dùng cờ Chromium <span
+                    class="mono">--use-fake-device-for-media-stream</span> &amp; <span
+                    class="mono">--use-fake-ui-for-media-stream</span>.</li>
+                <li><strong>Rủi ro dữ liệu Admin E2E:</strong> Cô lập hoàn toàn trên DB riêng <span
+                    class="mono">talkwithme_admin_e2e</span> kèm cờ bảo vệ <span class="mono">RUN_ADMIN_E2E=true</span>.
+                </li>
+                <li><strong>Rủi ro môi trường Staging:</strong> Ghi nhận trung thực Staging chưa có hạ tầng cloud, toàn
+                  bộ thực thi chuẩn hóa trên Local Docker Stack.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Chương 1 · Kế hoạch kiểm thử IEEE 829</span>
+          <span>Slide 4 / 18</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 5: CƠ SỞ LÝ THUYẾT — STLC, V-MODEL & THÁP 5 TẦNG   -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Chương 2: STLC, V-Model và Tháp kiểm thử 5 tầng">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker"><span class="dot"></span>Chương 2 · Cơ sở lý thuyết &amp; Kiến trúc chiến lược
+            </div>
+            <h2 class="slide-heading">Quy Trình STLC, Mô Hình V-Model &amp; Tháp Kiểm Thử 5 Tầng</h2>
+          </div>
+          <span class="slide-badge">ISTQB CTFL v4.0 · Testing Pyramid</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-wide-left" style="flex:1;">
+            <div class="card">
+              <div class="card-title">
+                <span>Mô hình Tháp Kiểm Thử 5 Tầng trên TalkWithMe</span>
+                <span class="pill pill-blue">Fast Feedback First</span>
+              </div>
+              <div class="pyramid">
+                <div class="pyr-tier" style="width:48%;background:linear-gradient(90deg,#dc2626,#ef4444);">
+                  <span>Tầng 5 · Performance (k6)</span>
+                  <span class="sub">1,917 checks · p95 &lt; 500ms</span>
+                </div>
+                <div class="pyr-tier" style="width:62%;background:linear-gradient(90deg,#d97706,#f59e0b);">
+                  <span>Tầng 4 · UI E2E (Selenium POM + Playwright)</span>
+                  <span class="sub">24 + 12 = 36 E2E</span>
+                </div>
+                <div class="pyr-tier" style="width:76%;background:linear-gradient(90deg,#7c3aed,#8b5cf6);">
+                  <span>Tầng 3 · API Black-Box (Postman / Newman)</span>
+                  <span class="sub">173 reqs · 429 asserts</span>
+                </div>
+                <div class="pyr-tier" style="width:88%;background:linear-gradient(90deg,#0d9488,#14b8a6);">
+                  <span>Tầng 2 · Integration (Pytest + PG16 + Redis 7)</span>
+                  <span class="sub">115 tests (0 skipped)</span>
+                </div>
+                <div class="pyr-tier" style="width:100%;background:linear-gradient(90deg,#1d4ed8,#3b82f6);">
+                  <span>Tầng 1 · Unit Test (Pytest BE + Karma/Jasmine FE)</span>
+                  <span class="sub">347 + 179 = 526 tests (~7.2s)</span>
+                </div>
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);text-align:center;">
+                Đẩy trọng tâm logic xuống đáy tháp để phát hiện lỗi tức thì (&lt; 7 giây), giảm chi phí bảo trì UI.
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="card card-accent">
+                <div class="card-title">Ánh xạ V-Model &amp; Vòng đời STLC</div>
+                <ul class="bullet-list">
+                  <li><strong>Phân tích SRS / User Stories</strong> &harr; Ma trận truy vết <strong>RTM</strong> (<span
+                      class="mono">REQ-01..REQ-15</span>) &amp; UI E2E.</li>
+                  <li><strong>Thiết kế Kiến trúc &amp; OpenAPI</strong> &harr; Kiểm thử Tích hợp (PG16/Redis7) &amp;
+                    Postman API.</li>
+                  <li><strong>Thiết kế Chi tiết &amp; Thuật toán</strong> &harr; White-box CFG (<span class="mono">34
+                      hàm</span>) &amp; Unit Test.</li>
+                  <li><strong>6 pha STLC:</strong> Requirement Analysis → Test Planning → Test Design → Env Setup →
+                    Execution → Test Closure (<span class="mono">SCRUM-75</span>).</li>
+                </ul>
+              </div>
+
+              <div class="card card-accent teal" style="flex:1;">
+                <div class="card-title">Kiểm chứng 10 Quy tắc bất biến (AGENTS.md §8)</div>
+                <ul class="bullet-list">
+                  <li><strong>Rule 1 (Không bịa điểm):</strong> Thiếu &ge; 2 chỉ số → <span class="mono">N/A</span>;
+                    không nói → <span class="mono">INSUFFICIENT_DATA</span>.</li>
+                  <li><strong>Rule 2 &amp; 3 (Voice Privacy):</strong> Pronunciation luôn <span
+                      class="mono">isReference=true</span>; không lưu audio thô.</li>
+                  <li><strong>Rule 4 &amp; 5 (Level &amp; XP):</strong> Không hạ level; sổ cái <span
+                      class="mono">xp_transactions</span> idempotent.</li>
+                  <li><strong>Rule 7 &amp; 8 (Bảo mật &amp; Retry):</strong> Scope chặt <span
+                      class="mono">user_id</span> (IDOR → <span class="mono">404</span>); chống ghi trùng.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Chương 2 · Cơ sở lý thuyết &amp; Chiến lược</span>
+          <span>Slide 5 / 18</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 6: THIẾT KẾ HỘP ĐEN (EP, BVA, DECISION TABLE)       -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Chương 3: Thiết kế ca kiểm thử hộp đen (EP, BVA, DT)">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker"><span class="dot"></span>Chương 3.1 · Black-Box Testing Design</div>
+            <h2 class="slide-heading">Thiết Kế Ca Kiểm Thử Hộp Đen (EP, BVA &amp; Decision Table)</h2>
+          </div>
+          <span class="slide-badge">15 File Excel + 1 File Audit · Phủ M1–M6</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card card-accent">
+              <div class="card-title">
+                <span>1. Phân hoạch tương đương (EP)</span>
+                <span class="pill pill-blue">Valid / Invalid</span>
+              </div>
+              <ul class="bullet-list">
+                <li><strong>Định dạng Email:</strong> Hợp lệ chuẩn RFC vs thiếu <span class="mono">@</span>, có khoảng
+                  trắng, chuỗi rỗng.</li>
+                <li><strong>Upload Avatar (M1):</strong> MIME hợp lệ (<span class="mono">image/png</span>, <span
+                    class="mono">image/jpeg</span>) vs file <span class="mono">.txt/.exe</span> bị chặn <span
+                    class="mono">400/422</span>.</li>
+                <li><strong>Phân quyền RBAC (M6):</strong> Guest (<span class="mono">401</span>), Learner (<span
+                    class="mono">403</span>), Admin (<span class="mono">200</span>) và IDOR chéo user (<span
+                    class="mono">404</span>).</li>
+              </ul>
+            </div>
+
+            <div class="card card-accent teal">
+              <div class="card-title">
+                <span>2. Phân tích giá trị biên (BVA)</span>
+                <span class="pill pill-green">Min / Max ± 1</span>
+              </div>
+              <ul class="bullet-list">
+                <li><strong>Độ dài Họ và Tên:</strong> <span class="mono">1</span> (Fail), <span class="mono">2</span>
+                  (Pass), <span class="mono">100</span> (Pass), <span class="mono">101</span> (Fail) → <em>phát hiện
+                    BUG-001</em>.</li>
+                <li><strong>Dung lượng Avatar:</strong> <span class="mono">2.00 MB</span> (Pass) vs <span
+                    class="mono">2.00 MB + 1 B</span> (Reject).</li>
+                <li><strong>Rate Limit đăng nhập:</strong> Lần sai thứ <span class="mono">4</span> → <span
+                    class="mono">401</span>; lần thứ <span class="mono">5</span> → <span class="mono">429 Lockout</span>
+                  → <em>phát hiện BUG-002</em>.</li>
+              </ul>
+            </div>
+
+            <div class="card card-accent purple">
+              <div class="card-title">
+                <span>3. Bảng quyết định (Decision Table)</span>
+                <span class="pill pill-purple">Tổ hợp luật</span>
+              </div>
+              <ul class="bullet-list">
+                <li><strong>Điểm tổng Scoring (D-10):</strong> Đủ 5/5 chỉ số → trọng số gốc; thiếu 1 → reweight (<span
+                    class="mono">partial=true</span>); thiếu &ge;2 → <span class="mono">N/A</span>.</li>
+                <li><strong>Quyền Micro &amp; Session:</strong> Từ chối mic → cấm chuyển <span class="mono">CREATED →
+                    ACTIVE</span>.</li>
+                <li><strong>Xét thăng cấp CEFR (D-02):</strong> Điểm TB &and; số session &and; số scenario &and; kỹ năng
+                  tối thiểu.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card" style="flex:1;padding:10px 14px;">
+            <div class="card-title" style="margin-bottom:4px;">
+              <span>Kho tài liệu thiết kế Hộp đen chuẩn hóa (<span
+                  class="mono">testing/test-cases/blackbox/</span>)</span>
+              <span class="pill pill-slate">16 Workbooks hợp lệ</span>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Phân hệ</th>
+                  <th>Số tệp Excel</th>
+                  <th>Phạm vi trọng tâm đã thiết kế</th>
+                  <th>Đợt thực thi QA tương ứng</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>M1</strong></td>
+                  <td>6 tệp</td>
+                  <td>Screen UI (131), API (45), Viewpoints, Auth Flow (38), Forgot/Reset (20), Profile/Settings (34)
+                  </td>
+                  <td>SCRUM-36, 40, 41, 42</td>
+                </tr>
+                <tr>
+                  <td><strong>M2</strong></td>
+                  <td>2 tệp</td>
+                  <td>Onboarding Survey &amp; Mic Hardware UX (22), Placement Test 2-Stage &amp; CEFR (24)</td>
+                  <td>SCRUM-43, SCRUM-44</td>
+                </tr>
+                <tr>
+                  <td><strong>M3</strong></td>
+                  <td>4 tệp</td>
+                  <td>State Machine (70), WebSocket Realtime STT (29), AI Coach Behaviour (22), Scoring Engine</td>
+                  <td>SCRUM-45, 46, 47</td>
+                </tr>
+                <tr>
+                  <td><strong>M4 – M6</strong></td>
+                  <td>3 tệp + 1 Audit</td>
+                  <td>Scenarios &amp; Roleplay (M4), Dashboard &amp; Gamification (M5), Admin Portal RBAC (M6) + Audit
+                    M1–M3</td>
+                  <td>SCRUM-70..73 (Full Suite)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Chương 3.1 · Kiểm thử Hộp đen</span>
+          <span>Slide 6 / 18</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 7: THIẾT KẾ HỘP TRẮNG (CFG 34 HÀM, 181 BASIS PATHS) -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Chương 3: Kiểm thử Hộp trắng — 34 hàm CFG & 181 Basis Paths">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker"><span class="dot"></span>Chương 3.2 · White-Box Testing (CFG &amp; Cyclomatic
+              Complexity)</div>
+            <h2 class="slide-heading">Phân Tích Đồ Thị Dòng Điều Khiển: 34 Hàm &amp; 181 Basis Paths</h2>
+          </div>
+          <span class="slide-badge">V(G) = E − N + 2 = P + 1</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-4">
+            <div class="kpi-card">
+              <span class="kpi-label">Hàm phân tích CFG</span>
+              <span class="kpi-value">34 / 34</span>
+              <span class="kpi-sub">Phủ đều 6 phân hệ M1–M6</span>
+            </div>
+            <div class="kpi-card teal">
+              <span class="kpi-label">Đường đi cơ sở</span>
+              <span class="kpi-value">181</span>
+              <span class="kpi-sub">Basis Paths trích xuất từ CFG</span>
+            </div>
+            <div class="kpi-card green">
+              <span class="kpi-label">Hàm đạt 100% Branch</span>
+              <span class="kpi-value">13 hàm</span>
+              <span class="kpi-sub">34/34 hàm đều được thực thi thật</span>
+            </div>
+            <div class="kpi-card amber">
+              <span class="kpi-label">Sơ đồ CFG chuẩn hóa</span>
+              <span class="kpi-value">7 sơ đồ</span>
+              <span class="kpi-sub">Single-Entry Single-Exit PNG</span>
+            </div>
+          </div>
+
+          <div class="grid-2-wide-right" style="flex:1;">
+            <div class="chart-card">
+              <div class="card-title" style="margin-bottom:6px;">
+                <span>Phân bố hàm CFG &amp; Độ phủ trọng điểm</span>
+                <span class="pill pill-blue">CFG_analysis.xlsx</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="cfgChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card" style="padding:11px 14px;">
+              <div class="card-title">
+                <span>Tiêu biểu các hàm đạt độ phủ nhánh xuất sắc (81%–100%)</span>
+                <span class="pill pill-green">Verified 13/12/2026</span>
+              </div>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Mã CFG</th>
+                    <th>Hàm nghiệp vụ cốt lõi</th>
+                    <th class="num">V(G)</th>
+                    <th class="num">Branch %</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="mono">CFG-M1-04</span></td>
+                    <td><strong>AuthService.login</strong> (Rate limit + Argon2)</td>
+                    <td class="num">3</td>
+                    <td class="num"><span class="pill pill-green">100.0%</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="mono">CFG-M3-02</span></td>
+                    <td><strong>SessionStateMachine.transition</strong> (8 states)</td>
+                    <td class="num">4</td>
+                    <td class="num"><span class="pill pill-green">100.0%</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="mono">CFG-M3-05</span></td>
+                    <td><strong>compute_overall_score</strong> (Rule 1 / D-10)</td>
+                    <td class="num">3</td>
+                    <td class="num"><span class="pill pill-green">100.0%</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="mono">CFG-M5-02/05/06</span></td>
+                    <td><strong>update_streak / evaluate_badges / on_feedback</strong></td>
+                    <td class="num">2–6</td>
+                    <td class="num"><span class="pill pill-green">100.0%</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="mono">CFG-M6-02</span></td>
+                    <td><strong>AdminAccountService.adjust_xp</strong> (Idempotent)</td>
+                    <td class="num">4</td>
+                    <td class="num"><span class="pill pill-green">100.0%</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="mono">CFG-M1-07</span></td>
+                    <td><strong>AuthService.reset_password</strong></td>
+                    <td class="num">6</td>
+                    <td class="num"><span class="pill pill-blue">90.0%</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="mono">CFG-M2-04</span></td>
+                    <td><strong>PlacementService.complete_test</strong></td>
+                    <td class="num">10</td>
+                    <td class="num"><span class="pill pill-blue">81.2%</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Chương 3.2 · White-Box Testing &amp; CFG</span>
+          <span>Slide 7 / 18</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 8: MINH HỌA SƠ ĐỒ CFG THỰC TẾ (M1 & M3)            -->
+      <!-- ========================================================= -->
+      <section class="slide"
+        data-title="Chương 3: Minh họa sơ đồ CFG thực tế (AuthService.login & SessionStateMachine)">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker"><span class="dot"></span>Chương 3.2 · Bằng chứng trực quan White-Box</div>
+            <h2 class="slide-heading">Sơ Đồ CFG Thực Tế &amp; Tập Đường Đi Độc Lập Cơ Sở</h2>
+          </div>
+          <span class="slide-badge">Click vào sơ đồ để phóng to</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex:1;">
+            <div class="card" style="gap:8px;">
+              <div class="card-title">
+                <span>1. AuthService.login [<span class="mono">CFG-M1-04</span>]</span>
+                <span class="pill pill-green">N=9 · E=10 · P=2 → V(G)=3</span>
+              </div>
+              <div class="img-frame"
+                onclick="openLightbox('../../testing/test-cases/whitebox/CFG_diagrams/M1_login_cfg.png', 'CFG-M1-04: AuthService.login (N=9, E=10, P=2, V(G)=3 — 100% Branch Coverage)')">
+                <img src="../../testing/test-cases/whitebox/CFG_diagrams/M1_login_cfg.png"
+                  alt="CFG AuthService.login" />
+                <span class="img-zoom-hint">Phóng to</span>
+              </div>
+              <ul class="bullet-list">
+                <li><strong>BP-1:</strong> Sai email/mật khẩu → tăng Redis rate limit, ném <span
+                    class="mono">401</span>.</li>
+                <li><strong>BP-2:</strong> Tài khoản bị khóa / vô hiệu → chặn đăng nhập (<span
+                    class="mono">403/429</span>).</li>
+                <li><strong>BP-3:</strong> Hợp lệ → reset counter, sinh cặp Access/Refresh JWT (<span
+                    class="mono">200</span>).</li>
+              </ul>
+            </div>
+
+            <div class="card" style="gap:8px;">
+              <div class="card-title">
+                <span>2. SessionStateMachine.transition [<span class="mono">CFG-M3-02</span>]</span>
+                <span class="pill pill-green">N=9 · E=11 · P=3 → V(G)=4</span>
+              </div>
+              <div class="img-frame"
+                onclick="openLightbox('../../testing/test-cases/whitebox/CFG_diagrams/M3_session_cfg.png', 'CFG-M3-02: SessionStateMachine.transition (N=9, E=11, P=3, V(G)=4 — 100% Branch Coverage)')">
+                <img src="../../testing/test-cases/whitebox/CFG_diagrams/M3_session_cfg.png"
+                  alt="CFG SessionStateMachine.transition" />
+                <span class="img-zoom-hint">Phóng to</span>
+              </div>
+              <ul class="bullet-list">
+                <li><strong>BP-1:</strong> Parse enum thất bại (<span class="mono">UNKNOWN</span>) → <span
+                    class="mono">InvalidSessionStateTransitionError</span>.</li>
+                <li><strong>BP-2:</strong> Từ chối quyền Mic (<span class="mono">has_mic_permission=False</span>) → chặn
+                  vào <span class="mono">ACTIVE</span>.</li>
+                <li><strong>BP-3 &amp; BP-4:</strong> Chuyển trạng thái cấm vs chuyển hợp lệ (70/70 unit test PASS).
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Chương 3.2 · Sơ đồ CFG thực tế (testing/test-cases/whitebox/CFG_diagrams/)</span>
+          <span>Slide 8 / 18</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 9: TẦNG 1 & TẦNG 2 — UNIT & INTEGRATION             -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Chương 3: Tầng 1 Unit Test (526) & Tầng 2 Integration Test (115)">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker"><span class="dot"></span>Chương 3.3 · Tầng 1 &amp; Tầng 2 Kiểm thử tự động</div>
+            <h2 class="slide-heading">Unit Testing (526/526) &amp; Integration Testing (115/115)</h2>
+          </div>
+          <span class="slide-badge">Tổng 641 Test Cases · 100.00% PASS</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="kpi-card">
+              <span class="kpi-label">Backend Unit (Pytest 9.1)</span>
+              <span class="kpi-value">347 / 347</span>
+              <span class="kpi-sub">23 files (246 hàm) · Chạy <strong>6.36s</strong></span>
+            </div>
+            <div class="kpi-card teal">
+              <span class="kpi-label">Frontend Unit (Karma/Jasmine)</span>
+              <span class="kpi-value">179 / 179</span>
+              <span class="kpi-sub">25 specs (Angular 19) · Chạy <strong>0.82s</strong></span>
+            </div>
+            <div class="kpi-card green">
+              <span class="kpi-label">Integration (PG16 + Redis 7)</span>
+              <span class="kpi-value">115 / 115</span>
+              <span class="kpi-sub">11 files · 0 Skipped · Chạy <strong>43.47s</strong></span>
+            </div>
+          </div>
+
+          <div class="grid-2-wide-left" style="flex:1;">
+            <div class="chart-card">
+              <div class="card-title" style="margin-bottom:6px;">
+                <span>Phân bố Backend Unit (347) &amp; Integration (115) theo Phân hệ</span>
+                <span class="pill pill-green">100% Pass · 0 Failed</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="unitIntegChart"></canvas>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="card card-accent">
+                <div class="card-title">Kiến trúc cô lập tầng Unit</div>
+                <ul class="bullet-list">
+                  <li><strong>Pure Domain Logic:</strong> State Machine (70 items), Scoring Metrics (48), Coach &amp;
+                    Turn-Taking (38), WS Realtime STT (20), CEFR (19), AI Behaviour (18).</li>
+                  <li><strong>Frontend Specs:</strong> Kiểm thử guards (<span class="mono">authGuard</span>, <span
+                      class="mono">adminGuard</span>), <span class="mono">tokenInterceptor</span>, services &amp; form
+                    validation.</li>
+                </ul>
+              </div>
+              <div class="card card-accent green" style="flex:1;">
+                <div class="card-title">Xác minh thực tế trên DB &amp; Redis thật</div>
+                <ul class="bullet-list">
+                  <li><strong>Hạ tầng cô lập:</strong> <span class="mono">docker-compose.test.yml</span> chạy <span
+                      class="mono">postgres:16-alpine</span> (5433) và <span class="mono">redis:7-alpine</span> (6380).
+                  </li>
+                  <li><strong>Điểm kiểm chứng quan trọng:</strong> WS single-use ticket (30s), IDOR trả <span
+                      class="mono">404</span>, Optimistic Locking khi sửa Scenario M6, sổ cái XP &amp; Daily Mission
+                    claim idempotent.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Chương 3.3 · Unit &amp; Integration Testing (SCRUM-70, SCRUM-71)</span>
+          <span>Slide 9 / 18</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 10: TẦNG 3 — API TESTING (POSTMAN & NEWMAN CLI)    -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Chương 3: Tầng 3 API Testing với Postman & Newman CLI">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker"><span class="dot"></span>Chương 3.3 · Tầng 3 Kiểm thử API Hộp đen tự động</div>
+            <h2 class="slide-heading">API Automation với 6 Postman Collections &amp; Newman CLI</h2>
+          </div>
+          <span class="slide-badge">Newman v6.2.3 · 428 / 429 Assertions (99.77%)</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-wide-left" style="flex:1;">
+            <div class="chart-card">
+              <div class="card-title" style="margin-bottom:6px;">
+                <span>Số Assertions &amp; Độ trễ trung bình (ms) theo Collection M1–M6</span>
+                <span class="pill pill-blue">Tổng chạy ~27.4s</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="apiChart"></canvas>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="card" style="padding:10px 12px;">
+                <table class="data-table" style="font-size:10.8px;">
+                  <thead>
+                    <tr>
+                      <th>Collection</th>
+                      <th class="num">Items</th>
+                      <th class="num">Asserts</th>
+                      <th class="num">Avg ms</th>
+                      <th>Trạng thái</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>01_M1</strong> Auth/Profile</td>
+                      <td class="num">42/43</td>
+                      <td class="num">72/73</td>
+                      <td class="num">98.5</td>
+                      <td><span class="pill pill-red">1 Fail (BUG-006)</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>02_M2</strong> Onboarding</td>
+                      <td class="num">16/16</td>
+                      <td class="num">29/29</td>
+                      <td class="num">17.1</td>
+                      <td><span class="pill pill-green">100% PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>03_M3</strong> AI Coach</td>
+                      <td class="num">21/21</td>
+                      <td class="num">62/62</td>
+                      <td class="num">24.5</td>
+                      <td><span class="pill pill-green">100% PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>04_M4</strong> Scenarios</td>
+                      <td class="num">22/22</td>
+                      <td class="num">63/63</td>
+                      <td class="num">214.9</td>
+                      <td><span class="pill pill-green">100% PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>05_M5</strong> Gamification</td>
+                      <td class="num">32/32</td>
+                      <td class="num">96/96</td>
+                      <td class="num">150.0</td>
+                      <td><span class="pill pill-green">100% PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>06_M6</strong> Admin RBAC</td>
+                      <td class="num">39/39</td>
+                      <td class="num">106/106</td>
+                      <td class="num">17.4</td>
+                      <td><span class="pill pill-green">100% PASS</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="card card-accent red">
+                <div class="card-title">Phát hiện thực tế BUG-006 qua Newman</div>
+                <p class="card-text">Request <span class="mono">#18 POST /auth/forgot-password</span> trả <strong>HTTP
+                    500</strong> (<span class="mono">SMTPServerDisconnected</span>) tại <span
+                    class="mono">email_sender.py:53</span> khi SMTP container không kết nối được, gây lộ trạng thái tồn
+                  tại email.</p>
+              </div>
+
+              <div class="card card-accent green">
+                <div class="card-title">Giải pháp Setup M5 tôn trọng Rule 1</div>
+                <p class="card-text">Bổ sung luồng Roleplay REST có 3 segment transcript thật (<span
+                    class="mono">{{$guid}}</span>) để tạo sự kiện <span class="mono">RoleplayEvaluated</span> hợp lệ →
+                  chứng minh Backend chặn cộng điểm khống và đưa <span class="mono">05_M5</span> lên <strong>32/32
+                    PASS</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Chương 3.3 · API Automation (SCRUM-72 · 6 tệp JUnit XML)</span>
+          <span>Slide 10 / 18</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 11: TẦNG 4 — UI AUTOMATION (SELENIUM & PLAYWRIGHT)  -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Chương 3: Tầng 4 UI Automation — Selenium POM & Playwright E2E">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker"><span class="dot"></span>Chương 3.3 · Tầng 4 Kiểm thử giao diện End-to-End</div>
+            <h2 class="slide-heading">UI Automation: Selenium POM (24/24) &amp; Playwright E2E (12/12)</h2>
+          </div>
+          <span class="slide-badge">Chrome Fake Mic · 36 / 36 E2E PASS (100%)</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex:1;">
+            <div class="card card-accent">
+              <div class="card-title">
+                <span>Selenium WebDriver 4.54 (Page Object Model)</span>
+                <span class="pill pill-green">24 / 24 PASS · 155.5s</span>
+              </div>
+              <p class="card-text">Tái cấu trúc từ 2 file đơn khối thành <strong>8 Page Objects</strong> (<span
+                  class="mono">pages/</span>) và <strong>8 bộ Test Cases</strong> (<span
+                  class="mono">test_cases/</span>), chụp tự động <strong>24 PNG minh chứng</strong>.</p>
+              <table class="data-table" style="font-size:10.8px;margin-top:4px;">
+                <thead>
+                  <tr>
+                    <th>File POM</th>
+                    <th>Phân hệ &amp; Luồng kiểm thử</th>
+                    <th class="num">KQ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="mono">test_login.py</span></td>
+                    <td>M1 · Landing, Login, Lockout, Reset</td>
+                    <td class="num"><strong>6/6</strong></td>
+                  </tr>
+                  <tr>
+                    <td><span class="mono">test_register.py</span></td>
+                    <td>M1 · Validation đăng ký tài khoản</td>
+                    <td class="num"><strong>4/4</strong></td>
+                  </tr>
+                  <tr>
+                    <td><span class="mono">test_profile_settings_help.py</span></td>
+                    <td>M1 · Profile, Đổi MK thu hồi token, Help</td>
+                    <td class="num"><strong>5/5</strong></td>
+                  </tr>
+                  <tr>
+                    <td><span class="mono">test_onboarding.py</span></td>
+                    <td>M2 · Survey, Mic Allow/Deny, Placement</td>
+                    <td class="num"><strong>3/3</strong></td>
+                  </tr>
+                  <tr>
+                    <td><span class="mono">test_ai_coach.py</span></td>
+                    <td>M3 · Fake Mic + Phiên thoại Coach → Report</td>
+                    <td class="num"><strong>2/2</strong></td>
+                  </tr>
+                  <tr>
+                    <td><span class="mono">test_scenarios.py / gamification / admin</span></td>
+                    <td>M4 Roleplay (1), M5 Progress (2), M6 RBAC (1)</td>
+                    <td class="num"><strong>4/4</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card card-accent purple">
+              <div class="card-title">
+                <span>Playwright 1.55 E2E (TypeScript / Chromium 140)</span>
+                <span class="pill pill-green">12 / 12 PASS · 73.2s</span>
+              </div>
+              <p class="card-text">Kiểm thử toàn luồng người học (6 specs trên Local Docker) &amp; quản trị viên (6
+                specs trên DB cô lập <span class="mono">talkwithme_admin_e2e</span>), kèm video WebM &amp; screenshots.
+              </p>
+              <table class="data-table" style="font-size:10.8px;margin-top:4px;">
+                <thead>
+                  <tr>
+                    <th>Spec File (<span class="mono">e2e/</span>)</th>
+                    <th>Kịch bản đầu-cuối trọng tâm</th>
+                    <th class="num">KQ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="mono">auth.spec.ts</span></td>
+                    <td>M1 · Register → Onboarding → Profile → Logout</td>
+                    <td class="num"><strong>1/1</strong></td>
+                  </tr>
+                  <tr>
+                    <td><span class="mono">onboarding.spec.ts</span></td>
+                    <td>M2 · Self-Level &amp; 2-Stage Voice Placement</td>
+                    <td class="num"><strong>2/2</strong></td>
+                  </tr>
+                  <tr>
+                    <td><span class="mono">coach.spec.ts</span></td>
+                    <td>M3 · Voice Session, Hints/Pause/Mute → Report</td>
+                    <td class="num"><strong>1/1</strong></td>
+                  </tr>
+                  <tr>
+                    <td><span class="mono">scenarios.spec.ts</span></td>
+                    <td>M4 · Library → Chunk Drill → Roleplay → Eval</td>
+                    <td class="num"><strong>1/1</strong></td>
+                  </tr>
+                  <tr>
+                    <td><span class="mono">gamification.spec.ts</span></td>
+                    <td>M5 · Coach → XP, Streak, Mission, Badges</td>
+                    <td class="num"><strong>1/1</strong></td>
+                  </tr>
+                  <tr>
+                    <td><span class="mono">admin-scenarios.spec.ts</span></td>
+                    <td>M6 · CRUD, Coach Topic, XP Ledger, Revoke, Audit</td>
+                    <td class="num"><strong>6/6</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card-soft"
+            style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 14px;">
+            <span style="font-size:11.6px;color:var(--text-secondary);">
+              <strong style="color:var(--brand-900);">Bài học thực tế:</strong> Ở lần chạy đầu, 6/12 Playwright specs bị
+              lệch selector cũ &amp; <span class="mono">onboardingGuard</span>, trong khi Selenium POM Pass 24/24 ngay
+              lập tức nhờ tách biệt locator. Sau khi đồng bộ selector và tách DB Admin E2E (13–15/12), cả hai đạt
+              <strong>100% PASS</strong>.
+            </span>
+            <span class="pill pill-blue">Zero Flaky UI</span>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Chương 3.3 · UI Automation (SCRUM-63, SCRUM-73)</span>
+          <span>Slide 11 / 18</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 12: TẦNG 5 — KIỂM THỬ HIỆU NĂNG VỚI GRAFANA K6      -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Chương 3 & 4: Kiểm thử hiệu năng với Grafana k6">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker"><span class="dot"></span>Tầng 5 · Performance &amp; Load Testing (SCRUM-65)</div>
+            <h2 class="slide-heading">Kiểm Thử Hiệu Năng &amp; Độ Trễ Phân Vị p(95) với Grafana k6</h2>
+          </div>
+          <span class="slide-badge">Grafana k6 v2.3.0 · 15 Peak VUs (10 Guest + 5 Learner)</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-4">
+            <div class="kpi-card green">
+              <span class="kpi-label">http_req_duration p(95)</span>
+              <span class="kpi-value">183.36 ms</span>
+              <span class="kpi-sub">Ngưỡng &lt; 500 ms (<strong>36.7% SLA</strong>)</span>
+            </div>
+            <div class="kpi-card green">
+              <span class="kpi-label">Error Rate (http_req_failed)</span>
+              <span class="kpi-value">0.00%</span>
+              <span class="kpi-sub">0 / 1,199 requests lỗi (Ngưỡng &lt; 1%)</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Checks Succeeded</span>
+              <span class="kpi-value">1,917 / 1,917</span>
+              <span class="kpi-sub">100.00% Assertions PASS</span>
+            </div>
+            <div class="kpi-card teal">
+              <span class="kpi-label">Throughput / Iterations</span>
+              <span class="kpi-value">33.71 req/s</span>
+              <span class="kpi-sub">622 vòng lặp · 0 interrupted</span>
+            </div>
+          </div>
+
+          <div class="grid-2-wide-left" style="flex:1;">
+            <div class="chart-card">
+              <div class="card-title" style="margin-bottom:6px;">
+                <span>So sánh độ trễ p(95) và Trung bình (ms) trên 8 REST API</span>
+                <span class="pill pill-green">Mọi API &lt; 500 ms</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="k6Chart"></canvas>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden;">
+              <div class="img-frame" style="flex:1;min-height:0;"
+                onclick="openLightbox('../../testing/test-reports/performance/results/k6_result_screenshot.png', 'Kết quả chạy thực tế Grafana k6 v2.3.0 (SCRUM-65) — 1,917/1,917 checks PASS, p(95)=183.36ms')">
+                <img src="../../testing/test-reports/performance/results/k6_result_screenshot.png"
+                  alt="k6 Result Screenshot" />
+                <span class="img-zoom-hint">Xem ảnh k6</span>
+              </div>
+
+              <div class="card card-accent amber" style="padding:10px 13px;flex-shrink:0;">
+                <div class="card-title">Phân tích điểm nghẽn khi mở rộng Production</div>
+                <ul class="bullet-list">
+                  <li><strong><span class="mono">POST /auth/login</span> (p95: 303.5ms):</strong> CPU-bound do băm
+                    Argon2 &amp; khóa dòng trên 1 Uvicorn worker → cần chạy multi-worker.</li>
+                  <li><strong><span class="mono">GET /dashboard</span> (186ms) &amp; <span
+                        class="mono">/scenarios</span>:</strong> Đề xuất Redis cache ngắn hạn cho danh mục công khai.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Chương 3.3 &amp; 4.3 · Performance Testing (testing/test-reports/performance/)</span>
+          <span>Slide 12 / 18</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 13: CI/CD PIPELINE VỚI GITHUB ACTIONS               -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Chương 3: Tự động hóa Pipeline CI/CD với GitHub Actions">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker"><span class="dot"></span>Chương 3.4 · Continuous Integration &amp; Quality Gate
+            </div>
+            <h2 class="slide-heading">Tự Động Hóa Pipeline CI/CD với 5 GitHub Actions Workflows</h2>
+          </div>
+          <span class="slide-badge">.github/workflows/ · Shift-Left QA</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="card" style="padding:12px 14px;">
+            <div class="card-title" style="margin-bottom:6px;">
+              <span>Luồng Cổng chất lượng bắt buộc trên mọi Pull Request (<span class="mono">ci.yml</span> — 6
+                Jobs)</span>
+              <span class="pill pill-blue">Trigger: PR → main / develop</span>
+            </div>
+            <div class="pipeline-flow">
+              <div class="pipe-step">
+                <span class="pill pill-slate">Job 1 &amp; 2</span>
+                <strong style="font-size:12px;">Static Quality</strong>
+                <span style="font-size:10.8px;color:var(--text-secondary);">Backend: <span class="mono">ruff</span> +
+                  <span class="mono">mypy strict</span><br />Frontend: ESLint + TS Check</span>
+              </div>
+              <div class="pipe-arrow">&rarr;</div>
+              <div class="pipe-step">
+                <span class="pill pill-blue">Job 3 &amp; 4</span>
+                <strong style="font-size:12px;">Unit Suites</strong>
+                <span style="font-size:10.8px;color:var(--text-secondary);">Pytest 347 items + Coverage<br />Karma
+                  ChromeHeadless 179</span>
+              </div>
+              <div class="pipe-arrow">&rarr;</div>
+              <div class="pipe-step">
+                <span class="pill pill-purple">Job 5</span>
+                <strong style="font-size:12px;">Integration DB</strong>
+                <span style="font-size:10.8px;color:var(--text-secondary);">Service containers:<br />PG 16 + Redis 7
+                  (115 tests)</span>
+              </div>
+              <div class="pipe-arrow">&rarr;</div>
+              <div class="pipe-step gate">
+                <span class="pill pill-green">Job 6 · Gate</span>
+                <strong style="font-size:12px;">Build Artifacts</strong>
+                <span style="font-size:10.8px;color:var(--text-secondary);">Xác nhận Angular &amp; Docker build xanh
+                  trước khi Merge</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="flex:1;padding:11px 14px;">
+            <div class="card-title" style="margin-bottom:4px;">
+              <span>Hệ sinh thái 5 Workflows chuyên biệt hóa kiểm thử &amp; phát hành</span>
+              <span class="pill pill-green">Automated Artifacts</span>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Workflow File</th>
+                  <th>Kích hoạt</th>
+                  <th>Tác vụ kiểm thử tự động</th>
+                  <th>Đầu ra / Artifact lưu vết</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="mono"><strong>ci.yml</strong></span></td>
+                  <td>PR / Manual</td>
+                  <td>6 jobs: Lint BE/FE → Unit BE/FE → Integration (PG16 + Redis 7) → Build</td>
+                  <td>CI Gate Pass/Fail &amp; Coverage log</td>
+                </tr>
+                <tr>
+                  <td><span class="mono"><strong>api-tests.yml</strong></span></td>
+                  <td>Manual (local/staging)</td>
+                  <td>Dựng Docker Backend → cài Newman CLI → chạy 6 Collections M1–M6</td>
+                  <td>Artifact <span class="mono">newman-api-results</span> (6 XML)</td>
+                </tr>
+                <tr>
+                  <td><span class="mono"><strong>selenium-tests.yml</strong></span></td>
+                  <td>Manual</td>
+                  <td>Dựng Full Stack Docker → chạy 24 Selenium POM trên Chrome Headless</td>
+                  <td>Artifact <span class="mono">selenium-ui-results</span> (XML + 24 PNG)</td>
+                </tr>
+                <tr>
+                  <td><span class="mono"><strong>performance-tests.yml</strong></span></td>
+                  <td>Manual</td>
+                  <td>Cài Grafana k6 → chạy <span class="mono">full_web_load_test.js</span> kiểm ngưỡng p95 &lt; 500ms
+                  </td>
+                  <td>Artifact <span class="mono">k6-summary.json</span> &amp; log SLA</td>
+                </tr>
+                <tr>
+                  <td><span class="mono"><strong>cd.yml</strong></span></td>
+                  <td>Release / Push</td>
+                  <td>Đóng gói &amp; triển khai tự động các dịch vụ sau khi vượt CI Gate</td>
+                  <td>Bản phát hành đã kiểm chứng</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Chương 3.4 · Tự động hóa CI/CD (.github/workflows/)</span>
+          <span>Slide 13 / 18</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 14: TỔNG HỢP KẾT QUẢ THỰC THI TOÀN DỰ ÁN            -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Chương 4: Bảng tổng hợp kết quả thực thi toàn dự án">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker"><span class="dot"></span>Chương 4.1 · Executive Test Summary</div>
+            <h2 class="slide-heading">Tổng Hợp Kết Quả Thực Thi Toàn Dự Án (18 Đợt Kiểm Thử)</h2>
+          </div>
+          <span class="slide-badge">100% Artifacts hợp lệ · Không đếm trùng</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-4">
+            <div class="kpi-card green">
+              <span class="kpi-label">Tầng đạt 100% PASS</span>
+              <span class="kpi-value">4 / 5 tầng</span>
+              <span class="kpi-sub">Unit, Integration, UI E2E, Perf</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">API Newman Pass Rate</span>
+              <span class="kpi-value">99.77%</span>
+              <span class="kpi-sub">428/429 assertions (1 fail BUG-006)</span>
+            </div>
+            <div class="kpi-card teal">
+              <span class="kpi-label">Toàn vẹn hồ sơ (SCRUM-75)</span>
+              <span class="kpi-value">100%</span>
+              <span class="kpi-sub">19 Excel · 10 XML · 9 JSON · 38+ PNG</span>
+            </div>
+            <div class="kpi-card amber">
+              <span class="kpi-label">Đợt QA thủ công / chuyên sâu</span>
+              <span class="kpi-value">11 đợt</span>
+              <span class="kpi-sub">M1–M3 (SCRUM-36, 40–47, 63)</span>
+            </div>
+          </div>
+
+          <div class="card" style="flex:1;padding:10px 14px;">
+            <div class="card-title" style="margin-bottom:4px;">
+              <span>Kết quả thực thi mới nhất trên 5 tầng kiểm thử tự động (M1–M6 Full Web)</span>
+              <span class="pill pill-slate">Tách riêng từng tầng, không cộng dồn sai lệch</span>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tầng / Suite</th>
+                  <th>Phạm vi</th>
+                  <th>Công cụ &amp; Môi trường</th>
+                  <th class="num">Tổng</th>
+                  <th class="num">Passed</th>
+                  <th class="num">Failed</th>
+                  <th class="num">Pass Rate</th>
+                  <th>Minh chứng gốc</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Tầng 1a · Backend Unit</strong></td>
+                  <td>M1–M6</td>
+                  <td>Pytest 9.1.1 (23 files, 6.36s)</td>
+                  <td class="num">347</td>
+                  <td class="num">347</td>
+                  <td class="num">0</td>
+                  <td class="num"><span class="pill pill-green">100.00%</span></td>
+                  <td><span class="mono">unit-results.xml</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Tầng 1b · Frontend Unit</strong></td>
+                  <td>M1–M6</td>
+                  <td>Karma/Jasmine, ChromeHeadless (0.82s)</td>
+                  <td class="num">179</td>
+                  <td class="num">179</td>
+                  <td class="num">0</td>
+                  <td class="num"><span class="pill pill-green">100.00%</span></td>
+                  <td><span class="mono">frontend-unit-results.txt</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Tầng 2 · Integration</strong></td>
+                  <td>M1–M6</td>
+                  <td>Pytest + httpx + Docker PG16/Redis7</td>
+                  <td class="num">115</td>
+                  <td class="num">115</td>
+                  <td class="num">0</td>
+                  <td class="num"><span class="pill pill-green">100.00%</span></td>
+                  <td><span class="mono">integration-results.xml</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Tầng 3 · API Automation</strong></td>
+                  <td>M1–M6</td>
+                  <td>Newman v6.2.3 (6 Collections, 429 asserts)</td>
+                  <td class="num">173</td>
+                  <td class="num">172</td>
+                  <td class="num">1</td>
+                  <td class="num"><span class="pill pill-amber">99.42%</span></td>
+                  <td><span class="mono">01_M1..06_M6-results.xml</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Tầng 4a · Selenium POM</strong></td>
+                  <td>M1–M6</td>
+                  <td>Selenium 4.54, Chrome Fake Mic (155.5s)</td>
+                  <td class="num">24</td>
+                  <td class="num">24</td>
+                  <td class="num">0</td>
+                  <td class="num"><span class="pill pill-green">100.00%</span></td>
+                  <td><span class="mono">selenium-results.xml</span> + 24 PNG</td>
+                </tr>
+                <tr>
+                  <td><strong>Tầng 4b · Playwright E2E</strong></td>
+                  <td>M1–M6</td>
+                  <td>Playwright 1.55 (6 Learner + 6 Admin DB)</td>
+                  <td class="num">12</td>
+                  <td class="num">12</td>
+                  <td class="num">0</td>
+                  <td class="num"><span class="pill pill-green">100.00%</span></td>
+                  <td><span class="mono">playwright-results.xml</span> + WebM</td>
+                </tr>
+                <tr>
+                  <td><strong>Tầng 5 · Performance</strong></td>
+                  <td>M1, M3–M5</td>
+                  <td>Grafana k6 v2.3.0 (15 VUs, 1,199 reqs)</td>
+                  <td class="num">1,917 checks</td>
+                  <td class="num">1,917</td>
+                  <td class="num">0</td>
+                  <td class="num"><span class="pill pill-green">100.00%</span></td>
+                  <td><span class="mono">k6-summary.json</span> + PNG</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Chương 4.1 · Tổng hợp kết quả thực thi (overall_test_summary.md &amp; các report cập nhật
+            13–15/12/2026)</span>
+          <span>Slide 14 / 18</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 15: BÁO CÁO ĐỘ PHỦ MÃ NGUỒN (CODE COVERAGE)         -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Chương 4: Báo cáo độ phủ mã nguồn & nhánh">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker"><span class="dot"></span>Chương 4.2 · Statement &amp; Branch Coverage Report</div>
+            <h2 class="slide-heading">Báo Cáo Độ Phủ Mã Nguồn: Đạt 87.45% Statement &amp; 83.82% Tổng Hợp</h2>
+          </div>
+          <span class="slide-badge">pytest-cov 7.1 · coverage.py 7.16 · Istanbul</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex:1;">
+            <div class="chart-card">
+              <div class="card-title" style="margin-bottom:6px;">
+                <span>Độ phủ toàn Backend (<span class="mono">8,635 stmts / 1,806 branches</span>)</span>
+                <span class="pill pill-green">+32.9% khi gộp Integration</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="covCompareChart"></canvas>
+              </div>
+              <div
+                style="margin-top:8px;font-size:11px;color:var(--text-secondary);background:var(--surface-soft);padding:7px 10px;border-radius:8px;">
+                <strong>Frontend Angular (<span class="mono">ng test --code-coverage</span>, phạm vi Unit Test):</strong>
+                Statements <strong>93.18%</strong>, Lines <strong>94.63%</strong>, Functions <strong>92.56%</strong>,
+                Branches <strong>78.33%</strong> — phủ sâu guards, interceptors, core/voice services &amp; form logic
+                theo đúng chiến lược <span class="mono">AGENTS.md §10</span>.
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="card-title" style="margin-bottom:6px;">
+                <span>Độ phủ nhóm Pure Domain Logic (Đạt &amp; vượt mục tiêu 84%–100%)</span>
+                <span class="pill pill-blue">462 / 462 PASS</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="domainCovChart"></canvas>
+              </div>
+              <div
+                style="margin-top:8px;font-size:11px;color:var(--text-secondary);background:var(--surface-soft);padding:7px 10px;border-radius:8px;">
+                <strong>Lý giải ~16% chưa phủ:</strong> Các nhánh lỗi mạng của Provider ngoài (SMTP/OAuth/LLM thật vốn
+                thay bằng <span class="mono">FakeProvider</span>) và nhánh reconnect biên hiếm gặp ở <span
+                  class="mono">ws_session.py</span>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Chương 4.2 · Độ phủ mã nguồn (testing/test-reports/whitebox/coverage_report/index.html)</span>
+          <span>Slide 15 / 18</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 16: QUẢN LÝ LỖI — 8 DEFECTS THỰC TẾ                 -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Chương 4: Báo cáo danh sách 8 lỗi phát hiện & trạng thái xác minh">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker"><span class="dot"></span>Chương 4.4 · Defect Tracking &amp; Verification</div>
+            <h2 class="slide-heading">Tổng Hợp 8 Lỗi Thực Tế Đã Phát Hiện &amp; Trạng Thái Xác Minh</h2>
+          </div>
+          <span class="slide-badge">4 Fixed / Verified · 4 Open · +8 Observations</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-4">
+            <div class="kpi-card">
+              <span class="kpi-label">Tổng Defects ghi nhận</span>
+              <span class="kpi-value">8</span>
+              <span class="kpi-sub">6 lỗi M1 + 2 lỗi M2 (0 lỗi giả)</span>
+            </div>
+            <div class="kpi-card green">
+              <span class="kpi-label">Đã sửa &amp; Xác minh</span>
+              <span class="kpi-value">4 / 8</span>
+              <span class="kpi-sub">BUG-001 → BUG-004 (Verified)</span>
+            </div>
+            <div class="kpi-card red">
+              <span class="kpi-label">Còn tồn đọng (Open)</span>
+              <span class="kpi-value">4 / 8</span>
+              <span class="kpi-sub">3 High · 1 Medium cần fix trước Prod</span>
+            </div>
+            <div class="kpi-card teal">
+              <span class="kpi-label">Ghi nhận cải tiến (OBS)</span>
+              <span class="kpi-value">8 mục</span>
+              <span class="kpi-sub">Đề xuất tối ưu UI/UX &amp; kỹ thuật</span>
+            </div>
+          </div>
+
+          <div class="card" style="flex:1;padding:10px 14px;">
+            <table class="data-table" style="font-size:10.9px;">
+              <thead>
+                <tr>
+                  <th>Bug ID</th>
+                  <th>Phân hệ</th>
+                  <th>Mức độ</th>
+                  <th>Trạng thái</th>
+                  <th>Mô tả ngắn &amp; Kết quả xác minh trên mã nguồn</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="mono"><strong>BUG-001</strong></span></td>
+                  <td>M1 · Register</td>
+                  <td><span class="pill pill-amber">Medium</span></td>
+                  <td><span class="pill pill-green">Fixed / Verified</span></td>
+                  <td>Lệch validation độ dài Họ &amp; Tên → Đã sửa <span class="mono">min_length=2</span> trong <span
+                      class="mono">schemas.py</span>.</td>
+                </tr>
+                <tr>
+                  <td><span class="mono"><strong>BUG-002</strong></span></td>
+                  <td>M1 · Login</td>
+                  <td><span class="pill pill-red">High</span></td>
+                  <td><span class="pill pill-green">Fixed / Verified</span></td>
+                  <td>Lệch mã lỗi khóa tài khoản → <span class="mono">auth.service.ts</span> đã map <span
+                      class="mono">TOO_MANY_REQUESTS</span> sang tiếng Việt.</td>
+                </tr>
+                <tr>
+                  <td><span class="mono"><strong>BUG-003</strong></span></td>
+                  <td>M1 · Forgot (FE)</td>
+                  <td><span class="pill pill-amber">Medium</span></td>
+                  <td><span class="pill pill-green">Fixed / Verified</span></td>
+                  <td>Thiếu regex kiểm tra email → Đã bổ sung <span class="mono">EMAIL_REGEX.test()</span> ở <span
+                      class="mono">login.component.ts</span>.</td>
+                </tr>
+                <tr>
+                  <td><span class="mono"><strong>BUG-004</strong></span></td>
+                  <td>M1 · Reset (FE)</td>
+                  <td><span class="pill pill-slate">Low / UX</span></td>
+                  <td><span class="pill pill-green">Fixed / Verified</span></td>
+                  <td><span class="mono">mapApiError()</span> thiếu mapping Reset Password → Đã map đủ 4 mã lỗi.</td>
+                </tr>
+                <tr style="background:#fff5f5;">
+                  <td><span class="mono"><strong>BUG-005</strong></span></td>
+                  <td>M1 · Forgot (BE)</td>
+                  <td><span class="pill pill-red">High</span></td>
+                  <td><span class="pill pill-red">Open</span></td>
+                  <td>Endpoint <span class="mono">POST /api/v1/auth/forgot-password</span> chưa có Rate Limiting chống
+                    spam email.</td>
+                </tr>
+                <tr style="background:#fff5f5;">
+                  <td><span class="mono"><strong>BUG-006</strong></span></td>
+                  <td>M1 · Forgot (BE)</td>
+                  <td><span class="pill pill-red">High</span></td>
+                  <td><span class="pill pill-red">Open</span></td>
+                  <td>Trả <span class="mono">HTTP 500</span> (<span class="mono">SMTPServerDisconnected</span> tại <span
+                      class="mono">email_sender.py</span>) khi SMTP lỗi (phát hiện qua Newman).</td>
+                </tr>
+                <tr style="background:#fff5f5;">
+                  <td><span class="mono"><strong>DEF-01</strong></span></td>
+                  <td>M2 · Mic Check</td>
+                  <td><span class="pill pill-red">High</span></td>
+                  <td><span class="pill pill-red">Open</span></td>
+                  <td>Thiếu thanh đo âm lượng thực tế (Volume Meter / dB) khi kiểm tra micro tại <span
+                      class="mono">onboarding.component.ts</span>.</td>
+                </tr>
+                <tr style="background:#fffbeb;">
+                  <td><span class="mono"><strong>DEF-02</strong></span></td>
+                  <td>M2 · Mic Check</td>
+                  <td><span class="pill pill-amber">Medium</span></td>
+                  <td><span class="pill pill-amber">Open</span></td>
+                  <td>Thiếu hướng dẫn khôi phục quyền micro trình duyệt khi người dùng đã chọn Chặn (Block).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Chương 4.4 · Quản lý lỗi (testing/test-reports/summary/bug_summary.xlsx)</span>
+          <span>Slide 16 / 18</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 17: KẾT LUẬN, BÀI HỌC & HƯỚNG PHÁT TRIỂN            -->
+      <!-- ========================================================= -->
+      <section class="slide" data-title="Kết luận: Đánh giá chất lượng, Bài học & Hướng phát triển">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker"><span class="dot"></span>Kết luận &amp; Khuyến nghị</div>
+            <h2 class="slide-heading">Đánh Giá Chất Lượng, Bài Học Kinh Nghiệm &amp; Hướng Phát Triển</h2>
+          </div>
+          <span class="slide-badge">Trạng thái: Conditional Pass</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-3" style="flex:1;">
+            <div class="card card-accent green">
+              <div class="card-title">
+                <span>1. Đánh giá chất lượng</span>
+                <span class="pill pill-green">Ổn định cao</span>
+              </div>
+              <ul class="bullet-list">
+                <li><strong>Lõi nghiệp vụ vững chắc:</strong> State Machine, Scoring 5 chỉ số, Gamification, RBAC/IDOR
+                  và các quy tắc bất biến đều được bảo vệ với độ phủ <strong>84%–100%</strong>.</li>
+                <li><strong>Hiệu năng đạt chuẩn SLA:</strong> k6 đạt <span class="mono">p(95) = 183.36 ms</span> và
+                  <strong>0.00% lỗi</strong> trên 1,199 requests.
+                </li>
+                <li><strong>Điều kiện lên Production:</strong> Khắc phục triệt để 3 lỗi mức High còn mở (<span
+                    class="mono">BUG-005</span>, <span class="mono">BUG-006</span>, <span class="mono">DEF-01</span>) và
+                  bổ sung test hồi quy.</li>
+              </ul>
+            </div>
+
+            <div class="card card-accent">
+              <div class="card-title">
+                <span>2. Bài học kinh nghiệm</span>
+                <span class="pill pill-blue">5 bài học lõi</span>
+              </div>
+              <ul class="bullet-list">
+                <li><strong>Testing Pyramid + Testability:</strong> <span class="mono">FakeProvider</span> &amp; <span
+                    class="mono">FakeClock</span> giúp chạy gần 500 unit test dưới 7 giây.</li>
+                <li><strong>Đồng bộ hợp đồng FE–BE:</strong> <span class="mono">BUG-001/002</span> cho thấy cần kiểm thử
+                  tích hợp &amp; OpenAPI sớm.</li>
+                <li><strong>Kỷ luật Page Object Model:</strong> POM giúp Selenium ổn định 24/24 trước thay đổi giao
+                  diện.</li>
+                <li><strong>Trung thực bằng chứng:</strong> Đối chiếu XML/JSON gốc và không đếm trùng tạo độ tin cậy cao
+                  cho báo cáo.</li>
+              </ul>
+            </div>
+
+            <div class="card card-accent purple">
+              <div class="card-title">
+                <span>3. Hướng phát triển tương lai</span>
+                <span class="pill pill-purple">Roadmap QA</span>
+              </div>
+              <ul class="bullet-list">
+                <li><strong>Fix 4 Bug Open + Regression:</strong> Đưa test chống hồi quy vào Integration, Newman <span
+                    class="mono">01_M1</span> &amp; Selenium POM.</li>
+                <li><strong>Staging Cloud &amp; Nightly E2E:</strong> Hoàn thiện môi trường Staging thật và chạy tự động
+                  hàng đêm.</li>
+                <li><strong>Stress / Soak &amp; WS Load Test:</strong> Mở rộng k6 kiểm thử hàng trăm phiên WebSocket AI
+                  Coach đồng thời.</li>
+                <li><strong>Bảo mật &amp; Hợp đồng tự động:</strong> Tích hợp <strong>OWASP ZAP</strong> &amp;
+                  <strong>Schemathesis</strong> trực tiếp vào CI pipeline.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Kết luận · Đánh giá &amp; Định hướng mở rộng</span>
+          <span>Slide 17 / 18</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SLIDE 18: CẢM ƠN & Q&A                                    -->
+      <!-- ========================================================= -->
+      <section class="slide theme-dark" data-title="Cảm ơn & Hỏi đáp (Q&A)">
+        <div
+          style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;">
+          <span class="course-pill">TRÂN TRỌNG CẢM ƠN · Q&amp;A</span>
+          <h1 class="hero-title" style="margin-bottom:0;">
+            Cảm Ơn Thầy &amp; Các Bạn<br /><span>Đã Chú Ý Lắng Nghe!</span>
+          </h1>
+          <p style="font-size:14.5px;color:#cbd5e1;max-width:650px;line-height:1.55;">
+            Nhóm rất mong nhận được những ý kiến đóng góp và câu hỏi phản biện từ
+            <strong>ThS. Nguyễn Vũ Thái</strong> để hoàn thiện hơn nữa hồ sơ kiểm thử nền tảng
+            <strong>TalkWithMe</strong>.
+          </p>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:min(820px,100%);margin-top:6px;">
+            <div class="hero-card" style="padding:14px 16px;text-align:left;gap:4px;">
+              <div class="hero-card-label">Nhóm trưởng / QA Lead</div>
+              <div class="member-name" style="font-size:14px;">Cao Xuân Điệp</div>
+              <div class="member-id">MSSV: 6451071009</div>
+            </div>
+            <div class="hero-card" style="padding:14px 16px;text-align:left;gap:4px;">
+              <div class="hero-card-label">QA &amp; Automation Tester</div>
+              <div class="member-name" style="font-size:14px;">Lương Thị Kim Ngân</div>
+              <div class="member-id">MSSV: 6451071049</div>
+            </div>
+            <div class="hero-card" style="padding:14px 16px;text-align:left;gap:4px;">
+              <div class="hero-card-label">QA &amp; Automation Tester</div>
+              <div class="member-name" style="font-size:14px;">Phạm Hải Yến</div>
+              <div class="member-id">MSSV: 6451071091</div>
+            </div>
+          </div>
+
+          <div class="hero-tags" style="justify-content:center;margin-top:4px;">
+            <span class="hero-tag">Sẵn sàng Demo Live: Pytest + Coverage HTML</span>
+            <span class="hero-tag">Newman 6 Collections</span>
+            <span class="hero-tag">Selenium POM &amp; Playwright</span>
+            <span class="hero-tag">Grafana k6</span>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Trường ĐH Giao thông Vận tải — Phân hiệu tại TP.HCM · Lớp CQ.64.CN.CNTT</span>
+          <span>Slide 18 / 18</span>
+        </div>
+      </section>
+
+    </div><!-- /.slide-deck -->
+  </div><!-- /.stage-wrapper -->
+
+  <!-- Floating Controls -->
+  <div class="nav-bar" id="navBar">
+    <button class="nav-btn" onclick="prevSlide()" title="Slide trước (←)">&larr;</button>
+    <span class="nav-counter"><span id="currentSlide">1</span> / <span id="totalSlides">18</span></span>
+    <button class="nav-btn" onclick="nextSlide()" title="Slide tiếp (→ / Space)">&rarr;</button>
+    <button class="nav-btn" onclick="toggleOverview()" title="Xem toàn bộ slide (O)">Mục lục</button>
+    <button class="nav-btn" onclick="toggleFullscreen()" title="Toàn màn hình (F)">Fullscreen</button>
+    <button class="nav-btn" onclick="window.print()" title="In / Xuất PDF (Ctrl+P)">Xuất PDF</button>
+  </div>
+
+  <!-- Slide Overview Modal -->
+  <div class="overview-modal" id="overviewModal">
+    <div class="overview-top">
+      <div>
+        <h3 style="font-size:20px;font-weight:800;">Mục lục nhanh — 18 Slides Bảo Vệ Kiểm Thử Phần Mềm</h3>
+        <p style="font-size:12px;color:#94a3b8;margin-top:3px;">Chọn bất kỳ slide nào để chuyển tới ngay (phím tắt O
+          hoặc Esc để đóng)</p>
+      </div>
+      <button class="nav-btn" onclick="toggleOverview()" style="padding:0 16px;height:36px;">Đóng (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Preview" />
+    <div class="lightbox-cap" id="lightboxCap"></div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const total = slides.length;
+    let current = 0;
+
+    const currentEl = document.getElementById('currentSlide');
+    const totalEl = document.getElementById('totalSlides');
+    const progressBar = document.getElementById('progressBar');
+    const overviewModal = document.getElementById('overviewModal');
+    const overviewGrid = document.getElementById('overviewGrid');
+    totalEl.textContent = total;
+
+    // Build Overview items
+    slides.forEach((slide, idx) => {
+      const item = document.createElement('div');
+      item.className = 'ov-item';
+      item.innerHTML = `<span class="ov-num">SLIDE ${String(idx + 1).padStart(2, '0')}</span><span class="ov-title">${slide.dataset.title || ('Slide ' + (idx + 1))}</span>`;
+      item.onclick = () => {
+        showSlide(idx);
+        toggleOverview(false);
+      };
+      overviewGrid.appendChild(item);
+    });
+
+    function showSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= total) index = total - 1;
+      current = index;
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      currentEl.textContent = current + 1;
+      progressBar.style.width = ((current + 1) / total * 100) + '%';
+      Array.from(overviewGrid.children).forEach((el, i) => {
+        el.classList.toggle('current', i === current);
+      });
+    }
+
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    function toggleOverview(forceState) {
+      const open = typeof forceState === 'boolean' ? forceState : !overviewModal.classList.contains('open');
+      overviewModal.classList.toggle('open', open);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    function openLightbox(src, caption) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxCap').textContent = caption;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('lightbox').classList.contains('open')) {
+        if (e.key === 'Escape') closeLightbox();
+        return;
+      }
+      if (e.key === 'o' || e.key === 'O') {
+        e.preventDefault();
+        toggleOverview();
+        return;
+      }
+      if (e.key === 'Escape' && overviewModal.classList.contains('open')) {
+        toggleOverview(false);
+        return;
+      }
+      if (overviewModal.classList.contains('open')) return;
+
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        showSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        showSlide(total - 1);
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        toggleFullscreen();
+      }
+    });
+
+    // Touch swipe support
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 50) diff < 0 ? nextSlide() : prevSlide();
+    }, { passive: true });
+
+    showSlide(0);
+
+    // =========================================================
+    // CHART.JS VISUALIZATIONS (100% Real Verified Data)
+    // =========================================================
+    if (typeof Chart !== 'undefined') {
+      Chart.defaults.font.family = "'Be Vietnam Pro', 'Segoe UI', sans-serif";
+      Chart.defaults.font.size = 11;
+      Chart.defaults.color = '#475569';
+
+      // 1. CFG Functions & Basis Paths by Module (Slide 7)
+      new Chart(document.getElementById('cfgChart'), {
+        type: 'bar',
+        data: {
+          labels: ['M1 Auth', 'M2 Onboard', 'M3 Coach/Score', 'M4 Scenario', 'M5 Gamif', 'M6 Admin'],
+          datasets: [
+            {
+              label: 'Số hàm CFG (Tổng: 34)',
+              data: [7, 4, 6, 4, 6, 7],
+              backgroundColor: 'rgba(37, 99, 235, 0.85)',
+              borderRadius: 6,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Đường đi cơ sở — Basis Paths (Tổng: 181)',
+              data: [32, 26, 35, 25, 25, 38],
+              backgroundColor: 'rgba(20, 184, 166, 0.82)',
+              borderRadius: 6,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 12, padding: 10 } }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, max: 10, title: { display: true, text: 'Số hàm' }, grid: { color: '#eef2f6' } },
+            y1: { beginAtZero: true, max: 55, position: 'right', title: { display: true, text: 'Basis Paths' }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+
+      // 2. Unit & Integration Distribution (Slide 9)
+      new Chart(document.getElementById('unitIntegChart'), {
+        type: 'bar',
+        data: {
+          labels: ['M1 Auth/Profile', 'M2 Onboard', 'M3 Coach/Score', 'M4 Scenarios', 'M5 Gamif', 'M6 Admin*'],
+          datasets: [
+            {
+              label: 'Backend Unit Items (347)',
+              data: [69, 22, 226, 12, 12, 6],
+              backgroundColor: '#2563eb',
+              borderRadius: 6
+            },
+            {
+              label: 'Backend Integration Items (115)',
+              data: [52, 8, 19, 18, 9, 9],
+              backgroundColor: '#14b8a6',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 12, padding: 10 } },
+            tooltip: {
+              callbacks: {
+                afterBody: () => '*9 ca M6 PostgreSQL tích hợp nằm trong test_scenario_api.py'
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, grid: { color: '#eef2f6' }, title: { display: true, text: 'Số test items (PASS 100%)' } }
+          }
+        }
+      });
+
+      // 3. API Newman Assertions & Avg Response Time (Slide 10)
+      new Chart(document.getElementById('apiChart'), {
+        type: 'bar',
+        data: {
+          labels: ['01_M1', '02_M2', '03_M3', '04_M4', '05_M5', '06_M6'],
+          datasets: [
+            {
+              label: 'Assertions Passed',
+              data: [72, 29, 62, 63, 96, 106],
+              backgroundColor: 'rgba(37, 99, 235, 0.85)',
+              borderRadius: 6,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Assertions Failed',
+              data: [1, 0, 0, 0, 0, 0],
+              backgroundColor: '#dc2626',
+              borderRadius: 6,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Avg Response (ms)',
+              type: 'line',
+              data: [98.49, 17.06, 24.48, 214.91, 150.0, 17.41],
+              borderColor: '#f59e0b',
+              backgroundColor: '#f59e0b',
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: 4,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 12, padding: 8 } }
+          },
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, title: { display: true, text: 'pm.test() Assertions' }, grid: { color: '#eef2f6' } },
+            y1: { beginAtZero: true, max: 250, position: 'right', title: { display: true, text: 'Avg (ms)' }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+
+      // 4. k6 Performance p(95) & Avg Horizontal Bar (Slide 12)
+      new Chart(document.getElementById('k6Chart'), {
+        type: 'bar',
+        data: {
+          labels: [
+            'POST /auth/login',
+            'GET /dashboard',
+            'GET /me',
+            'GET /scenarios',
+            'GET /progress/summary',
+            'GET /coach/topics',
+            'GET /health',
+            'GET /gamification/summary'
+          ],
+          datasets: [
+            {
+              label: 'p(95) ms (Ngưỡng SLA < 500 ms)',
+              data: [303.53, 185.95, 111.25, 82.78, 66.99, 60.75, 56.77, 42.88],
+              backgroundColor: [
+                '#f59e0b', '#3b82f6', '#3b82f6', '#14b8a6',
+                '#14b8a6', '#14b8a6', '#22c55e', '#22c55e'
+              ],
+              borderRadius: 5
+            },
+            {
+              label: 'Trung bình Avg (ms)',
+              data: [176.32, 80.89, 34.06, 57.81, 31.23, 35.87, 19.45, 21.98],
+              backgroundColor: 'rgba(15, 33, 71, 0.35)',
+              borderRadius: 5
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 12, padding: 8 } }
+          },
+          scales: {
+            x: { beginAtZero: true, max: 350, title: { display: true, text: 'Độ trễ (ms) — Toàn hệ thống p(95) = 183.36 ms' }, grid: { color: '#eef2f6' } },
+            y: { grid: { display: false }, ticks: { font: { family: "'JetBrains Mono', monospace", size: 10 } } }
+          }
+        }
+      });
+
+      // 5. Coverage Comparison: Unit Only vs Unit + Integration (Slide 15)
+      new Chart(document.getElementById('covCompareChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Statement Coverage', 'Branch Coverage', 'Combined Coverage'],
+          datasets: [
+            {
+              label: 'Chỉ Unit Test (347 items)',
+              data: [56.09, 26.19, 50.91],
+              backgroundColor: '#94a3b8',
+              borderRadius: 6
+            },
+            {
+              label: 'Gộp Unit + Integration (462 items)',
+              data: [87.45, 66.50, 83.82],
+              backgroundColor: '#2563eb',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 12, padding: 10 } }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, max: 100, title: { display: true, text: 'Độ phủ (%)' }, grid: { color: '#eef2f6' } }
+          }
+        }
+      });
+
+      // 6. Pure Domain Logic Module Coverage (Slide 15)
+      new Chart(document.getElementById('domainCovChart'), {
+        type: 'bar',
+        data: {
+          labels: [
+            'session_state_machine',
+            'tts / voice / health',
+            'topic_ranking',
+            'scoring/metrics',
+            'turn_taking_policy',
+            'level_estimator',
+            'core/security',
+            'cefr_estimator',
+            'chunk_matcher'
+          ],
+          datasets: [
+            {
+              label: 'Total Cover (%)',
+              data: [100.0, 100.0, 93.10, 90.56, 90.00, 88.65, 88.52, 86.02, 83.97],
+              backgroundColor: [
+                '#16a34a', '#16a34a', '#0d9488', '#0d9488', '#0d9488',
+                '#2563eb', '#2563eb', '#2563eb', '#3b82f6'
+              ],
+              borderRadius: 5
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: { beginAtZero: true, max: 100, title: { display: true, text: 'Độ phủ tổng hợp (%)' }, grid: { color: '#eef2f6' } },
+            y: { grid: { display: false }, ticks: { font: { family: "'JetBrains Mono', monospace", size: 10 } } }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+
+</html>
