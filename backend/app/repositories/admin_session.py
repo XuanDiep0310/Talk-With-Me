@@ -2,7 +2,7 @@ import uuid
 from collections.abc import Sequence
 from typing import Any, cast
 
-from sqlalchemy import Select, func, literal, or_, select, tuple_, type_coerce
+from sqlalchemy import func, literal, or_, select, tuple_, type_coerce
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -23,7 +23,7 @@ class AdminSessionRepository:
             Session.topic_snapshot["title"].as_string(), CoachTopic.title, Scenario.title_vi
         )
 
-    def summary_query(self) -> Select[Any]:
+    def summary_query(self) -> Any:
         return (
             select(Session, User.email, User.full_name, self.title, SessionFeedback)
             .join(User, User.id == Session.user_id)
